@@ -129,7 +129,7 @@ Trade-off를 명확히 설명한다. "WFSD가 더 정확하지만, 샘플 수가
 
 > "Addressing these questions will advance our understanding of the neurobiological mechanisms underlying ASD variability and contribute to the development of precise support and interventions."
 
-"이런 연구가 왜 필요한가"에 대한 broader impact를 설명한다. 단순한 연구 계획이 아니라, 학문적·임상적 의의를 강조한다.
+"이런 연구가 왜 필요한가"에 대한 broader impact를 설명한다. 단순한 연구 계획이 아니라, 학문적, 임상적 의의를 강조한다.
 
 ---
 
@@ -191,7 +191,7 @@ Discussion은 주로 primary findings에 집중한다. Secondary findings는 간
 > **문단 2**: Domain-specific effect의 생물학적 메커니즘 (PTEN 예시)
 > **문단 3**: Position-specific effect의 의미 (NCKAP1, CHD2 예시)
 > **문단 4**: Limitation과 그에 대한 대응
-> **문단 5**: 임상적·생물학적 함의
+> **문단 5**: 임상적, 생물학적 함의
 
 각 문단이 하나의 주제에 집중할 때, 논리적 흐름이 자연스럽게 만들어진다.
 
