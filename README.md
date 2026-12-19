@@ -44,3 +44,10 @@
 
 이 교재에 대한 문의사항이나 개선 제안은 [GitHub Issues](https://github.com/chaek-union/how-to-write-paper)에 남겨주길 바란다.
 
+---
+
+## 라이선스
+
+이 책은 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ko) 라이선스를 따른다. 출처를 밝히면 비상업적 목적으로 자유롭게 공유하고 고쳐 쓸 수 있다. 상업적 이용은 허용하지 않는다. 자세한 내용은 [LICENSE](LICENSE)를 참고한다.
+
+다른 저작물에서 가져온 그림과 자료는 원래 라이선스를 따른다.
