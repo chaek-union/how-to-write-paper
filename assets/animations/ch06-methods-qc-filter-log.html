@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QC와 정렬 필터를 거치며 완성되는 재현 가능한 Methods 기록</title>
+</head>
+<body>
+<noscript><img src="ch06-methods-qc-filter-log.png" alt="WGS와 RNA-seq 시료 카드가 QC와 정렬 필터 관문을 지나며 제외 기록과 정확한 임계값, 소프트웨어 버전이 Methods 문서에 기록되어 재현 가능한 원고가 완성된 모습" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 6장. WGS/RNA-seq 시료 카드 QC·정렬 필터 통과 -> 제외 기록 & 정확한 파라미터 실시간 Methods 기록.
+ *
+ * 원시 WGS와 RNA-seq 시료 카드(커버리지/RIN 막대 포함)가 1차 QC 관문(coverage >=20x, FREEMIX <=0.05,
+ * RIN >=6.0, mapping >=80%)을 통과하며 기준 미달 카드는 제외 트레이로 떨어진다. 통과한 시료
+ * (174 WGS, 169 RNA-seq)는 2차 정렬·변이 필터(GRCh38, BWA-MEM v0.7.17, GATK v4.2.0, MAF >=0.01)를
+ * 지나고, 각 관문을 통과할 때마다 오른쪽 Methods A4 문서에 정확한 임계값, 제외 수, 참조 유전체,
+ * 소프트웨어 버전, Nextflow/Zenodo/dbGaP가 실시간으로 찍힌다. 마지막에 모호한 기록("품질 낮은 샘플 제거")과
+ * 대비해 재현 가능성을 보여 준다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const GREY = [112, 126, 130]
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // 시각(초)
+  const T_QC = 2.4     // 시료 카드 QC 관문 진입 & 불합격 카드 제외
+  const T_ALIGN = 10.6 // 통과 카드 정렬·변이 필터 진입
+  const T_ENV = 18.0   // Nextflow/Zenodo/dbGaP 재현성 정보 기록
+  const T_CMP = 23.2   // 모호한 기록(재현 불가) vs 완성 Methods(재현 가능) 대비
+  const END = 31.5
+
+  // 6장의 구체적 시료 카드 (WGS 3장 중 1장 제외, RNA 3장 중 1장 제외)
+  const SAMPLES = [
+    { id: 'WGS-1', kind: 'WGS', metric: '32×', val: 0.85, pass: true, at: T_QC + 0.0 },
+    { id: 'WGS-2', kind: 'WGS', metric: '14×', val: 0.34, pass: false, at: T_QC + 1.0, reason: '<20×' },
+    { id: 'WGS-3', kind: 'WGS', metric: '30×', val: 0.80, pass: true, at: T_QC + 2.0 },
+    { id: 'RNA-1', kind: 'RNA', metric: 'RIN 8.2', val: 0.84, pass: true, at: T_QC + 3.0 },
+    { id: 'RNA-2', kind: 'RNA', metric: 'RIN 4.8', val: 0.42, pass: false, at: T_QC + 4.0, reason: 'RIN<6' },
+    { id: 'RNA-3', kind: 'RNA', metric: 'RIN 7.9', val: 0.78, pass: true, at: T_QC + 5.0 },
+  ]
+
+  let P
+
+  function setup(view) {
+    const { narrow, L } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 674 : 470
+
+    const pipe = narrow ? { x: 10, y: 22, w: 330, h: 196 } : { x: 16, y: 34, w: 344, h: 298 }
+    const cmp = narrow ? { x: 10, y: 226, w: 330, h: 76 } : { x: 16, y: 346, w: 344, h: 108 }
+    const meth = narrow ? { x: 10, y: 324, w: 330, h: 340 } : { x: 376, y: 34, w: 330, h: 420 }
+
+    const gate1 = narrow
+      ? { x: pipe.x + 88, y: pipe.y + 28, w: 104, h: 108 }
+      : { x: pipe.x + 104, y: pipe.y + 34, w: 102, h: 158 }
+    const gate2 = narrow
+      ? { x: pipe.x + 210, y: pipe.y + 28, w: 110, h: 108 }
+      : { x: pipe.x + 224, y: pipe.y + 34, w: 108, h: 158 }
+    const drop = narrow
+      ? { x: pipe.x + 88, y: pipe.y + 144, w: 104, h: 42 }
+      : { x: pipe.x + 92, y: pipe.y + 210, w: 126, h: 76 }
+    const passBox = narrow
+      ? { x: pipe.x + 210, y: pipe.y + 144, w: 110, h: 42 }
+      : { x: pipe.x + 226, y: pipe.y + 210, w: 106, h: 76 }
+
+    const logBlocks = [
+      {
+        at: T_QC + 1.4,
+        title: L('1. QC 기준과 통과 시료 수', '1. QC cutoffs & retained samples'),
+        lines: [
+          'WGS: cov <20× or FREEMIX >0.05',
+          'RNA: RIN <6.0 or map <80%',
+          'After QC: 174 WGS, 169 RNA-seq',
+        ],
+      },
+      {
+        at: T_ALIGN + 0.8,
+        title: L('2. 정렬과 variant calling 버전', '2. Alignment & variant calling'),
+        lines: [
+          'Ref: GRCh38 | BWA-MEM v0.7.17',
+          'GATK v4.2.0 (Best Practices)',
+        ],
+      },
+      {
+        at: T_ALIGN + 3.6,
+        title: L('3. 변이 필터와 주석 기준', '3. Variant filters & annotation'),
+        lines: [
+          'call rate <90%, MAF <0.01, HWE <1×10⁻⁶',
+          'Ensembl VEP v105 + GENCODE v38',
+        ],
+      },
+      {
+        at: T_ENV,
+        title: L('4. 재현성 환경과 저장소', '4. Reproducibility & repositories'),
+        lines: [
+          'Nextflow v22.10 + Singularity',
+          'Zenodo DOI | dbGaP | Table S1',
+        ],
+      },
+    ]
+
+    P = { W, H, narrow, pipe, cmp, meth, gate1, gate2, drop, passBox, logBlocks, font: view.font }
+  }
+
+  /* ---- 그리는 도구 ---- */
+
+  function label(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function sheet(pen, { x, y, w, h }, r = 3, blur = 12) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.17)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  const lit = (time, a, b) => phase(time, a, a + 0.25) * (1 - phase(time, b, b + 0.4))
+
+  /** 미니 커버리지/RIN 바가 그려진 시료 카드 */
+  function sampleCard(pen, x, y, s, { alpha = 1, failed = 0, passed = 0 } = {}) {
+    if (alpha <= 0) return
+    const w = P.narrow ? 66 : 74
+    const h = P.narrow ? 28 : 34
+    const col = failed > 0.3 ? CORAL : s.kind === 'WGS' ? BLUE : GREEN
+    pen.save()
+    pen.globalAlpha *= alpha
+    sheet(pen, { x, y, w, h }, 3, 6)
+    pen.fillStyle = rgba(col, 0.92)
+    pen.fillRect(x, y, 4, h)
+    label(pen, x + 8, y + (P.narrow ? 12 : 14), s.id, 1, { size: 11, weight: 600, font: MONO, color: INK })
+    // 미니 품질 막대
+    const bx = x + 8
+    const by = y + (P.narrow ? 17 : 21)
+    const bw = w - 16
+    pen.fillStyle = '#e4ebeb'
+    pen.fillRect(bx, by, bw, 5)
+    pen.fillStyle = rgba(col, 0.9)
+    pen.fillRect(bx, by, bw * s.val, 5)
+    // 문턱선
+    pen.fillStyle = rgba(INK, 0.7)
+    pen.fillRect(bx + bw * 0.56, by - 1, 1.2, 7)
+    if (failed > 0.5 && !P.narrow) {
+      label(pen, x + w - 5, y + 14, s.reason, failed, { size: 11, weight: 600, align: 'right', color: CORAL })
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, pipe, cmp, meth, gate1, gate2, drop, passBox, logBlocks } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const come = phase(time, 0, 0.7)
+
+    // ---- 1. 파이프라인 트레이 ----
+    pen.save()
+    pen.globalAlpha = come
+    pen.fillStyle = 'rgba(255,255,255,0.52)'
+    pen.strokeStyle = rgba(INK, 0.16)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.roundRect(pipe.x, pipe.y, pipe.w, pipe.h, 8)
+    pen.fill()
+    pen.stroke()
+    label(pen, pipe.x + 10, pipe.y + 18, view.L('시료 QC와 정렬 파이프라인', 'Sample QC & alignment pipeline'), 0.9, { size: 11.5, weight: 600 })
+
+    // Gate 1: QC 관문
+    const g1Hot = lit(time, T_QC, T_QC + 6.4)
+    pen.fillStyle = g1Hot > 0 ? '#fff9e0' : '#f4f8f8'
+    pen.strokeStyle = g1Hot > 0 ? rgba(DEEP, 0.9) : rgba(TEAL, 0.55)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.roundRect(gate1.x, gate1.y, gate1.w, gate1.h, 6)
+    pen.fill()
+    pen.stroke()
+    label(pen, gate1.x + gate1.w / 2, gate1.y + 17, view.L('관문 1: QC', 'Gate 1: QC'), 1, { size: 11, weight: 700, align: 'center', color: TEAL })
+    label(pen, gate1.x + gate1.w / 2, gate1.y + 37, 'cov ≥ 20×', 0.9, { size: 11, align: 'center', font: MONO, color: BLUE })
+    label(pen, gate1.x + gate1.w / 2, gate1.y + 54, 'FREEMIX ≤ .05', 0.9, { size: 11, align: 'center', font: MONO, color: BLUE })
+    label(pen, gate1.x + gate1.w / 2, gate1.y + 76, 'RIN ≥ 6.0', 0.9, { size: 11, align: 'center', font: MONO, color: GREEN })
+    label(pen, gate1.x + gate1.w / 2, gate1.y + 93, 'map ≥ 80%', 0.9, { size: 11, align: 'center', font: MONO, color: GREEN })
+
+    // Gate 2: 정렬·변이 필터 관문
+    const g2Hot = lit(time, T_ALIGN, T_ALIGN + 6.0)
+    pen.fillStyle = g2Hot > 0 ? '#fff9e0' : '#f4f8f8'
+    pen.strokeStyle = g2Hot > 0 ? rgba(DEEP, 0.9) : rgba(TEAL, 0.55)
+    pen.lineWidth = 1.4
+    pen.beginPath()
+    pen.roundRect(gate2.x, gate2.y, gate2.w, gate2.h, 6)
+    pen.fill()
+    pen.stroke()
+    label(pen, gate2.x + gate2.w / 2, gate2.y + 17, view.L('관문 2: 정렬', 'Gate 2: Align'), 1, { size: 11, weight: 700, align: 'center', color: TEAL })
+    label(pen, gate2.x + gate2.w / 2, gate2.y + 39, 'GRCh38', 0.9, { size: 11, weight: 600, align: 'center', font: MONO, color: INK })
+    label(pen, gate2.x + gate2.w / 2, gate2.y + 57, 'BWA v0.7.17', 0.9, { size: 11, align: 'center', font: MONO, color: INK })
+    label(pen, gate2.x + gate2.w / 2, gate2.y + 75, 'GATK v4.2.0', 0.9, { size: 11, align: 'center', font: MONO, color: INK })
+    label(pen, gate2.x + gate2.w / 2, gate2.y + 93, 'MAF ≥ 0.01', 0.9, { size: 11, align: 'center', font: MONO, color: TEAL })
+
+    // 제외 기록 트레이
+    pen.fillStyle = rgba(CORAL, 0.09)
+    pen.strokeStyle = rgba(CORAL, 0.45)
+    pen.lineWidth = 1
+    pen.setLineDash([4, 3])
+    pen.beginPath()
+    pen.roundRect(drop.x, drop.y, drop.w, drop.h, 5)
+    pen.fill()
+    pen.stroke()
+    pen.setLineDash([])
+    const dropCnt = (time > SAMPLES[1].at + 1.4 ? 1 : 0) + (time > SAMPLES[4].at + 1.4 ? 1 : 0)
+    label(pen, drop.x + drop.w / 2, drop.y + 15, view.L('제외 기록', 'Excluded'), 0.95, { size: 11, weight: 600, align: 'center', color: CORAL })
+    if (dropCnt > 0) {
+      label(pen, drop.x + drop.w / 2, drop.y + (narrow ? 30 : 34), view.L(`기준 미달 제외`, `Failed QC`), 0.9, { size: 11, align: 'center', color: CORAL })
+      if (!narrow) label(pen, drop.x + drop.w / 2, drop.y + 55, 'cov <20× / RIN <6', 0.85, { size: 11, align: 'center', font: MONO, color: CORAL })
+    }
+
+    // 통과 시료 집계 트레이
+    pen.fillStyle = rgba(TEAL, 0.1)
+    pen.strokeStyle = rgba(TEAL, 0.5)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.roundRect(passBox.x, passBox.y, passBox.w, passBox.h, 5)
+    pen.fill()
+    pen.stroke()
+    const passOn = phase(time, T_QC + 5.2, T_QC + 6.0)
+    label(pen, passBox.x + passBox.w / 2, passBox.y + 15, view.L('통과 시료', 'Retained'), 0.95, { size: 11, weight: 600, align: 'center', color: TEAL })
+    if (passOn > 0) {
+      if (narrow) {
+        label(pen, passBox.x + passBox.w / 2, passBox.y + 30, '174 / 169', passOn, { size: 11, weight: 600, align: 'center', font: MONO, color: TEAL })
+      } else {
+        label(pen, passBox.x + passBox.w / 2, passBox.y + 38, '174 WGS', passOn, { size: 11.5, weight: 700, align: 'center', font: MONO, color: BLUE })
+        label(pen, passBox.x + passBox.w / 2, passBox.y + 58, '169 RNA-seq', passOn, { size: 11.5, weight: 700, align: 'center', font: MONO, color: GREEN })
+      }
+    }
+    pen.restore()
+
+    // ---- 2. 움직이는 시료 카드들 ----
+    const startX = pipe.x + (narrow ? 8 : 12)
+    SAMPLES.forEach((s, i) => {
+      const sy0 = pipe.y + (narrow ? 32 + i * 24 : 38 + i * 40)
+      const t1 = phase(time, s.at, s.at + 1.0)
+      const tDrop = !s.pass ? phase(time, s.at + 1.0, s.at + 1.9) : 0
+      const t2 = s.pass ? phase(time, T_ALIGN + (i % 3) * 0.6, T_ALIGN + 1.4 + (i % 3) * 0.6) : 0
+      const doneFade = s.pass ? 1 - phase(time, T_ALIGN + 2.2 + (i % 3) * 0.4, T_ALIGN + 2.8 + (i % 3) * 0.4) : 1 - phase(time, s.at + 2.2, s.at + 2.7)
+
+      let x = mix(startX, gate1.x + 14, t1)
+      let y = mix(sy0, gate1.y + 44, t1)
+      if (!s.pass && tDrop > 0) {
+        x = mix(gate1.x + 14, drop.x + 14, tDrop)
+        y = mix(gate1.y + 44, drop.y + (narrow ? 4 : 24), tDrop)
+      } else if (s.pass && t2 > 0) {
+        x = mix(gate1.x + 14, gate2.x + 16, t2)
+        y = mix(gate1.y + 44, gate2.y + 44, t2)
+      }
+      // 시작 전 대기 카드 + 이동 중 카드 표시 (통과 후 깔끔히 집계 트레이로 합쳐짐)
+      if (doneFade > 0.02) {
+        sampleCard(pen, x, y, s, { alpha: come * doneFade, failed: !s.pass ? tDrop : 0 })
+      }
+    })
+
+    // 완료 후에도 왼쪽 입력 시료 요약 스택을 은은히 유지해 PDF 정지 그림이 왼쪽->오른쪽으로 자명하게 읽히도록 함
+    const restIn = phase(time, T_ALIGN + 2.4, T_ALIGN + 3.2)
+    if (restIn > 0) {
+      const rx = pipe.x + (narrow ? 8 : 12)
+      sampleCard(pen, rx, pipe.y + (narrow ? 44 : 58), SAMPLES[0], { alpha: 0.85 * restIn })
+      sampleCard(pen, rx, pipe.y + (narrow ? 84 : 112), SAMPLES[3], { alpha: 0.85 * restIn })
+      label(pen, rx + (narrow ? 33 : 37), pipe.y + (narrow ? 128 : 166), view.L('원시 시료', 'Raw input'), 0.8 * restIn, { size: 11, weight: 600, align: 'center', color: GREY })
+    }
+
+    // ---- 3. 하단 대비: 모호한 기록(재현 불가) vs 투명한 Methods(재현 가능) ----
+    const cmpIn = phase(time, T_CMP, T_CMP + 0.9)
+    if (cmpIn > 0) {
+      pen.save()
+      pen.globalAlpha = cmpIn
+      sheet(pen, cmp, 4, 10)
+      pen.fillStyle = rgba(CORAL, 0.1)
+      pen.beginPath()
+      pen.roundRect(cmp.x, cmp.y, cmp.w, cmp.h, 4)
+      pen.fill()
+      const badBadge = view.L('재현 불가', 'Not reproducible')
+      pen.font = `600 11px ${P.font}`
+      const badgeW = pen.measureText(badBadge).width + 16
+      pen.fillStyle = rgba(CORAL, 0.95)
+      pen.beginPath()
+      pen.roundRect(cmp.x + 10, cmp.y + 8, badgeW, 19, 9.5)
+      pen.fill()
+      label(pen, cmp.x + 10 + badgeW / 2, cmp.y + 21, badBadge, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+
+      const badTxt = view.L('"품질이 낮은 샘플을 제거했다"', '"Low-quality samples removed"')
+      const bx = cmp.x + (narrow ? 16 + badgeW : 14)
+      const by = cmp.y + (narrow ? 22 : 54)
+      const bw = label(pen, bx, by, badTxt, 0.92, { size: narrow ? 11 : 12.5, weight: 600, color: CORAL })
+      // 취소선
+      const strike = phase(time, T_CMP + 1.0, T_CMP + 1.6)
+      if (strike > 0) {
+        pen.strokeStyle = rgba(CORAL, 0.9)
+        pen.lineWidth = 1.6
+        pen.beginPath()
+        pen.moveTo(bx - 2, by - 4)
+        pen.lineTo(bx - 2 + (bw + 4) * strike, by - 4)
+        pen.stroke()
+      }
+      label(pen, cmp.x + 12, cmp.y + (narrow ? 50 : 84), view.L('기준, 제외 수, 소프트웨어 버전이 빠지면 다시 재현할 수 없다.', 'Without cutoffs, counts, and versions, it fails to reproduce.'), 0.85, { size: 11, color: INK })
+      pen.restore()
+    }
+
+    // ---- 4. 오른쪽 Methods A4 문서 (실시간 기록) ----
+    pen.save()
+    pen.globalAlpha = come
+    sheet(pen, meth, 3)
+    label(pen, meth.x + 12, meth.y + 22, 'Methods', 1, { size: 13.5, weight: 700, font: SERIF })
+
+    const reproOn = phase(time, T_CMP + 1.4, T_CMP + 2.2)
+    if (reproOn > 0) {
+      const badge = view.L('재현 가능 ✓', 'Reproducible')
+      pen.font = `600 11px ${P.font}`
+      const bw = pen.measureText(badge).width + 14
+      pen.fillStyle = rgba(TEAL, reproOn)
+      pen.beginPath()
+      pen.roundRect(meth.x + meth.w - bw - 10, meth.y + 8, bw, 20, 10)
+      pen.fill()
+      label(pen, meth.x + meth.w - bw / 2 - 10, meth.y + 22, badge, reproOn, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+    }
+
+    let ly = meth.y + (narrow ? 38 : 48)
+    const blockGap = narrow ? 8 : 14
+    logBlocks.forEach((blk) => {
+      const go = phase(time, blk.at, blk.at + 1.0)
+      const bh = (narrow ? 20 : 22) + blk.lines.length * (narrow ? 16.5 : 19) + 6
+      if (go > 0) {
+        const fresh = 1 - phase(time, blk.at + 1.4, blk.at + 2.8)
+        pen.save()
+        pen.globalAlpha *= go
+        pen.fillStyle = fresh > 0 ? rgba(MARK, 0.35 * fresh) : '#f6f9f9'
+        pen.strokeStyle = fresh > 0 ? rgba(DEEP, 0.8) : rgba(TEAL, 0.25)
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.roundRect(meth.x + 10, ly, meth.w - 20, bh, 5)
+        pen.fill()
+        pen.stroke()
+
+        label(pen, meth.x + 18, ly + 17, blk.title, 1, { size: 11.5, weight: 600, color: TEAL })
+        blk.lines.forEach((ln, li) => {
+          const lineGo = clamp((time - blk.at - 0.25 * li) / 0.5)
+          if (lineGo <= 0) return
+          const ty = ly + (narrow ? 34 : 37) + li * (narrow ? 16.5 : 19)
+          pen.font = `400 11px ${MONO}`
+          const lw = pen.measureText(ln).width
+          pen.save()
+          pen.beginPath()
+          pen.rect(meth.x + 16, ty - 12, (lw + 6) * lineGo, 17)
+          pen.clip()
+          label(pen, meth.x + 18, ty, ln, 0.95, { size: 11, font: MONO, color: INK })
+          pen.restore()
+        })
+        pen.restore()
+      }
+      ly += bh + blockGap
+    })
+    pen.restore()
+    label(pen, meth.x + 1, meth.y - 8, view.L('Methods 원고 (실시간 기록)', 'Methods sheet (live log)'), come, { size: 12, weight: 600 })
+
+    // 관문 -> Methods 연결 노란 신호선 (활성 시점에만)
+    if (!narrow) {
+      const tie1 = lit(time, T_QC + 1.2, T_QC + 3.2)
+      const tie2 = lit(time, T_ALIGN + 0.6, T_ALIGN + 3.8)
+      if (tie1 > 0) {
+        pen.strokeStyle = rgba(DEEP, 0.9 * tie1)
+        pen.lineWidth = 2.2
+        pen.beginPath()
+        pen.moveTo(pipe.x + pipe.w, gate1.y + 60)
+        pen.lineTo(meth.x - 2, meth.y + 84)
+        pen.stroke()
+      }
+      if (tie2 > 0) {
+        pen.strokeStyle = rgba(DEEP, 0.9 * tie2)
+        pen.lineWidth = 2.2
+        pen.beginPath()
+        pen.moveTo(pipe.x + pipe.w, gate2.y + 80)
+        pen.lineTo(meth.x - 2, meth.y + 184)
+        pen.stroke()
+      }
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 674] : [722, 470]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_QC) return L('원시 WGS와 RNA-seq 시료 카드가 품질관리(QC)와 정렬 파이프라인 앞에 모인다.', 'Raw WGS and RNA-seq sample cards arrive ahead of the quality-control and alignment gates.')
+      if (time < T_ALIGN) return L('1차 QC 관문에서 기준 미달 시료는 제외 트레이로 떨어지고, 통과 기준과 남은 수(174 WGS, 169 RNA-seq)가 Methods에 기록된다.', 'Samples below QC thresholds drop into the excluded tray while exact cutoffs and retained counts are logged in Methods.')
+      if (time < T_ENV) return L('통과 시료가 2차 정렬과 변이 필터를 지날 때 참조 유전체(GRCh38), 도구 버전(BWA-MEM, GATK), 필터 기준이 바로 찍힌다.', 'Passing samples cross alignment and variant filters as GRCh38, tool versions, and filter thresholds are recorded.')
+      if (time < T_CMP) return L('이어 Nextflow와 Singularity 환경, Zenodo 코드 DOI, dbGaP 접근 번호, Table S1 연결까지 Methods에 더한다.', 'Nextflow, Singularity, Zenodo code DOI, dbGaP accession, and Table S1 links complete the Methods record.')
+      return L('"품질 낮은 샘플 제거" 같은 모호한 기록은 재현할 수 없지만, 기준과 버전을 남긴 Methods는 누구나 똑같이 재현할 수 있다.', 'Vague notes cannot be reproduced, whereas a Methods sheet with exact cutoffs and versions makes every step reproducible.')
+    },
+    alt: ({ L }) =>
+      L(
+        'WGS와 RNA-seq 시료 카드가 QC 관문과 정렬·변이 필터 관문을 통과하며 기준 미달 카드는 제외 트레이로 떨어지고, 정확한 임계값, 남은 시료 수(174 WGS, 169 RNA-seq), GRCh38, BWA-MEM v0.7.17, GATK v4.2.0, Nextflow/Zenodo/dbGaP가 오른쪽 Methods 문서에 실시간 기록되어 모호한 기록과 대비되는 과정.',
+        'WGS and RNA-seq sample cards move through QC and alignment filters, dropping failures into an excluded tray while exact cutoffs, retained counts, GRCh38, software versions, and Nextflow/Zenodo/dbGaP links log live into the Methods sheet in contrast to a vague un-reproducible note.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

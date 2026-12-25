@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선형 읽기 정체를 벗어나 4단계 선택 읽기로 논문을 읽는 과정</title>
+</head>
+<body>
+<noscript><img src="app02-first-paper-reading-passes.png" alt="처음부터 순서대로 읽다가 Methods에서 막히는 선형 읽기 대신 제목과 초록과 Results 소제목 파악, Figure와 AI 설명 정리, Methods 용어 메모 후 통과, 교신저자 3편 연작 연결의 4단계 선택 읽기" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 부록 2. 논문을 처음 읽는 학생을 위한 4단계 선택 읽기 전략.
+ *
+ * 처음부터 끝까지 읽으면 Methods의 낯선 기술 용어에서 정체된다. 대신 1단계에서 제목, 초록,
+ * Results 소제목으로 윤곽을 잡고, 2단계에서 Figure/Table을 AI 로봇(karpathy-wiki.html)의
+ * 쉬운 설명과 함께 자기 언어 2-3문장으로 정리한다. 3단계에서 Methods는 용어만 메모하고 통과하며,
+ * 4단계에서 교신저자(마지막 저자) 이름을 따라 같은 저자의 논문 3편을 시간순 연작으로 잇는다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const PURPLE = [150, 112, 168]
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const lit = (t, a, b) => phase(t, a, a + 0.3) * (1 - phase(t, b, b + 0.45))
+
+  // 시각(초)
+  const T_STALL = 0.6     // 선형 읽기 시도 -> Methods 정체
+  const T_P1 = 5.0        // 1단계: 제목 -> 초록 -> Results 소제목
+  const T_P2 = 10.6       // 2단계: Figure/Table + robot() 설명 + 내 언어 메모
+  const T_P3 = 17.6       // 3단계: Methods 용어 메모 후 통과 (Intro는 나중에)
+  const T_P4 = 23.4       // 4단계: 교신저자 -> 3편 연작 연결
+  const END = 31.0
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 676 : 472
+    if (!narrow) {
+      const p1 = { x: 14, y: 36, w: 204, h: 420 }
+      const p2 = { x: 228, y: 36, w: 206, h: 420 }
+      const bot = [500, 96]
+      const note = { x: 452, y: 152, w: 256, h: 120 }
+      const term = { x: 562, y: 42, w: 146, h: 94 }
+      const series = { x: 452, y: 300, w: 256, h: 156 }
+      P = { W, H, narrow, p1, p2, bot, note, term, series, font: view.font }
+    } else {
+      const p1 = { x: 10, y: 26, w: 160, h: 280 }
+      const p2 = { x: 180, y: 26, w: 160, h: 280 }
+      const bot = [64, 366]
+      const note = { x: 122, y: 320, w: 218, h: 88 }
+      const term = { x: 10, y: 422, w: 330, h: 66 }
+      const series = { x: 10, y: 526, w: 330, h: 138 }
+      P = { W, H, narrow, p1, p2, bot, note, term, series, font: view.font }
+    }
+  }
+
+  function txt(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function paper(pen, x, y, w, h, r = 3, blur = 11) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function dotAt(pen, x, y, r, color) {
+    pen.fillStyle = rgba(color, 1)
+    pen.beginPath()
+    pen.arc(x, y, r, 0, Math.PI * 2)
+    pen.fill()
+  }
+
+  function stepBadge(pen, x, y, num, color, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.fillStyle = rgba(color, 1)
+    pen.beginPath()
+    pen.arc(x, y, 10, 0, Math.PI * 2)
+    pen.fill()
+    txt(pen, x, y + 4, String(num), 1, { size: 11.5, weight: 700, align: 'center', color: [255, 255, 255] })
+    pen.restore()
+  }
+
+  /** karpathy-wiki.html의 robot() 정확한 기하 형태 */
+  function robot(pen, time, busy, view) {
+    const [x, y] = P.bot
+    const come = phase(time, T_P2 + 0.4, T_P2 + 1.0)
+    if (come <= 0) return
+    const sc = P.narrow ? 0.78 : 0.9
+    pen.save()
+    pen.globalAlpha = come
+    pen.translate(x, y + 1.4 * Math.sin(1.7 * time))
+    pen.scale(sc * (0.75 + 0.25 * come), sc * (0.75 + 0.25 * come))
+    if (busy > 0) {
+      pen.fillStyle = rgba(MARK, 0.42 * busy)
+      pen.beginPath()
+      pen.arc(0, 0, 39 + 2 * Math.sin(5 * time), 0, Math.PI * 2)
+      pen.fill()
+    }
+    pen.strokeStyle = rgba(TEAL, 1)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.moveTo(0, -20)
+    pen.lineTo(0, -27)
+    pen.stroke()
+    dotAt(pen, 0, -29, 3, TEAL)
+    pen.fillStyle = rgba(TEAL, 1)
+    pen.beginPath()
+    pen.roundRect(-25, -20, 50, 38, 10)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(-19, -13, 38, 22, 7)
+    pen.fill()
+    const blink = Math.sin(time * 1.9) > 0.985 ? 0.15 : 1
+    pen.fillStyle = rgba(INK, 1)
+    for (const ex of [-8, 8]) {
+      pen.beginPath()
+      pen.ellipse(ex, -2, 2.7, 3.6 * blink, 0, 0, Math.PI * 2)
+      pen.fill()
+    }
+    pen.restore()
+    txt(pen, x, y + (P.narrow ? 28 : 34), view.L('AI 설명', 'AI explain'), 0.92 * come, { size: 11, weight: 600, align: 'center', color: TEAL })
+  }
+
+  function drawPaperSpread(pen, time, view) {
+    const { p1, p2, narrow } = P
+    const come = phase(time, 0, 0.6)
+    pen.save()
+    pen.globalAlpha = come
+
+    txt(pen, p1.x + 2, p1.y - 9, view.L('연구 논문 (1쪽)', 'Research paper (p.1)'), 1, { size: 11.5, weight: 700, color: INK })
+    txt(pen, p2.x + 2, p2.y - 9, view.L('연구 논문 (2쪽)', 'Research paper (p.2)'), 1, { size: 11.5, weight: 700, color: INK })
+
+    paper(pen, p1.x, p1.y, p1.w, p1.h, 3, 13)
+    paper(pen, p2.x, p2.y, p2.w, p2.h, 3, 13)
+
+    const pad = narrow ? 9 : 12
+    const w1 = p1.w - 2 * pad
+    const w2 = p2.w - 2 * pad
+
+    // --- 1쪽: Title & Corresponding Author, Abstract, Intro (나중에), Methods (정체 -> 메모 통과) ---
+    const titleY = p1.y + (narrow ? 14 : 18)
+    const hTitle = lit(time, T_P1, T_P1 + 1.8)
+    if (hTitle > 0) {
+      pen.fillStyle = rgba(MARK, 0.72 * hTitle)
+      pen.fillRect(p1.x + pad - 3, titleY - 4, w1 + 6, narrow ? 24 : 28)
+    }
+    txt(pen, p1.x + pad, titleY + 12, view.L('논문 제목', 'Paper Title'), 1, { size: narrow ? 12 : 14, weight: 700, font: SERIF })
+
+    // 교신저자 (마지막 저자) 줄
+    const authY = titleY + (narrow ? 28 : 28)
+    const hAuth = lit(time, T_P4, T_P4 + 2.6)
+    const p4Done = phase(time, T_P4 + 0.2, T_P4 + 0.8)
+    if (hAuth > 0) {
+      pen.fillStyle = rgba(MARK, 0.8 * hAuth)
+      pen.fillRect(p1.x + pad - 3, authY - 11, w1 + 6, 17)
+    }
+    const a1 = txt(pen, p1.x + pad, authY + 1, 'Lee, Park, ', 0.75, { size: 11, color: GREY })
+    txt(pen, p1.x + pad + a1, authY + 1, 'Kim*', 1, { size: 11.5, weight: 700, color: p4Done > 0.3 ? PURPLE : INK })
+    if (p4Done > 0.3) stepBadge(pen, p1.x + p1.w - 16, authY - 3, 4, PURPLE, p4Done)
+
+    // Abstract 블록
+    const absY = authY + (narrow ? 12 : 18)
+    const absH = narrow ? 48 : 68
+    const hAbs = lit(time, T_P1 + 1.2, T_P1 + 3.2)
+    if (hAbs > 0) {
+      pen.fillStyle = rgba(MARK, 0.72 * hAbs)
+      pen.fillRect(p1.x + pad - 3, absY - 3, w1 + 6, absH + 6)
+    }
+    pen.fillStyle = rgba(TEAL, 0.08)
+    pen.fillRect(p1.x + pad, absY, w1, absH)
+    txt(pen, p1.x + pad + 6, absY + 15, 'Abstract', 1, { size: 11.5, weight: 700, font: SERIF, color: TEAL })
+    for (let i = 0; i < (narrow ? 3 : 4); i++) {
+      pen.fillStyle = rgba(INK, 0.32)
+      pen.fillRect(p1.x + pad + 6, absY + 23 + i * 9, (w1 - 12) * (i === 3 ? 0.65 : 0.92), 2.6)
+    }
+    stepBadge(pen, p1.x + p1.w - 16, absY + 12, 1, TEAL, phase(time, T_P1 + 0.4, T_P1 + 0.9))
+
+    // Introduction 블록 (초보자는 나중에)
+    const introY = absY + absH + (narrow ? 10 : 14)
+    const introH = narrow ? 52 : 84
+    const muted = phase(time, T_P1 + 2.2, T_P1 + 3.0)
+    pen.fillStyle = rgba(INK, 0.04)
+    pen.fillRect(p1.x + pad, introY, w1, introH)
+    txt(pen, p1.x + pad + 6, introY + 16, 'Introduction', 1 - 0.55 * muted, { size: 11.5, weight: 700, font: SERIF, color: INK })
+    for (let i = 0; i < (narrow ? 2 : 5); i++) {
+      pen.fillStyle = rgba(INK, 0.25 * (1 - 0.55 * muted))
+      pen.fillRect(p1.x + pad + 6, introY + 25 + i * 10, (w1 - 12) * (i % 2 ? 0.8 : 0.94), 2.5)
+    }
+    if (muted > 0.2) {
+      txt(pen, p1.x + p1.w - pad - 6, introY + 16, view.L('나중에', 'Later'), muted, { size: 11, weight: 600, align: 'right', color: GREY })
+    }
+
+    // Methods 블록 (선형 읽기 정체 -> 3단계 용어 메모 후 통과)
+    const methY = introY + introH + (narrow ? 10 : 14)
+    const methH = p1.y + p1.h - methY - 12
+    const stallHot = lit(time, T_STALL + 1.8, T_P1 - 0.3)
+    const pass3Hot = lit(time, T_P3, T_P3 + 3.0)
+    const pass3Done = phase(time, T_P3 + 1.5, T_P3 + 2.2)
+
+    pen.fillStyle = stallHot > 0.2 ? rgba(CORAL, 0.14) : rgba(INK, 0.06)
+    pen.strokeStyle = stallHot > 0.2 ? rgba(CORAL, 0.7) : rgba(INK, 0.15)
+    pen.lineWidth = 1.1
+    pen.beginPath()
+    pen.roundRect(p1.x + pad, methY, w1, methH, 4)
+    pen.fill()
+    pen.stroke()
+    txt(pen, p1.x + pad + 6, methY + 16, 'Methods', 1, { size: 11.5, weight: 700, font: SERIF, color: stallHot > 0.2 ? CORAL : INK })
+    // 빽빽한 전문 용어 줄
+    for (let i = 0; i < (narrow ? 4 : 8); i++) {
+      const ly = methY + 25 + i * (narrow ? 10 : 12)
+      if (ly + 4 > methY + methH - 18) break
+      const isTerm = i === 1 || i === 3
+      if (isTerm && pass3Hot > 0) {
+        pen.fillStyle = rgba(MARK, 0.85 * pass3Hot)
+        pen.fillRect(p1.x + pad + 4, ly - 3, (w1 - 12) * 0.6, 8)
+      }
+      pen.fillStyle = rgba(isTerm && pass3Done > 0.2 ? BLUE : INK, 0.32)
+      pen.fillRect(p1.x + pad + 6, ly, (w1 - 12) * (i % 2 ? 0.94 : 0.84), 2.8)
+    }
+    if (pass3Done > 0.2) {
+      stepBadge(pen, p1.x + p1.w - 16, methY + 14, 3, BLUE, pass3Done)
+      txt(pen, p1.x + pad + 6, methY + methH - 8, view.L('용어 메모 후 통과 →', 'Jot terms & pass ->'), pass3Done, { size: 11, weight: 600, color: BLUE })
+    }
+
+    // 선형 읽기 정체 커서 (0.6s ~ 4.8s)
+    if (time >= T_STALL && time < T_P1) {
+      const down = phase(time, T_STALL, T_STALL + 1.8)
+      const cy = mix(titleY + 8, methY + 34, down)
+      const jitter = time > T_STALL + 1.8 ? 4 * Math.sin(18 * time) : 0
+      const fade = 1 - phase(time, T_P1 - 0.6, T_P1)
+      pen.save()
+      pen.globalAlpha = fade
+      pen.strokeStyle = rgba(CORAL, 0.9)
+      pen.lineWidth = 2.4
+      pen.beginPath()
+      pen.moveTo(p1.x + 5, titleY + 6)
+      pen.lineTo(p1.x + 5, cy)
+      pen.stroke()
+      dotAt(pen, p1.x + 5 + jitter, cy, 4.5, CORAL)
+      if (time > T_STALL + 1.8) {
+        const msg = view.L('용어 정체', 'Stalled')
+        pen.font = `700 11px ${P.font}`
+        const mw = pen.measureText(msg).width + 14
+        pen.fillStyle = rgba(CORAL, 1)
+        pen.beginPath()
+        pen.roundRect(p1.x + pad + 18, methY + 34, mw, 22, 11)
+        pen.fill()
+        txt(pen, p1.x + pad + 18 + mw / 2, methY + 49, msg, 1, { size: 11, weight: 700, align: 'center', color: [255, 255, 255] })
+      }
+      pen.restore()
+    }
+
+    // --- 2쪽: Results 소제목들 + Figure 1A + Table 1 ---
+    const rTop = p2.y + (narrow ? 14 : 18)
+    txt(pen, p2.x + pad, rTop + 11, 'Results', 1, { size: 12, weight: 700, font: SERIF, color: TEAL })
+    const p1SubHot = lit(time, T_P1 + 2.4, T_P2 - 0.4)
+    const p1Done = phase(time, T_P1 + 2.5, T_P1 + 3.2)
+
+    // Results 소제목 3개 (에피소드 제목)
+    const subTop = rTop + 20
+    const subs = narrow ? ['1. 변이 탐색', '2. 세포 특이성', '3. 기능 검증'] : ['1. 변이 탐색 (Cohort)', '2. 세포 특이성 (Cell)', '3. 기능 검증 (Assay)']
+    const subsEn = narrow ? ['1. Variant scan', '2. Cell type', '3. Validation'] : ['1. Variant discovery', '2. Cell-type impact', '3. Functional assay']
+    subs.forEach((s, i) => {
+      const sy = subTop + i * (narrow ? 21 : 28)
+      if (p1SubHot > 0) {
+        pen.fillStyle = rgba(MARK, 0.72 * p1SubHot)
+        pen.fillRect(p2.x + pad - 3, sy - 2, w2 + 6, 18)
+      }
+      txt(pen, p2.x + pad, sy + 11, view.L(s, subsEn[i]), 0.95, { size: 11, weight: 600, color: p1Done > 0.3 ? TEAL : INK })
+      if (!narrow) {
+        pen.fillStyle = rgba(INK, 0.2)
+        pen.fillRect(p2.x + pad, sy + 16, w2 * 0.85, 2.4)
+      }
+    })
+    stepBadge(pen, p2.x + p2.w - 16, rTop + 8, 1, TEAL, p1Done)
+
+    // Figure 1A 패널
+    const figY = subTop + subs.length * (narrow ? 21 : 28) + (narrow ? 8 : 14)
+    const figH = narrow ? 92 : 144
+    const hFig = lit(time, T_P2, T_P3 - 0.5)
+    const p2Done = phase(time, T_P2 + 0.4, T_P2 + 1.0)
+    if (hFig > 0) {
+      pen.fillStyle = rgba(MARK, 0.75 * hFig)
+      pen.beginPath()
+      pen.roundRect(p2.x + pad - 4, figY - 4, w2 + 8, figH + 8, 5)
+      pen.fill()
+    }
+    pen.fillStyle = '#eef2f2'
+    pen.strokeStyle = rgba(GREEN, p2Done > 0.3 ? 0.75 : 0.25)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.roundRect(p2.x + pad, figY, w2, figH, 4)
+    pen.fill()
+    pen.stroke()
+    txt(pen, p2.x + pad + 8, figY + 17, 'Figure 1A', 1, { size: 11.5, weight: 700, color: GREEN })
+    stepBadge(pen, p2.x + p2.w - 16, figY + 13, 2, GREEN, p2Done)
+    // 막대 그래프 + 추세선
+    const gx = p2.x + pad + 10
+    const gy = figY + 26
+    const gw = w2 - 20
+    const gh = figH - 36
+    ;[0.35, 0.58, 0.84, 0.92, 0.66].forEach((v, i) => {
+      const bh = (gh - 6) * v
+      pen.fillStyle = rgba(i === 2 || i === 3 ? GREEN : GREY, i === 2 || i === 3 ? 0.85 : 0.45)
+      pen.fillRect(gx + 6 + i * ((gw - 12) / 5), gy + gh - 4 - bh, narrow ? 14 : 20, bh)
+    })
+    pen.fillStyle = rgba(INK, 0.5)
+    pen.fillRect(gx, gy + gh - 4, gw, 1)
+
+    // Table 1 미니 표
+    const tabY = figY + figH + (narrow ? 10 : 16)
+    const tabH = p2.y + p2.h - tabY - 12
+    pen.fillStyle = rgba(INK, 0.04)
+    pen.strokeStyle = rgba(INK, 0.16)
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(p2.x + pad, tabY, w2, tabH, 4)
+    pen.fill()
+    pen.stroke()
+    txt(pen, p2.x + pad + 8, tabY + 16, 'Table 1', 0.9, { size: 11, weight: 700, color: INK })
+    for (let r = 0; r < (narrow ? 2 : 4); r++) {
+      const ry = tabY + 24 + r * 14
+      if (ry + 4 > tabY + tabH - 6) break
+      for (let c = 0; c < 3; c++) {
+        pen.fillStyle = rgba(INK, r === 0 ? 0.36 : 0.2)
+        pen.fillRect(p2.x + pad + 8 + c * ((w2 - 16) / 3), ry, (w2 - 28) / 3, 2.8)
+      }
+    }
+
+    // 1단계 점프 곡선 (Abstract -> Results 소제목, 두 페이지 사이 여백에만 표시)
+    const jump1 = phase(time, T_P1 + 1.8, T_P1 + 2.6)
+    if (jump1 > 0) {
+      const a = [p1.x + p1.w + 1, absY + 24]
+      const b = [p2.x - 1, subTop + 14]
+      pen.save()
+      pen.strokeStyle = rgba(TEAL, 0.88)
+      pen.lineWidth = 2.2
+      pen.setLineDash([4, 3])
+      pen.beginPath()
+      pen.moveTo(a[0], a[1])
+      pen.quadraticCurveTo((a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 14, mix(a[0], b[0], jump1), mix(a[1], b[1], jump1))
+      pen.stroke()
+      pen.setLineDash([])
+      pen.restore()
+    }
+
+    pen.restore()
+  }
+
+  function drawSidePanels(pen, time, view) {
+    const { note, term, series, narrow } = P
+
+    // 2단계: 내 언어로 2-3문장 정리 노트
+    const nCome = phase(time, T_P2 + 1.4, T_P2 + 2.2)
+    if (nCome > 0) {
+      pen.save()
+      pen.globalAlpha = nCome
+      paper(pen, note.x, note.y, note.w, note.h, 4, 12)
+      pen.fillStyle = rgba(GREEN, 0.9)
+      pen.fillRect(note.x, note.y, 4, note.h)
+      const hot = lit(time, T_P2 + 1.5, T_P3 - 0.5)
+      if (hot > 0) {
+        pen.fillStyle = rgba(MARK, 0.45 * hot)
+        pen.fillRect(note.x + 8, note.y + 8, note.w - 16, note.h - 16)
+      }
+      txt(pen, note.x + 12, note.y + 20, view.L('2단계  내 언어로 2-3문장 정리', 'Pass 2  Own 2-3 sentences'), 1, { size: 11.5, weight: 700, color: GREEN })
+      txt(pen, note.x + 12, note.y + 40, view.L('AI: "1학년 수준으로 Fig. 1A 설명"', 'AI: "Explain Fig. 1A simply"'), 0.9, { size: 11, weight: 600, color: TEAL })
+      txt(pen, note.x + 12, note.y + 58, view.L('→ 핵심 패턴을 내 말로 재정리', '-> Rewrite main pattern myself'), 0.95, { size: 11, color: INK })
+      if (!narrow) {
+        pen.fillStyle = rgba(INK, 0.22)
+        pen.fillRect(note.x + 12, note.y + 72, note.w - 28, 2.6)
+        pen.fillRect(note.x + 12, note.y + 82, (note.w - 28) * 0.78, 2.6)
+        txt(pen, note.x + 12, note.y + 105, view.L('논문 문장 베끼기 금지', 'Do not copy paper prose'), 0.75, { size: 11, color: GREY })
+      }
+      pen.restore()
+    }
+
+    // 3단계: Methods 용어 메모지
+    const tCome = phase(time, T_P3 + 0.5, T_P3 + 1.2)
+    if (tCome > 0) {
+      pen.save()
+      pen.globalAlpha = tCome
+      const hot = lit(time, T_P3 + 0.5, T_P4 - 0.5)
+      pen.fillStyle = hot > 0.2 ? '#fff6d1' : '#fffdf2'
+      pen.strokeStyle = rgba(BLUE, 0.65)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.roundRect(term.x, term.y, term.w, term.h, 5)
+      pen.fill()
+      pen.stroke()
+      txt(pen, term.x + 10, term.y + 19, view.L('3단계  용어 메모', 'Pass 3  Term note'), 1, { size: 11.5, weight: 700, color: BLUE })
+      if (!narrow) {
+        txt(pen, term.x + 10, term.y + 40, '• WES depth', 0.95, { size: 11, weight: 600 })
+        txt(pen, term.x + 10, term.y + 58, '• Capture kit', 0.95, { size: 11, weight: 600 })
+        txt(pen, term.x + 10, term.y + 79, view.L('메모 후 바로 통과', 'Note & keep going'), 0.85, { size: 11, color: GREY })
+      } else {
+        txt(pen, term.x + 10, term.y + 42, view.L('• WES depth   • Capture kit   (메모 후 통과)', '• WES depth   • Capture kit   (Note & pass)'), 0.95, { size: 11, weight: 600 })
+      }
+      pen.restore()
+    }
+
+    // 4단계: 교신저자 3편 연작 스택
+    const sCome = phase(time, T_P4 + 0.4, T_P4 + 1.1)
+    if (sCome > 0) {
+      pen.save()
+      pen.globalAlpha = sCome
+      txt(pen, series.x + 2, series.y - 8, view.L('4단계  교신저자(Kim*) 3편 연작', 'Pass 4  Last author (Kim*) trilogy'), 1, { size: 11.5, weight: 700, color: PURPLE })
+      paper(pen, series.x, series.y, series.w, series.h, 4, 12)
+      const pad = 10
+      const gap = 8
+      const cw = (series.w - 2 * pad - 2 * gap) / 3
+      const ch = series.h - 42
+      const papers = [
+        { yr: '2021', t: view.L('1편: 기초', 'Part 1'), at: T_P4 + 0.8 },
+        { yr: '2023', t: view.L('2편: 확장', 'Part 2'), at: T_P4 + 1.5 },
+        { yr: '2025', t: view.L('3편: 현재', 'Part 3'), at: T_P4 + 2.2 },
+      ]
+      papers.forEach((pp, i) => {
+        const g = phase(time, pp.at, pp.at + 0.6)
+        if (g <= 0) return
+        const cx = series.x + pad + i * (cw + gap)
+        const cy = series.y + 12
+        const hot = lit(time, pp.at, pp.at + 1.1)
+        pen.save()
+        pen.globalAlpha = g
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.72 * hot)
+          pen.beginPath()
+          pen.roundRect(cx - 3, cy - 3, cw + 6, ch + 6, 5)
+          pen.fill()
+        }
+        paper(pen, cx, cy, cw, ch, 3, 7)
+        pen.fillStyle = rgba(PURPLE, i === 2 ? 0.95 : 0.65)
+        pen.fillRect(cx, cy, cw, 18)
+        txt(pen, cx + cw / 2, cy + 13, pp.yr, 1, { size: 11, weight: 700, align: 'center', color: [255, 255, 255] })
+        txt(pen, cx + 6, cy + 36, pp.t, 1, { size: 11, weight: 600, color: INK })
+        txt(pen, cx + 6, cy + 53, 'Kim*', 0.9, { size: 11, weight: 700, color: PURPLE })
+        for (let l = 0; l < 2; l++) {
+          pen.fillStyle = rgba(INK, 0.2)
+          pen.fillRect(cx + 6, cy + 64 + l * 8, (cw - 12) * (l ? 0.7 : 0.9), 2.4)
+        }
+        pen.restore()
+        // 연작 연결 화살표
+        if (i < 2) {
+          const ag = phase(time, pp.at + 0.45, pp.at + 0.9)
+          if (ag > 0) {
+            const ax = cx + cw + 1
+            const ay = cy + ch / 2
+            pen.strokeStyle = rgba(PURPLE, 0.85 * ag)
+            pen.lineWidth = 1.8
+            pen.beginPath()
+            pen.moveTo(ax, ay)
+            pen.lineTo(ax + gap - 2, ay)
+            pen.stroke()
+          }
+        }
+      })
+      txt(pen, series.x + series.w / 2, series.y + series.h - 10, view.L('시간순으로 이어 읽으면 연구 흐름이 보인다', 'Read chronologically to trace the story'), phase(time, T_P4 + 2.5, T_P4 + 3.2), { size: 11, weight: 600, align: 'center', color: PURPLE })
+      pen.restore()
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    drawPaperSpread(pen, time, view)
+    drawSidePanels(pen, time, view)
+
+    const busy = lit(time, T_P2 + 0.5, T_P3 - 0.6)
+    robot(pen, time, busy, view)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 676] : [722, 472]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_P1) return L('논문을 처음부터 끝까지 순서대로 읽으면 Methods의 낯선 첨단 기술 용어 앞에서 금세 정체된다.', 'Reading a paper linearly from page 1 stalls quickly on dense technical jargon in Methods.')
+      if (time < T_P2) return L('1단계에서는 제목, 초록, Results 소제목만 건너뛰며 훑어 드라마 에피소드처럼 전체 줄거리를 잡는다.', 'Pass 1 skips straight across Title, Abstract and Results subheadings to grasp the story outline.')
+      if (time < T_P3) return L('2단계에서는 Figure와 Table을 중심으로 보고, 막히는 그림은 AI 설명의 도움을 받아 내 언어 2~3문장으로 적는다.', 'Pass 2 focuses on Figures and Tables, using AI to explain dense panels and summarizing in your own words.')
+      if (time < T_P4) return L('3단계에서는 Methods의 낯선 용어만 메모하고 통과하며, Introduction은 논문 읽기가 익숙해진 뒤 다시 본다.', 'Pass 3 jots down unfamiliar Methods terms and moves on, saving the Introduction for later.')
+      return L('4단계에서 교신저자(마지막 저자) 이름을 따라 3편을 시간순으로 이어 읽으면 연구 논의의 발전이 한눈에 들어온다.', 'Pass 4 follows the corresponding author across a 3-paper trilogy to see how the research evolved.')
+    },
+    alt: ({ L }) =>
+      L(
+        '처음부터 읽다 Methods에서 정체되는 선형 읽기 대신, 1단계 제목과 초록과 Results 소제목 파악, 2단계 Figure와 AI 설명을 활용한 자기 언어 요약, 3단계 Methods 용어 메모 후 통과, 4단계 교신저자 3편 연작 연결로 진행하는 4단계 선택 읽기 과정.',
+        'Instead of stalling linearly in Methods, a 4-pass strategy jumps across Title, Abstract and Results subheadings (Pass 1), summarizes Figures with AI help in own words (Pass 2), jots down Methods terms and passes (Pass 3), and links a 3-paper chronological trilogy by the corresponding author (Pass 4).'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

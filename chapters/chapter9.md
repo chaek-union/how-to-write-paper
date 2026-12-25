@@ -1,280 +1,203 @@
-# 9장. Discussion과 Conclusion — 당신의 해석
+# 9장. Discussion과 Conclusion의 구성
 
-Discussion의 본질은 데이터에서 통찰로 전환하는 것이다. Results가 데이터가 말하는 것이라면, Discussion은 당신이 독자에게 말하는 것이다. 실험 결과의 단순 나열이 아니라, 그 결과가 과학적 맥락에서 무엇을 의미하는지 해석하고 설명하는 공간이다. 좋은 Discussion은 Introduction에서 던진 떡밥을 하나씩 회수하며, "우리가 묻던 질문에 대한 답은 이것이다"라고 선언한다.
-
-많은 학생들이 Discussion을 쓸 때 "First, Second, Third, Last..."로 결과를 순차적으로 나열한다. 이런 구조는 체크리스트를 완성하는 느낌을 주지만, 독자에게는 지루하고 기계적으로 다가온다. Discussion은 단순한 결과의 반복이 아니다. Introduction에서 제시한 연구 gap에 집중하며, 당신의 발견이 갖는 novelty와 implication을 설명해야 한다.
-
-또 다른 함정은 Results의 모든 결과를 하나하나 해석하려는 시도다. 모든 데이터가 Discussion에 들어갈 필요는 없다. 주요한 발견(key findings)과 그것이 갖는 함의(implications)에 집중하라. 부차적인 관찰들은 과감히 생략하거나 간단히 언급하는 것이 오히려 메시지를 명확하게 만든다.
+Discussion은 데이터에서 과학적 통찰을 끌어내는 공간이다. Results가 데이터가 말하는 바를 객관적으로 보여 주는 자리라면 Discussion은 저자가 독자에게 그 결과의 의미를 직접 설명하는 자리다. 좋은 Discussion은 실험 결과를 되풀이해 나열하는 데 그치지 않고 Introduction에서 던진 떡밥을 하나씩 회수하며 "우리가 묻던 질문에 대한 답은 이것이다"라고 선언한다. 많은 학생이 "First, Second, Third, Last..." 순서로 결과를 차례대로 나열해 쓰는데 이런 구조는 단순 목록을 채워 넣는 느낌을 주어 독자에게 지루하고 기계적으로 다가온다. Discussion에서는 Introduction에서 제시한 연구 공백에 집중해 발견의 참신성(novelty)과 함의(implication)를 설명한다. Results의 모든 수치를 하나하나 해석하려 들지 말고 주요 발견(key findings)과 그 함의에 집중하며 부차적인 관찰은 과감히 생략하거나 짧게 언급해야 메시지가 선명해진다.
 
 ---
 
-## 논문 예시로 배우는 Discussion 구조
+## 실제 논문 사례의 Discussion 구조
 
-실제 논문의 Discussion을 분석하며 효과적인 구조를 배워보자. 우리 연구실에서 자폐 가족의 유전변이 영향을 측정한 연구([Kim et al. 2025, Genome Medicine](https://pmc.ncbi.nlm.nih.gov/articles/PMC12366145/)) 논문을 활용하여 설명하고자 한다.
+우리 연구실이 자폐 가족의 유전변이 영향을 측정한 연구([Kim et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12366145/))의 Discussion을 사례로 효과적인 전개 방식을 살펴본다.
 
-### 핵심 발견을 먼저 선언하기
+### 첫 문단의 핵심 발견 선언
 
-이 논문의 Discussion은 첫 문단에서 연구의 핵심 메시지를 명확히 전달한다:
+이 논문의 Discussion은 첫 문단에서 연구의 핵심 메시지를 곧장 전달한다.
 
 > "We measured the effect sizes of DNVs on behavioral symptom severity and adaptive functioning considering familial background leveraging large and ancestrally diverse ASD cohorts. This approach improved genotype–phenotype associations and led to the discovery of 18 novel ASD-associated genes. Furthermore, we identified 11 genes with high variability in intrafamilial effects..."
 
-연구가 무엇을 했고, 무엇을 발견했는지 즉시 알 수 있다. Introduction에서 제기한 문제("familial background를 고려하지 않으면 DNV 효과를 정확히 평가할 수 없다")에 대한 답("우리는 WFSD 방법으로 이를 해결했고, 18개의 새로운 유전자를 발견했다")을 바로 제시한다. 이런 직설적인 시작은 독자가 Discussion의 방향을 바로 이해하도록 돕는다.
+연구가 무엇을 수행했고 무엇을 발견했는지 첫 문단에서 즉시 파악할 수 있다. Introduction에서 제기한 문제("가족 배경을 고려하지 않으면 DNV 효과를 정확히 평가할 수 없다")에 대한 답("WFSD 방법으로 이를 해결해 18개의 새로운 자폐 연관 유전자를 발견했다")을 바로 제시하는 직설적인 시작은 독자가 Discussion의 방향을 즉시 이해하도록 돕는다.
 
-### Introduction의 떡밥 회수하기
+### Introduction 질문에 대한 응답
 
-이 논문의 Introduction은 "DNV의 표현형 효과가 가족 배경에 따라 크게 달라진다"는 문제를 제기했다. Discussion은 이 문제에 정확히 답한다:
+이 논문의 Introduction은 "DNV의 표현형 효과가 가족 배경에 따라 크게 달라진다"는 문제를 제기했고 Discussion은 이 떡밥에 정확히 응답한다.
 
 > "The use of WFSD provided less variable and more robust associations with ASD than raw phenotype scores, indicating improved biological interpretability."
 
-단순히 "우리 방법이 좋다"고 말하는 것이 아니라, Introduction에서 던진 specific한 질문에 대해 specific한 답을 제시한다. 독자는 "아, 이 연구가 정확히 그 문제를 해결했구나"라고 이해하게 된다.
+"우리 방법이 좋다"는 일반론에 머무르지 않고 Introduction에서 던진 구체적인 질문에 정확한 답을 제시하므로 독자는 이 연구가 원래 문제를 어떻게 해결했는지 곧바로 납득한다.
 
-### 사전 연구와의 비교를 통한 맥락 제공
+### 선행 연구 비교와 생물학적 맥락
 
-Discussion에서는 자신의 결과를 기존 연구와 비교하며 맥락을 제공할 수 있다. 이 논문은 SFARI Gene database와 비교하며 검증한다:
+Discussion에서는 자신의 결과를 기존 연구와 비교해 맥락을 세울 수 있으며 이 논문은 SFARI Gene 데이터베이스와 비교해 결과를 검증한다.
 
 > "Comparison of gene-level effects of dnPTVs on SRS WFSD with external gene annotations (SFARI Gene) and effect size estimates demonstrated largely consistent enrichment patterns, supporting the validity of our approach."
 
-이런 비교는 두 가지 목적을 달성한다. 첫째, 자신의 결과가 기존 지식과 일치함을 보여 신뢰성을 높인다. 둘째, 새로운 발견(SPAG9, UNK, TNFRSF8 같은 novel genes)의 중요성을 부각시킨다.
-
-오믹스 연구에서는 top candidate에 대해 관련 pathway나 disease relevance를 설명하는 것이 특히 중요하다. 예를 들어 이 논문은 PTEN 변이의 domain-specific effect를 설명하며:
+이런 비교는 자신의 결과가 기존 지식과 일치함을 보여 신뢰성을 높이는 동시에 SPAG9, UNK, TNFRSF8 같은 새로 발견한 유전자의 중요성을 부각한다. 오믹스 연구에서는 상위 후보 유전자에 대해 관련 경로(pathway)나 질환 연관성(disease relevance)을 함께 설명하면 설득력이 높아진다. 예를 들어 이 논문은 PTEN 변이의 도메인 특이적 효과(domain-specific effect)를 다음과 같이 풀어낸다.
 
 > "Missense variants within its phosphatase domain, particularly those affecting the substrate-binding and TI loop regions, exhibited significantly more severe SRS deviations... Consistent with these observations, prior multi-model functional assays demonstrated that p.Thr131Ile exhibits near-complete loss-of-function..."
 
-단순히 "PTEN이 중요하다"가 아니라, "어떤 domain의 어떤 변이가 왜 severe한 효과를 보이는지" 기전과 함께 설명한다.
+PTEN이 중요하다고 선언하는 데 그치지 않고 어떤 도메인의 어떤 변이가 왜 심각한 표현형 편차를 보이는지 기존 기능 실험과 기전을 연결해 설명한다.
 
-### 주제별 흐름으로 서술하기
+### 주제별 논리 전개
 
-First, Second, Third... 식 나열 대신, 이 논문은 주제별로 자연스럽게 흐른다:
+이 논문은 First, Second, Third 순서로 결과를 되풀이하지 않고 네 가지 주제가 인과적으로 맞물리게 전개한다(그림 9-1(a)).
 
-1. **방법론의 우수성**: WFSD가 더 나은 association을 제공한다
-2. **생물학적 통찰**: Domain-specific과 position-specific effect의 발견
-3. **한계점과 미래 방향**: Sample size, ascertainment bias를 솔직하게 언급하되 발전적으로
-4. **임상적 함의**: Precision intervention과 genetic counseling에 대한 응용
+1. **방법론의 우수성**: WFSD가 원점수와 비교해 안정적인 연관성을 제공함
+2. **생물학적 통찰**: 도메인 특이적 효과와 위치 특이적 효과의 발견
+3. **한계점과 미래 방향**: 표본 수와 확인 편향(ascertainment bias)을 솔직하고 발전적으로 검토함
+4. **임상적 함의**: 정밀 중재(precision intervention)와 유전 상담(genetic counseling) 응용
 
-각 주제는 자연스럽게 다음 주제로 연결된다. "우리 방법이 좋다 → 그래서 새로운 생물학적 메커니즘을 발견했다 → 하지만 한계가 있어 더 연구가 필요하다 → 이는 임상에 이렇게 응용될 수 있다"는 논리적 흐름을 만든다.
+각 주제는 자연스럽게 다음 주제로 이어져 "방법론이 우수하다 → 그래서 새로운 생물학적 기전을 발견했다 → 다만 한계가 있어 추가 검증이 필요하다 → 그럼에도 임상 현장에 이렇게 응용할 수 있다"는 논리적 흐름을 만든다.
 
 ---
 
-## Limitation: 반성문이 아닌 발전적 비평
+## 발전적 비평으로서의 Limitation
 
-학생들이 자주 묻는 질문이 있다: "Limitation을 얼마나 솔직하게 써야 하나요?" 
+학생들이 자주 묻는 질문 가운데 하나가 "Limitation을 얼마나 솔직하게 써야 하나요?"다. Limitation 섹션은 "우리 연구가 형편없어요"라고 자학하는 반성문이 아니라, 연구의 해석 범위를 명확히 하고 미래 방향을 제시하는 전략적 공간이다.
 
-명확히 하자. Limitation 섹션은 반성문이 아니다. "우리 연구가 형편없어요"라고 자학하는 공간이 아니라, 연구의 맥락을 명확히 하고 미래 방향을 제시하는 전략적 공간이다.
+### 피해야 할 Limitation 유형
 
-### 좋지 않은 Limitation
+모든 연구에 공통으로 붙일 수 있는 뻔한 한계, 가령 "표본 수가 작았다"나 "종단 데이터(longitudinal data)가 없었다" 같은 진술은 독자에게 새로운 정보를 주지 않는다. 연구 설계 자체의 본질적 한계를 늘어놓는 일도 피해야 한다. "생쥐 모델을 사용했기 때문에 인간과 다를 수 있다"는 생쥐 연구의 근본 전제이므로 이를 한계로 적으면 연구 설계 자체를 부정하는 꼴이 된다. "향후 연구에서는 X, Y, Z 변수를 추가로 분석할 것이다"처럼 다음 연구 계획을 지나치게 구체적으로 공개하는 것도 경쟁 연구자에게 아이디어를 넘겨주는 셈이므로 삼간다.
 
-**너무 뻔한 것**: "Sample size가 작았다", "longitudinal data가 아니었다"처럼 모든 연구가 가질 수 있는 일반적 한계는 독자에게 새로운 정보를 주지 않는다.
+### 검증을 동반한 Limitation 서술
 
-**근원적으로 해결할 수 없는 것**: "우리는 생쥐 모델을 사용했기 때문에 인간과 다를 수 있다"는 생쥐 연구의 본질적 한계다. 이를 limitation으로 적는 것은 연구 설계 자체를 부정하는 것이다.
-
-**다음 연구 아이디어의 과도한 노출**: "향후 연구에서는 X, Y, Z 변수를 추가로 분석할 것이다"처럼 구체적 연구 계획을 제시하면, 경쟁 연구자에게 아이디어를 주는 셈이다.
-
-### 발전적인 Limitation
-
-위 논문의 limitation은 발전적 비평의 좋은 예시다:
+앞서 살펴본 논문의 Limitation은 발전적 비평의 좋은 예시다(그림 9-1(b)). 먼저 코호트 데이터 부재를 솔직히 밝힌다.
 
 > "SRS data were unavailable for the SPARK, which may reduce cohort diversity."
 
-단순히 "데이터가 없었다"로 끝나지 않는다. 바로 이어서:
+그러나 데이터가 없었다고 적는 데서 멈추지 않고 곧바로 검증 결과를 이어 붙인다.
 
 > "However, the adjustment for these covariates did not change the relative WFSD differences between dnPTV, dnMIS, and non-carriers."
 
-문제를 제기하되, 그것이 핵심 결론에 영향을 주지 않았음을 보인다. 이는 변증법적 접근이다. "데이터의 한계가 있다(정) → 하지만 우리는 이를 검증했다(반) → 따라서 결론은 여전히 robust하다(합)".
-
-Ascertainment bias에 대한 논의도 마찬가지다:
+한계를 제기하되 그것이 핵심 결론을 흔들지 않았음을 보임으로써 "데이터의 한계가 있다(정) → 공변량 보정으로 이를 검증했다(반) → 따라서 결론은 여전히 견고하다(합)"라는 변증법적 구조를 완성한다. 확인 편향(ascertainment bias)에 대한 논의도 같은 방식으로 전개한다.
 
 > "Parental SRS T-scores were lower than the general population mean, and sibling VABS scores were higher than the general population mean, suggesting that comparisons with general population norms might underestimate the DNV effects. However, we cannot exclude the possibility of ascertainment bias being introduced, as participating families could have higher education levels and lower social impairments than the broader population."
 
-Bias 가능성을 솔직하게 인정한다. 하지만 바로 이어서:
+편향 가능성을 인정한 직후 실제 영향 여부를 검정한 분석을 제시해 결론의 안정성을 확인한다.
 
 > "To evaluate whether such bias could systematically influence the estimated DNV effects, we conducted exploratory analyses testing interactions between parental or sibling phenotypes and DNV carrier status, which did not show any significant interaction effects."
 
-한계를 제시하되, 그것이 결과에 실제로 영향을 주었는지 검증한 것을 보여준다. 이것이 발전적 비평이다.
+### 데이터 선택의 양면성
 
-### 데이터의 양면성 설명하기
-
-모든 데이터는 양면성을 갖는다. Within-family comparison은 familial background를 제어하는 장점이 있지만, 동시에 분석 가능한 샘플 수를 줄인다:
+모든 데이터 설계에는 장단점이 함께 따른다. 가족 내 비교(within-family comparison)는 가족 배경을 제어하는 강점이 있는 반면 분석 가능한 표본 수를 줄인다(그림 9-1(b)).
 
 > "While WFSD provides more specific estimates of DNV effects, the substantially smaller subset of probands with complete two-generation or sibling phenotyping imposes a further limitation. For example, while SRS scores were available in WFSD for a comparable number (Raw N = 2907; WFSD N = 2715), VABS data were not (Raw N = 10,232; WFSD N = 1955)."
 
-Trade-off를 명확히 설명한다. "WFSD가 더 정확하지만, 샘플 수가 줄어든다"는 양면을 제시하고, "따라서 미래 연구에서는 family phenotyping을 더 많이 수집해야 한다"는 건설적 방향을 제시한다.
+WFSD가 더 정밀한 추정치를 주지만 표본 수가 줄어든다는 양면을 구체적 수치로 드러낸 뒤 향후 연구에서 가족별 표현형 데이터를 더 폭넓게 수집하자는 건설적 제안으로 마무리한다.
+
+![결과 위계에 따른 주제별 Discussion 전개와 발전적 Limitation 변증법 및 표본 수 변화](../assets/figures/ch09_fig01_discussion_limitation_dialectic.png)
+
+**그림 9-1. Discussion의 주제별 전개와 발전적 Limitation 변증법.** (a) Results의 주요 발견, 부차적 발견, 음성 결과를 선별해 Kim et al. 2025의 4단계 주제별 전개(WFSD 방법 검증과 SFARI 비교, PTEN 도메인 기전, 한계와 대응, 임상 함의)로 엮는 구조. (b) 한계 제기, 검증 분석, 결론 유지와 학계 방향 제시로 이어지는 Limitation 변증법 구조와 가족 기반 분석의 정밀도 대비 표본 수 변화(SRS: 원점수 2,907명 대 WFSD 2,715명; VABS: 원점수 10,232명 대 WFSD 1,955명).
 
 ---
 
-## Future Direction: 계획서가 아닌 발전 방향
+## 학문적 발전 방향으로서의 Future Direction
 
-또 다른 학생들의 질문: "Future Plan을 얼마나 구체적으로 써야 하나요?"
+학생들이 자주 묻는 또 다른 질문은 "Future Plan을 얼마나 구체적으로 써야 하나요?"다. Discussion에는 연구 계획서(grant proposal)를 쓰지 않는다. "향후 우리는 X 코호트를 추가로 모집해 Y 분석을 수행할 것이다" 같은 문장은 연구비 제안서에 들어갈 내용이며 Discussion에서는 학계가 나아갈 학문적 발전 방향을 제시한다.
 
-간단한 답: 연구 계획서를 쓰지 마라.
+### 피해야 할 Future Direction 유형
 
-"향후 우리는 X cohort를 추가로 recruit하여 Y 분석을 수행할 것이다"는 grant proposal에 들어갈 내용이지, Discussion에 들어갈 내용이 아니다. 대신 학문적 발전 방향을 제시하라.
-
-### 좋지 않은 Future Direction
+다음 문장들은 우리 연구실의 차기 실험 계획을 지나치게 구체적으로 선언해 경쟁자에게 아이디어를 주거나 실행하지 못했을 때 비판받을 여지를 남긴다.
 
 - "We will recruit 5,000 additional samples from European cohorts"
 - "Future studies will validate these findings using CRISPR"
 - "We plan to investigate protein-protein interactions using IP-MS"
 
-이런 문장들은 "우리가 이런 연구를 할 거예요"라고 선언한다. 너무 구체적이어서 경쟁자에게 아이디어를 주거나, 실행하지 못했을 때 비판받을 여지를 만든다.
+### 학계 방향을 제시하는 Future Direction
 
-### 발전적인 Future Direction
-
-위 논문은 이렇게 제시한다:
+사례 논문은 학계 전체가 공유할 개념적 방향을 제시한다.
 
 > "We suggest that future studies integrate intrafamilial deviations to account for familial background effects. WFSD may facilitate personalized variant interpretation or support genetic counseling frameworks. Investigations into the sources of familial influence, such as inherited variants, environmental factors, or their interplay, would deepen our understanding."
 
-"Future studies"라는 주어를 사용한다. "우리가"가 아니라 "학계가" 나아갈 방향이다. 구체적 방법론(CRISPR, IP-MS)을 제시하지 않고, 개념적 방향(integrate intrafamilial deviations, investigate sources of familial influence)을 제시한다.
-
-또한 응용 가능성을 제시한다:
+주어를 `"Future studies"`로 두어 우리 연구실의 계획이 아닌 학계의 방향을 제안하고 CRISPR나 IP-MS 같은 세부 실험 기법은 적지 않은 채 가족 내 편차 통합과 가족 영향 요인 규명이라는 개념적 과제를 제시한다. 이어서 임상적, 학문적 파급 효과(broader impact)를 덧붙여 이 연구 방향의 의의를 분명히 한다.
 
 > "Addressing these questions will advance our understanding of the neurobiological mechanisms underlying ASD variability and contribute to the development of precise support and interventions."
 
-"이런 연구가 왜 필요한가"에 대한 broader impact를 설명한다. 단순한 연구 계획이 아니라, 학문적·임상적 의의를 강조한다.
-
 ---
 
-## Conclusion의 역할: Introduction과 대칭을 이루는 마무리
+## Introduction과 대칭을 이루는 Conclusion
 
-일부 저널은 Discussion과 별도로 Conclusion 섹션을 요구한다. 세 섹션(Introduction, Discussion, Conclusion)이 모두 있을 때, 각각의 역할은 무엇일까?
-
-**Introduction**: 넓은 맥락 → 좁은 질문. "이 분야에는 이런 문제가 있고, 우리는 이 질문에 답하고자 한다."
-
-**Discussion**: 발견의 해석과 맥락화. "우리는 이런 것을 발견했고, 이는 기존 연구와 비교할 때 이런 의미를 갖는다. 한계는 이러하며, 미래 방향은 이렇다."
-
-**Conclusion**: 좁은 답 → 넓은 함의. "우리의 발견은 이것이고, 이는 더 큰 맥락에서 이런 영향을 미칠 것이다."
-
-Introduction과 Conclusion은 대칭을 이룬다. Introduction이 깔때기처럼 넓은 곳에서 좁은 곳으로 좁혀갔다면, Conclusion은 역깔때기처럼 구체적 발견에서 시작해 broader impact로 확장된다.
-
-위 논문의 Conclusion을 보자:
+일부 저널은 Discussion과 별도로 Conclusion 섹션을 요구한다. Introduction, Discussion, Conclusion 세 섹션이 모두 있을 때 각 섹션의 구조는 뚜렷한 대칭을 이룬다. Introduction은 깔때기처럼 넓은 맥락에서 좁은 연구 질문으로 좁혀 들어가며 "이 분야에는 이런 문제가 있고 우리는 이 질문에 답하고자 한다"를 제시한다. Discussion은 "우리는 이런 결과를 발견했고 기존 연구와 비교할 때 이런 의미를 가지며 한계와 발전 방향은 이렇다"고 해석하고 맥락화한다. Conclusion은 역깔때기처럼 구체적인 발견에서 출발해 넓은 함의로 확장하며 "우리의 발견은 이것이고 더 큰 맥락에서 이런 영향을 미칠 것이다"로 마무리한다. 사례 논문의 Conclusion은 이 확장을 간결하게 보여 준다.
 
 > "Accounting for familial background enables clinicians to predict the phenotypic outcomes of specific DNVs. This approach provides valuable insights into the biological mechanisms underlying ASD, enabling precise support and effective intervention strategies for individuals and families affected by ASD."
 
-핵심 메시지(familial background를 고려하면 DNV outcome을 예측할 수 있다)에서 시작해, 임상적 응용(precise support and intervention)으로 확장된다. 단순히 "우리는 WFSD를 개발했다"가 아니라, "이것이 환자와 가족에게 어떤 의미를 갖는가"로 마무리한다.
+가족 배경을 고려하면 특정 DNV의 표현형 결과를 예측할 수 있다는 핵심 메시지에서 출발해 환자와 가족을 위한 정밀 지원과 중재 전략이라는 임상적 응용으로 시야를 넓힌다. WFSD를 개발했다는 사실에 머무르지 않고 "발견한 내용이 왜 중요하며 연구와 임상 현장을 어떻게 바꾸는가"라는 "So what?" 질문에 답하며 논문을 닫을 때 독자는 연구의 의미를 온전히 이해한다.
 
-좋은 Conclusion은 독자에게 "So what?"에 대한 답을 준다. "당신이 발견한 것이 왜 중요한가? 이것이 세상을 어떻게 바꿀 것인가?" 이 질문에 답하며 논문을 마무리할 때, 독자는 연구의 의미를 온전히 이해하게 된다.
+<iframe src="../assets/animations/ch09-intro-discussion-hourglass.html" title="Introduction 질문이 Results에 연결되고 Discussion과 Conclusion으로 회수되는 모래시계 구조" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
+
+![Introduction의 질문 리본이 Results 메인 피겨에 연결되고 이탈한 질문이 정리된 뒤 Discussion의 외부 검증과 한계 점검을 거쳐 Conclusion의 임상 확장으로 대칭 회수되는 모래시계 구조](../assets/animations/ch09-intro-discussion-hourglass.png)
+
+</iframe>
+
+Introduction은 넓은 배경에서 핵심 질문 리본으로 좁혀 들어가고 각 질문은 Results의 메인 피겨에 연결되어 근거를 확보한다. 메인 그림 없이 보충자료에만 걸친 이탈 질문은 서론에서 정리하고 메인 피겨와 이어진 질문은 Discussion의 외부 데이터베이스 검증과 한계 점검을 거쳐 Conclusion의 임상 함의로 다시 넓어지며 모래시계 대칭을 이룬다.
 
 ---
 
 ## Discussion 작성의 실전 전략
 
-### 1. Introduction과 대조표 만들기
+Discussion을 쓰기 전에 먼저 Introduction을 다시 읽으며 던져 둔 떡밥 목록을 정리한다. Introduction에서 언급한 연구 공백, 답하고자 했던 구체적 질문, 기존 연구의 한계로 지적한 내용을 뽑아 각 항목에 Discussion에서 어떻게 답할지 메모해 두면 모든 떡밥이 빠짐없이 회수되었는지 확인하는 대조표가 된다. 다음으로 Results에 실린 관찰의 중요도 위계를 정한다(그림 9-1(a)). Introduction의 주 질문에 직접 답하는 **주요 발견(primary findings)**을 Discussion의 중심에 두고 흥미롭지만 부수적인 **부차적 발견(secondary findings)**은 간략히 언급하거나 Supplementary Discussion으로 옮긴다. 통계적으로 유의하지 않았지만 해석상 의미가 있는 **음성 결과(negative findings)**는 꼭 필요한 것만 선별해 논의한다. 각 문단은 하나의 명확한 주제에 집중한다. "우리는 WFSD를 개발했다. 18개 유전자를 발견했다. PTEN이 흥미롭다. Sample size가 작았다. 임상적으로 중요하다."처럼 한 문단에 다섯 주제를 뒤섞으면 논리가 흩어진다. 반대로 아래와 같이 문단마다 단일 주제를 배정하면 논리적 전개가 또렷해진다.
 
-Discussion을 쓰기 전에, Introduction을 다시 읽으며 "던진 떡밥" 목록을 만들어라. 
-
-- Introduction에서 언급한 연구 gap은 무엇인가?
-- 우리가 답하고자 한 specific question은 무엇인가?
-- 기존 연구의 한계로 지적한 것은 무엇인가?
-
-각 항목에 대해 Discussion에서 어떻게 답할지 메모하라. 모든 떡밥이 회수되었는지 확인하는 체크리스트가 된다.
-
-### 2. 결과의 위계를 정하기
-
-Results의 모든 결과가 같은 중요도를 갖지 않는다. 
-
-- **Primary findings**: Introduction의 main question에 직접 답하는 핵심 결과
-- **Secondary findings**: 흥미롭지만 부수적인 관찰
-- **Negative findings**: 유의하지 않았지만 의미 있는 결과
-
-Discussion은 주로 primary findings에 집중한다. Secondary findings는 간단히 언급하거나 Supplementary Discussion으로 옮길 수 있다. Negative findings는 중요한 것만 선별적으로 논의한다.
-
-### 3. 문단 단위로 주제 관리하기
-
-각 문단은 하나의 명확한 주제를 다뤄야 한다. 
-
-**나쁜 예**:
-> "우리는 WFSD를 개발했다. 18개 유전자를 발견했다. PTEN이 흥미롭다. Sample size가 작았다. 임상적으로 중요하다."
-
-하나의 문단에 너무 많은 주제가 섞여 있다.
-
-**좋은 예**:
 > **문단 1**: WFSD 방법론의 우수성과 검증
-> **문단 2**: Domain-specific effect의 생물학적 메커니즘 (PTEN 예시)
-> **문단 3**: Position-specific effect의 의미 (NCKAP1, CHD2 예시)
-> **문단 4**: Limitation과 그에 대한 대응
-> **문단 5**: 임상적·생물학적 함의
+> **문단 2**: 도메인 특이적 효과의 생물학적 기전(PTEN 예시)
+> **문단 3**: 위치 특이적 효과의 의미(NCKAP1, CHD2 예시)
+> **문단 4**: Limitation과 검증 대응
+> **문단 5**: 임상적, 생물학적 함의
 
-각 문단이 하나의 주제에 집중할 때, 논리적 흐름이 자연스럽게 만들어진다.
-
-### 4. "Therefore", "However", "Moreover"를 전략적으로 사용하기
-
-전환 단어는 문단 간 관계를 명확히 한다.
-
-- **Therefore/Thus**: 인과 관계. "이런 결과가 나왔다, 따라서 이런 의미를 갖는다"
-- **However/Nevertheless**: 대조. "이런 장점이 있다, 그러나 이런 한계도 있다"
-- **Moreover/Furthermore**: 추가. "이것도 중요하다, 게다가 저것도 중요하다"
-
-이런 전환어가 없으면 문단들이 단순 나열처럼 보인다. 전략적으로 사용하면 논리적 구조가 명확해진다.
-
-### 5. 초안에서 과감하게 자르기
-
-첫 초안은 보통 너무 길다. 모든 결과를 설명하려 하고, 모든 문헌을 인용하려 한다. 
-
-두 번째 draft를 쓸 때 자문하라:
-- "이 문단이 main message에 기여하는가?"
-- "이 문헌 인용이 꼭 필요한가, 아니면 습관적으로 넣은 것인가?"
-- "이 설명이 독자의 이해를 돕는가, 아니면 혼란을 주는가?"
-
-Discussion은 짧고 강렬할 때 더 효과적이다. 3-4 페이지로 핵심 메시지를 전달하는 것이, 7-8 페이지로 모든 것을 설명하려는 것보다 낫다.
+문단 사이의 관계를 분명히 드러내려면 전환어를 목적에 맞게 골라 쓴다. 인과를 이을 때는 **Therefore/Thus**, 장점과 한계를 대조할 때는 **However/Nevertheless**, 논거를 덧붙일 때는 **Moreover/Furthermore**를 적재적소에 배치한다. 전환어가 빠지면 문단들이 단순 나열처럼 읽히지만 논리 관계에 맞춰 배치하면 구조가 한눈에 들어온다. 첫 초안은 모든 결과를 설명하고 모든 문헌을 인용하려 들어 길어지기 쉽다. 두 번째 초안을 다듬을 때는 "이 문단이 주 메시지에 기여하는가?", "이 문헌 인용이 꼭 필요한가, 습관적으로 넣은 것인가?", "이 설명이 독자의 이해를 돕는가, 혼란을 주는가?"를 자문하며 군더더기를 덜어낸다. 7~8페이지에 모든 관찰을 늘어놓지 말고 3~4페이지 안에 핵심 메시지를 응축할 때 Discussion의 설득력이 높아진다.
 
 ---
 
 ## 흔한 실수와 해결책
 
-### 실수 1: Results의 반복
+### Results의 단순 반복
 
-**나쁜 예**:
+독자는 이미 Results를 읽었으므로 Figure 번호별로 수치를 기계적으로 되풀이하는 서술은 피한다.
+
+나쁜 예:
+
 > "Figure 2A shows that WFSD was 3.5 in dnPTV carriers. Figure 2B shows that it was 3.3 in dnMIS carriers. Figure 2C shows..."
 
-이것은 Results의 반복이다. 독자는 이미 Results를 읽었다.
+좋은 예:
 
-**좋은 예**:
-> "dnPTV carriers exhibited the largest deviation from their parents (3.5 WFSD), suggesting that protein-truncating variants have the most substantial impact on phenotypic divergence from familial baseline."
+> "Carriers of dnPTVs exhibited the largest deviation from their parents (3.5 WFSD), suggesting that protein-truncating variants have the most substantial impact on phenotypic divergence from familial baseline."
 
-같은 숫자를 언급하되, 해석(interpretation)을 더한다. "무엇을 발견했는가"가 아니라 "그것이 무엇을 의미하는가"에 집중한다.
+같은 수치를 언급하되 그 결과가 가족 기준선 대비 어떤 생물학적 의미를 갖는지 해석을 덧붙인다.
 
-### 실수 2: 과도한 speculation
+### 근거 없는 과도한 추론
 
-**나쁜 예**:
-> "이 결과는 PTEN이 신경발달 과정에서 중추적 역할을 하며, 아마도 시냅스 형성을 조절하고, 수상돌기 가지치기에 영향을 주며, 신경전달물질 분비를 변화시킬 것이다."
+데이터가 뒷받침하지 않는 연쇄 추론을 늘어놓으면 리뷰어의 비판을 받는다.
 
-데이터가 뒷받침하지 않는 과도한 추론이다.
+나쁜 예:
 
-**좋은 예**:
+> "이 결과는 PTEN이 신경발달 과정에서 중추적 역할을 하며 아마도 시냅스 형성을 조절하고 수상돌기 가지치기에 영향을 주며 신경전달물질 분비를 변화시킬 것이다."
+
+좋은 예:
+
 > "Functional assays demonstrated that p.Thr131Ile exhibits near-complete loss-of-function, consistent with the severe phenotypic impact we observed. This domain-specific effect aligns with the substrate-binding region's known role in enzymatic activity."
 
-기존 문헌의 functional data와 자신의 phenotypic data를 연결한다. 추론이지만, 근거가 있는 추론이다.
+기존 문헌의 기능 실험 데이터와 자신의 표현형 데이터를 연결하면 추론에도 분명한 근거가 생긴다.
 
-### 실수 3: 방어적 태도
+### 방어적 한계 나열
 
-**나쁜 예**:
-> "우리 연구는 sample size가 작고, 다른 ethnicity를 포함하지 못했으며, longitudinal data가 없어서 인과관계를 확인할 수 없다. 또한..."
+Limitation에서 약점을 줄줄이 나열하며 방어적으로 물러서면 연구의 강점까지 흐려진다.
 
-Limitation에서 너무 많은 것을 나열하며 방어적으로 변한다.
+나쁜 예:
 
-**좋은 예**:
+> "우리 연구는 sample size가 작고 다른 ethnicity를 포함하지 못했으며 longitudinal data가 없어서 인과관계를 확인할 수 없다. 또한..."
+
+좋은 예:
+
 > "While our approach provides more accurate effect estimates, the substantially smaller subset with complete family phenotyping limits detection of rare variant effects. Future studies collecting standardized family-based assessments will enhance power for such analyses."
 
-한계를 인정하되, 그것을 미래 연구의 방향으로 전환한다. 방어가 아닌 건설적 제안이다.
+한계를 솔직하게 인정하는 동시에 후속 연구의 건설적 방향을 제시한다.
 
 ---
 
 ## Discussion과 Conclusion의 조화
 
-논문의 끝은 시작과 호응해야 한다. Introduction이 "우리는 이 질문에 답하고자 한다"로 시작했다면, Conclusion은 "우리는 이렇게 답했다"로 마무리한다.
+논문의 끝은 시작과 호응해야 한다. Introduction이 "우리는 이 질문에 답하고자 한다"로 열었다면 Conclusion은 "우리는 이렇게 답했다"로 닫는다. 효과적인 Conclusion은 새로운 정보를 보태지 않고 이미 논의한 내용을 큰 그림에서 재구성해 5~6문장의 한 문단으로 간결하게 마무리한다.
 
-효과적인 Conclusion의 구조:
+1. **핵심 발견 재진술(1~2문장)**: `"We demonstrated that..."`
+2. **방법론적 기여(1~2문장)**: `"This approach enabled..."`
+3. **생물학적, 임상적 함의(2~3문장)**: `"These findings provide..."`
+4. **미래 전망(1~2문장)**: `"Future integration of..."`
 
-1. **핵심 발견 재진술** (1-2문장): "We demonstrated that..."
-2. **방법론적 기여** (1-2문장): "This approach enabled..."
-3. **생물학적/임상적 함의** (2-3문장): "These findings provide..."
-4. **미래 전망** (1-2문장): "Future integration of..."
-
-전체를 5-6문장, 한 문단으로 간결하게 마무리한다. 새로운 정보를 추가하지 않고, 이미 논의한 내용을 bigger picture의 관점에서 재구성한다. 독자는 논문을 덮으며 생각한다. "이 연구는 무엇을 발견했는가? 왜 중요한가?" Conclusion은 이 두 질문에 대한 명확하고 기억에 남는 답을 제공해야 한다.
-
----
-
-## Discussion은 당신의 목소리다
-
-Results는 객관적이고 중립적이어야 한다. 하지만 Discussion은 다르다. 여기서는 당신의 해석, 당신의 통찰, 당신의 비전을 보여줄 수 있다. 좋은 Discussion을 쓰는 과학자는 단순히 데이터를 설명하는 것을 넘어선다. 그들은 데이터 뒤에 숨겨진 생물학적 의미를 보고, 그것을 독자가 이해할 수 있는 narrative로 만든다. Introduction에서 던진 질문에 답하되, 동시에 새로운 질문을 열어준다. 당신의 연구가 완벽할 필요는 없다. 모든 질문에 답할 필요도 없다. 하지만 당신이 답한 질문이 왜 중요한지, 그것이 과학을 어떻게 한 걸음 앞으로 나아가게 하는지 설명할 수 있어야 한다. Discussion을 쓸 때, 스스로에게 물어라: "1년 후 이 논문을 읽는 독자가 기억할 메시지는 무엇인가?" 그 하나의 메시지를 중심으로 모든 문단을 구성하라. 나머지는 과감히 버려라.
-
-당신의 데이터는 말한다. 이제 당신이 말할 차례다.
+Results가 객관성과 중립성을 지키는 구간이라면 Discussion은 연구자의 해석, 통찰, 비전을 드러내는 구간이다. 좋은 Discussion을 쓰는 과학자는 데이터를 정리하는 데 그치지 않고 데이터 뒤에 숨은 생물학적 의미를 독자가 이해할 수 있는 서사로 엮어 낸다. Introduction에서 던진 질문에 성실히 답하는 동시에 학계가 이어서 탐구할 새로운 질문을 열어 둔다. 한 편의 연구가 완벽하거나 모든 질문에 답할 수는 없지만 자신이 답한 질문이 왜 중요하고 과학을 어떻게 한 걸음 앞으로 나아가게 하는지는 분명히 설명할 수 있다. Discussion을 쓸 때는 스스로에게 "1년 뒤 이 논문을 다시 읽는 독자가 기억할 메시지는 무엇인가?"라고 묻는다. 그 하나의 메시지를 중심에 두고 모든 문단을 배열하며 주 메시지에서 벗어나는 내용은 과감히 덜어낸다. 독자는 논문을 덮으며 이 연구가 무엇을 발견했고 왜 중요한지 선명한 답을 품고 돌아간다. 데이터가 사실을 보여 주었다면 이제 연구자가 의미를 설명할 차례다.

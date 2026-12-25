@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>출판 논문 문단 필사에서 자기 문장 작성으로</title>
+</head>
+<body>
+<noscript><img src="ch01-copy-to-own-prose.png" alt="출판 논문의 세 문장 역할을 필사해 구조 틀을 익힌 뒤 연구자 자신의 데이터 문장으로 채운 문단" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 1장. 출판 논문 문단 필사 → 구조 틀 유지 → 자기 데이터 문장 치환.
+ *
+ * 왼쪽의 출판 논문(Nature/Cell) Introduction 문단에서 ① 주제 도입, ② 배경 확장, ③ 다음 단락 연결의
+ * 세 문장 역할을 노란 형광으로 차례로 짚고 오른쪽 연습 노트에 그대로 필사한다. 이어 필사한 원문은
+ * 흐린 구조 틀로 남고, 연구자 자신의 데이터 메모에서 온 문장들이 같은 자리에 하나씩 채워져 독립된
+ * 자기 문단이 완성된다. 노란색은 지금 읽고 옮겨 적는 부분만 가리킨다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  const ROLES = [
+    [214, 106, 84], // ① 주제 도입
+    [92, 126, 178], // ② 배경 확장
+    [58, 142, 128], // ③ 다음 연결
+  ]
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+
+  // 시각(초)
+  const COPY = [2.4, 5.4, 8.4] // 각 문장 필사 시작
+  const FADE = [12.0, 14.4]    // 원문 흐림 -> 구조 틀 추출
+  const MEMO_IN = [14.0, 15.2] // 내 데이터 메모 등장
+  const WRITE = [16.0, 19.3, 22.6] // 자기 문장 작성 시작
+  const DONE = 26.2            // 완성 강조
+  const END = 30.0
+
+  let P
+
+  function setup(view) {
+    const { narrow, L } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 630 : 470
+    const paper = narrow ? { x: 10, y: 28, w: 160, h: 196 } : { x: 16, y: 34, w: 266, h: 286 }
+    const memo = narrow ? { x: 180, y: 28, w: 160, h: 196 } : { x: 16, y: 336, w: 266, h: 118 }
+    const note = narrow ? { x: 10, y: 252, w: 330, h: 364 } : { x: 320, y: 34, w: 386, h: 420 }
+
+    const slots = [
+      {
+        num: '1',
+        role: L('주제 도입', 'Open'),
+        shortRole: L('도입', 'Open'),
+        color: ROLES[0],
+        src: L(
+          '비코딩 RNA는 뇌 발달 과정에서 유전자 발현을 정밀하게 조절한다.',
+          'Noncoding RNAs precisely regulate gene expression during brain development.'
+        ),
+        frame: L('[핵심 대상] + [작동 맥락과 의의 제시]', '[Subject] + [Scope & significance]'),
+        memoKey: L('ASD 복합 유전', 'Polygenic ASD'),
+        memoText: L('다수 유전자 상호작용', 'Multi-gene interaction'),
+        own: L(
+          '자폐 스펙트럼 장애는 단일 유전자가 아닌 다수 유전자의 상호작용에서 비롯된다.',
+          'Autism spectrum disorder arises from interactions across multiple genes rather than one.'
+        ),
+        copyAt: COPY[0],
+        writeAt: WRITE[0],
+      },
+      {
+        num: '2',
+        role: L('배경 확장', 'Expand'),
+        shortRole: L('확장', 'Expand'),
+        color: ROLES[1],
+        src: L(
+          '선행 전사체 연구는 여러 발달 단계에서 특이적 조절 인자의 변화를 보고했다.',
+          'Prior transcriptome studies reported stage-specific changes in regulatory factors.'
+        ),
+        frame: L('[선행 근거] + [아직 풀리지 않은 구체 양상]', '[Evidence] + [Unresolved pattern]'),
+        memoKey: L('유전자 네트워크', 'Gene network'),
+        memoText: L('연결성이 위험 단서', 'Connectivity signals risk'),
+        own: L(
+          '선행 통합 분석은 유전자 네트워크 연결성이 자폐 위험의 핵심 단서임을 보였다.',
+          'Prior integrative analyses showed that gene-network connectivity marks autism risk.'
+        ),
+        copyAt: COPY[1],
+        writeAt: WRITE[1],
+      },
+      {
+        num: '3',
+        role: L('다음 연결', 'Link'),
+        shortRole: L('연결', 'Link'),
+        color: ROLES[2],
+        src: L(
+          '따라서 이 조절 축이 질환 변이와 어떻게 맞물리는지 다음 절에서 살펴본다.',
+          'We therefore examine next how this regulatory axis intersects disease variants.'
+        ),
+        frame: L('[따라서] + [다음 문단의 핵심 분석으로 연결]', '[Therefore] + [Bridge to next step]'),
+        memoKey: L('가족 WGS 분석', 'Family WGS'),
+        memoText: L('신규 변이 조합 검증', 'Test variant combinations'),
+        own: L(
+          '이에 호주 자폐 가족 유전체 데이터로 변이 조합의 작동 방식을 다음 문단에서 검증한다.',
+          'Next, we test how variant combinations act in Australian autism family genomes.'
+        ),
+        copyAt: COPY[2],
+        writeAt: WRITE[2],
+      },
+    ]
+
+    // 출판 논문 A4 내 2단 문단 줄 좌표
+    const rand = seeded(11)
+    const bgLines = []
+    const colL = narrow ? 10 : 16
+    const colW = narrow ? 65 : 112
+    const colR = narrow ? 85 : 140
+    const rowStep = narrow ? 5.2 : 6.4
+    // 왼쪽 단: 상단 도입 문단(3개 역할 줄 묶음) + 하단 배경 문단
+    const paraY = narrow ? 56 : 74
+    const paraBands = [
+      { y: paraY, rows: 3, role: 0 },
+      { y: paraY + 3 * rowStep + 2, rows: 3, role: 1 },
+      { y: paraY + 6 * rowStep + 4, rows: 3, role: 2 },
+    ]
+    const afterY = paraBands[2].y + 3 * rowStep + (narrow ? 12 : 16)
+    for (let i = 0; i < (narrow ? 8 : 13); i++) {
+      bgLines.push({ x: colL, y: afterY + i * rowStep, w: colW * (i === (narrow ? 7 : 12) ? 0.55 : 0.92 + 0.08 * rand()) })
+    }
+    // 오른쪽 단: 텍스트 + 미니 그래프
+    const rTop = narrow ? 56 : 74
+    for (let i = 0; i < (narrow ? 6 : 8); i++) {
+      bgLines.push({ x: colR, y: rTop + i * rowStep, w: colW * (0.9 + 0.1 * rand()) })
+    }
+    const figBox = narrow
+      ? { x: colR, y: rTop + 6 * rowStep + 6, w: colW, h: 40 }
+      : { x: colR, y: rTop + 8 * rowStep + 10, w: colW, h: 64 }
+    const afterFig = figBox.y + figBox.h + (narrow ? 8 : 12)
+    for (let i = 0; i < (narrow ? 7 : 12); i++) {
+      bgLines.push({ x: colR, y: afterFig + i * rowStep, w: colW * (i === (narrow ? 6 : 11) ? 0.6 : 0.9 + 0.1 * rand()) })
+    }
+
+    // 노트 내부 3개 슬롯 좌표
+    const slotTop = note.y + (narrow ? 34 : 44)
+    const slotH = narrow ? 104 : 118
+    const slotGap = narrow ? 6 : 8
+    slots.forEach((s, i) => {
+      s.y = slotTop + i * (slotH + slotGap)
+      s.h = slotH
+    })
+
+    P = {
+      W, H, narrow, paper, memo, note, slots, bgLines, paraBands, figBox,
+      colL, colW, colR, rowStep, font: view.font,
+    }
+  }
+
+  /* ---- 그리는 도구 ---- */
+
+  function sheet(pen, { x, y, w, h }, r = 3, blur = 14) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.17)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function label(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function marker(pen, x, y, w, h, go, alpha) {
+    if (go <= 0 || alpha <= 0) return
+    pen.fillStyle = rgba(MARK, alpha)
+    pen.fillRect(x, y, w * go, h)
+  }
+
+  function wrap(pen, str, maxW, fontSpec) {
+    pen.font = fontSpec
+    const words = str.split(' ')
+    const lines = ['']
+    for (const w of words) {
+      const next = lines.at(-1) ? lines.at(-1) + ' ' + w : w
+      if (pen.measureText(next).width > maxW && lines.at(-1)) lines.push(w)
+      else lines[lines.length - 1] = next
+    }
+    return lines
+  }
+
+  const lit = (time, a, b) => phase(time, a, a + 0.25) * (1 - phase(time, b, b + 0.35))
+
+  /* ---- 왼쪽: 출판 논문 A4 ---- */
+
+  function drawPaper(pen, time, view) {
+    const { paper: p, paraBands, bgLines, figBox, colL, colW, rowStep, narrow } = P
+    const come = phase(time, 0, 0.7)
+    pen.save()
+    pen.globalAlpha = come
+    pen.translate(0, 14 * (1 - come))
+    sheet(pen, p, 2)
+
+    // 학술지 머리글
+    const pad = narrow ? 10 : 16
+    label(pen, p.x + pad, p.y + (narrow ? 14 : 18), 'Nature / Cell', 0.65, { size: 11, weight: 600, font: SERIF })
+    pen.fillStyle = rgba(INK, 0.22)
+    pen.fillRect(p.x + pad, p.y + (narrow ? 19 : 24), p.w - 2 * pad, 0.8)
+    label(pen, p.x + pad, p.y + (narrow ? 34 : 44), 'Published Paper', 0.95, { size: narrow ? 12 : 14.5, weight: 700, font: SERIF })
+    label(pen, p.x + colL, p.y + (narrow ? 49 : 64), 'Introduction', 0.95, { size: 11, weight: 700, font: SERIF })
+
+    // 3개 역할 문장 줄 묶음
+    paraBands.forEach((b, idx) => {
+      const slot = P.slots[idx]
+      const active = lit(time, slot.copyAt, slot.copyAt + 2.2)
+      const seen = phase(time, slot.copyAt + 0.1, slot.copyAt + 0.6)
+      const bandH = b.rows * rowStep + 1
+      if (seen > 0) {
+        pen.fillStyle = rgba(slot.color, 0.16 * seen)
+        pen.fillRect(p.x + colL - 2, p.y + b.y - 2, colW + 4, bandH)
+        pen.fillStyle = rgba(slot.color, 0.9 * seen)
+        pen.fillRect(p.x + colL - 4, p.y + b.y - 2, 2.5, bandH)
+      }
+      if (active > 0) {
+        const sweep = phase(time, slot.copyAt, slot.copyAt + 0.65)
+        marker(pen, p.x + colL - 2, p.y + b.y - 2, colW + 4, bandH, sweep, 0.72 * active)
+      }
+      for (let r = 0; r < b.rows; r++) {
+        const w = colW * (r === b.rows - 1 ? 0.72 : 0.96)
+        pen.fillStyle = rgba(seen > 0.3 ? blend(INK, slot.color, 0.35 * seen) : INK, seen > 0.3 ? 0.75 : 0.42)
+        pen.fillRect(p.x + colL, p.y + b.y + r * rowStep, w, narrow ? 2.1 : 2.6)
+      }
+    })
+
+    // 나머지 본문 줄
+    pen.fillStyle = rgba(INK, 0.24)
+    for (const l of bgLines) pen.fillRect(p.x + l.x, p.y + l.y, l.w, narrow ? 1.9 : 2.3)
+
+    // 우측 단 미니 피겨
+    pen.fillStyle = '#eef2f2'
+    pen.fillRect(p.x + figBox.x, p.y + figBox.y, figBox.w, figBox.h)
+    const bars = [0.35, 0.58, 0.45, 0.78, 0.66]
+    const bw = (figBox.w - 16) / bars.length - 3
+    bars.forEach((v, i) => {
+      const bh = v * (figBox.h - 14)
+      pen.fillStyle = rgba(TEAL, 0.62)
+      pen.fillRect(p.x + figBox.x + 8 + i * (bw + 3), p.y + figBox.y + figBox.h - 7 - bh, bw, bh)
+    })
+    pen.fillStyle = rgba(INK, 0.45)
+    pen.fillRect(p.x + figBox.x + 5, p.y + figBox.y + figBox.h - 7, figBox.w - 10, 0.8)
+
+    pen.restore()
+    label(pen, p.x + 1, p.y - 9, view.L('출판 논문 (모범 문단)', 'Published paper'), come, { size: 12, weight: 600 })
+  }
+
+  /* ---- 내 데이터 메모 카드 ---- */
+
+  function drawMemo(pen, time, view) {
+    const come = phase(time, ...MEMO_IN)
+    if (come <= 0) return
+    const { memo: m, narrow } = P
+    pen.save()
+    pen.globalAlpha = come
+    pen.translate(0, 12 * (1 - come))
+    sheet(pen, m, 3, 12)
+
+    // 상단 청록 바
+    pen.fillStyle = rgba(TEAL, 0.12)
+    pen.beginPath()
+    pen.roundRect(m.x, m.y, m.w, narrow ? 26 : 24, [3, 3, 0, 0])
+    pen.fill()
+    label(pen, m.x + 10, m.y + 16, view.L('내 연구 데이터 메모', 'My data notes'), 1, { size: 11.5, weight: 600, color: TEAL })
+
+    const rowH = narrow ? 48 : 27
+    P.slots.forEach((s, i) => {
+      const ry = m.y + (narrow ? 34 : 33) + i * rowH
+      const active = lit(time, s.writeAt, s.writeAt + 2.1)
+      const used = phase(time, s.writeAt + 0.8, s.writeAt + 1.4)
+      if (active > 0) {
+        marker(pen, m.x + 6, ry - 4, m.w - 12, rowH - (narrow ? 6 : 3), phase(time, s.writeAt, s.writeAt + 0.5), 0.72 * active)
+      }
+      // 번호 칩
+      pen.fillStyle = rgba(s.color, 0.92)
+      pen.beginPath()
+      pen.arc(m.x + 17, ry + (narrow ? 12 : 9), 7.5, 0, Math.PI * 2)
+      pen.fill()
+      label(pen, m.x + 17, ry + (narrow ? 16 : 13), s.num, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+
+      if (narrow) {
+        label(pen, m.x + 30, ry + 13, s.memoKey, 1, { size: 11.5, weight: 600, color: blend(INK, TEAL, 0.3 * used) })
+        label(pen, m.x + 30, ry + 29, s.memoText, 0.82, { size: 11, color: INK })
+      } else {
+        const kw = label(pen, m.x + 30, ry + 13, s.memoKey, 1, { size: 11.5, weight: 600, color: blend(INK, TEAL, 0.3 * used) })
+        label(pen, m.x + 36 + kw, ry + 13, s.memoText, 0.78, { size: 11.5, color: INK })
+      }
+    })
+    pen.restore()
+  }
+
+  /* ---- 오른쪽: 줄 노트 / 자기 문단 완성 시트 ---- */
+
+  function drawNote(pen, time, view) {
+    const { note: n, slots, narrow } = P
+    const come = phase(time, 0.3, 1.0)
+    const faded = phase(time, ...FADE)
+    const finished = phase(time, DONE, DONE + 0.8)
+
+    pen.save()
+    pen.globalAlpha = come
+    pen.translate(0, 14 * (1 - come))
+    sheet(pen, n, 3)
+
+    // 공책 왼쪽 여백선 및 가로 줄
+    const marginX = n.x + (narrow ? 70 : 86)
+    pen.strokeStyle = rgba([214, 106, 84], 0.25)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.moveTo(marginX, n.y + 8)
+    pen.lineTo(marginX, n.y + n.h - 8)
+    pen.stroke()
+
+    pen.strokeStyle = rgba(INK, 0.08)
+    pen.lineWidth = 0.8
+    for (let y = n.y + 42; y < n.y + n.h - 10; y += 22) {
+      pen.beginPath()
+      pen.moveTo(n.x + 8, y)
+      pen.lineTo(n.x + n.w - 8, y)
+      pen.stroke()
+    }
+
+    // 상단 상태 제목 (겹치지 않게 깔끔히 전환)
+    const step1 = 1 - phase(time, FADE[0] - 0.2, FADE[0] + 0.15)
+    const step2 = phase(time, FADE[0] + 0.2, FADE[0] + 0.55) * (1 - phase(time, WRITE[0] - 0.3, WRITE[0] + 0.05))
+    const step3 = phase(time, WRITE[0] + 0.1, WRITE[0] + 0.45)
+    const headX = marginX + 10
+    const headY = n.y + (narrow ? 23 : 27)
+    label(pen, headX, headY, view.L('1단계: 모범 문단 필사', 'Step 1: Copy model paragraph'), step1, { size: 12.5, weight: 600, color: INK })
+    label(pen, headX, headY, view.L('2단계: 원문을 비우고 구조 틀 유지', 'Step 2: Keep structural frame'), step2, { size: 12.5, weight: 600, color: DEEP })
+    label(pen, headX, headY, view.L('3단계: 내 데이터로 자기 문단 완성', 'Step 3: Write own paragraph'), step3, { size: 12.5, weight: 600, color: TEAL })
+
+    // 완성 배지
+    if (finished > 0) {
+      const badge = view.L('독립 문단', 'Own prose')
+      pen.font = `600 11px ${P.font}`
+      const bw = pen.measureText(badge).width + 14
+      pen.fillStyle = rgba(TEAL, finished)
+      pen.beginPath()
+      pen.roundRect(n.x + n.w - bw - 10, n.y + (narrow ? 9 : 12), bw, 20, 10)
+      pen.fill()
+      label(pen, n.x + n.w - bw / 2 - 10, n.y + (narrow ? 23 : 26), badge, finished, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+    }
+
+    // 3개 문장 슬롯
+    const textX = marginX + 10
+    const textW = n.x + n.w - textX - 12
+    const fSize = narrow ? 11.5 : 12.5
+    const lineH = narrow ? 16.5 : 18.5
+    const fSpec = `400 ${fSize}px ${P.font}`
+    const fBold = `600 ${fSize}px ${P.font}`
+
+    slots.forEach((s) => {
+      const copied = phase(time, s.copyAt + 0.65, s.copyAt + 1.8)
+      const ownGo = phase(time, s.writeAt + 0.65, s.writeAt + 1.9)
+      const roleOn = phase(time, s.copyAt + 0.15, s.copyAt + 0.55)
+
+      // 슬롯 외곽 틀 (2단계에서 구조 틀이 도드라지고 완성 후 은은하게 유지)
+      const boxAlpha = roleOn * mix(0.22, 0.45, faded * (1 - ownGo))
+      pen.fillStyle = rgba(s.color, 0.06 * roleOn)
+      pen.beginPath()
+      pen.roundRect(textX - 4, s.y + 4, textW + 8, s.h - 10, 5)
+      pen.fill()
+      pen.strokeStyle = rgba(s.color, boxAlpha)
+      pen.lineWidth = 1.1
+      pen.setLineDash(ownGo > 0.7 ? [] : [4, 3])
+      pen.stroke()
+      pen.setLineDash([])
+
+      // 왼쪽 여백 역할 배지
+      if (roleOn > 0) {
+        const pillW = narrow ? 56 : 70
+        pen.fillStyle = rgba(s.color, roleOn)
+        pen.beginPath()
+        pen.roundRect(n.x + 7, s.y + 14, pillW, 22, 11)
+        pen.fill()
+        label(pen, n.x + 7 + pillW / 2, s.y + 29, `${s.num} ${narrow ? s.shortRole : s.role}`, roleOn, {
+          size: 11, weight: 600, align: 'center', color: [255, 255, 255],
+        })
+      }
+
+      // 1단계: 필사된 원문 (2단계에서 흐려지고, 3단계 자기 문장이 들어오면 사라짐)
+      const srcAlpha = copied * (1 - 0.82 * faded) * (1 - phase(time, s.writeAt + 0.25, s.writeAt + 0.75))
+      if (srcAlpha > 0.01) {
+        const lines = wrap(pen, s.src, textW - 4, fSpec)
+        const activeCopy = lit(time, s.copyAt + 0.55, s.copyAt + 2.0)
+        lines.forEach((ln, li) => {
+          const ly = s.y + (narrow ? 25 : 29) + li * lineH
+          const prog = clamp(copied * lines.length - li)
+          if (prog <= 0) return
+          pen.font = fSpec
+          const lw = pen.measureText(ln).width
+          if (activeCopy > 0) marker(pen, textX, ly - fSize + 1, lw + 4, fSize + 4, prog, 0.55 * activeCopy)
+          pen.save()
+          pen.beginPath()
+          pen.rect(textX - 2, ly - fSize - 2, (lw + 6) * prog, fSize + 8)
+          pen.clip()
+          label(pen, textX + 2, ly, ln, srcAlpha, { size: fSize, color: INK })
+          pen.restore()
+        })
+      }
+
+      // 2단계: 구조 틀 안내 라벨 (원문이 흐려진 자리에 구조 역할을 명시)
+      const frameAlpha = faded * (1 - 0.65 * ownGo)
+      if (frameAlpha > 0.02) {
+        const fy = s.y + s.h - (narrow ? 14 : 16)
+        label(pen, textX + 2, fy, s.frame, frameAlpha, { size: 11, weight: 600, color: s.color })
+      }
+
+      // 3단계: 연구자 자신의 문장 작성
+      if (ownGo > 0) {
+        const lines = wrap(pen, s.own, textW - 4, fBold)
+        const activeWrite = lit(time, s.writeAt + 0.55, s.writeAt + 2.2)
+        lines.forEach((ln, li) => {
+          const ly = s.y + (narrow ? 25 : 29) + li * lineH
+          const prog = clamp(ownGo * lines.length - li)
+          if (prog <= 0) return
+          pen.font = fBold
+          const lw = pen.measureText(ln).width
+          if (activeWrite > 0) marker(pen, textX, ly - fSize + 1, lw + 4, fSize + 4, prog, 0.65 * activeWrite)
+          pen.save()
+          pen.beginPath()
+          pen.rect(textX - 2, ly - fSize - 2, (lw + 6) * prog, fSize + 8)
+          pen.clip()
+          label(pen, textX + 2, ly, ln, 1, { size: fSize, weight: 600, color: INK })
+          pen.restore()
+        })
+      }
+    })
+
+    pen.restore()
+    const topTitle = time < WRITE[0] ? view.L('연습 노트', 'Practice notebook') : view.L('내 원고 초안', 'My draft paragraph')
+    label(pen, n.x + 1, n.y - 9, topTitle, come, { size: 12, weight: 600 })
+  }
+
+  /* ---- 이동 궤적과 구조 연결선 ---- */
+
+  function drawFlows(pen, time) {
+    const { paper: p, memo: m, note: n, paraBands, colL, colW, narrow } = P
+    const marginX = n.x + (narrow ? 70 : 86)
+
+    // 1단계: 논문 문단 -> 노트 슬롯으로 건너가는 노란 문장 조각
+    P.slots.forEach((s, i) => {
+      const t = clamp((time - s.copyAt - 0.2) / 0.9)
+      if (t > 0 && t < 1) {
+        const e = phase(t, 0, 1)
+        const b = paraBands[i]
+        const ax = p.x + colL + colW
+        const ay = p.y + b.y + 6
+        const bx = marginX + 12
+        const by = s.y + 24
+        const x = mix(ax, bx, e)
+        const y = mix(ay, by, e) - 18 * Math.sin(Math.PI * e)
+        pen.fillStyle = rgba(DEEP, 0.9 * Math.sin(Math.PI * t))
+        pen.beginPath()
+        pen.roundRect(x - 14, y - 3, 28, 6, 3)
+        pen.fill()
+      }
+    })
+
+    // 3단계: 내 데이터 메모 -> 노트 슬롯으로 건너가는 문장 조각
+    P.slots.forEach((s, i) => {
+      const t = clamp((time - s.writeAt - 0.2) / 0.9)
+      if (t > 0 && t < 1) {
+        const e = phase(t, 0, 1)
+        const ax = narrow ? m.x + m.w / 2 : m.x + m.w
+        const ay = narrow ? m.y + m.h : m.y + 42 + i * 27
+        const bx = marginX + 12
+        const by = s.y + 26
+        const x = mix(ax, bx, e)
+        const y = mix(ay, by, e) - 16 * Math.sin(Math.PI * e)
+        pen.fillStyle = rgba(DEEP, 0.95 * Math.sin(Math.PI * t))
+        pen.beginPath()
+        pen.roundRect(x - 14, y - 3, 28, 6, 3)
+        pen.fill()
+      }
+    })
+
+    // 완성 후 넓은 화면: 출판 논문 역할 띠와 완성 문단 슬롯 사이 은은한 구조 대응선
+    if (!narrow) {
+      const alignA = phase(time, DONE, DONE + 0.9)
+      if (alignA > 0) {
+        P.slots.forEach((s, i) => {
+          const b = paraBands[i]
+          const a = [p.x + p.w + 2, p.y + b.y + 7]
+          const z = [n.x - 2, s.y + 25]
+          pen.strokeStyle = rgba(s.color, 0.55 * alignA)
+          pen.lineWidth = 1.4
+          pen.setLineDash([4, 3])
+          pen.beginPath()
+          pen.moveTo(...a)
+          pen.bezierCurveTo(a[0] + 18, a[1], z[0] - 18, z[1], ...z)
+          pen.stroke()
+          pen.setLineDash([])
+        })
+      }
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 630] : [722, 470]),
+    setup,
+    paint(pen, time, view) {
+      pen.globalAlpha = 1
+      pen.globalCompositeOperation = 'source-over'
+      pen.fillStyle = '#e9eeee'
+      pen.fillRect(0, 0, P.W, P.H)
+      drawPaper(pen, time, view)
+      drawMemo(pen, time, view)
+      drawNote(pen, time, view)
+      drawFlows(pen, time)
+    },
+    caption(time, { L }) {
+      if (time < COPY[0]) return L('잘 쓰인 출판 논문의 Introduction 한 문단을 고른다. 문단은 주제 도입, 배경 확장, 다음 연결의 세 역할로 짜여 있다.', 'A well-written Introduction paragraph from a published paper opens a topic, expands context, and links forward.')
+      if (time < FADE[0]) return L('처음에는 세 역할의 문장을 연습 노트에 그대로 필사하며 문장의 호흡과 단락 연결 방식을 익힌다.', 'Each sentence role is copied verbatim into a notebook to internalize paragraph rhythm and transitions.')
+      if (time < WRITE[0]) return L('필사한 원문 문장을 흐리게 비우고, 세 문장이 맡는 구조 틀만 자리에 남긴다.', 'The borrowed wording fades away so only the three-part structural frame remains on the page.')
+      if (time < DONE) return L('이제 내 연구 데이터 메모에서 꺼낸 내용을 같은 구조 틀에 하나씩 채워 자기 문장으로 바꾼다.', "Sentences built from the researcher's own data notes fill the same structural slots one by one.")
+      return L('원문의 표현은 사라지고 문단 구조만 남아 독립된 자기 문단이 완성된다.', 'The borrowed wording is gone, leaving an independent paragraph built on the internalized structure.')
+    },
+    alt: ({ L }) =>
+      L(
+        '왼쪽 출판 논문의 Introduction 문단에서 주제 도입, 배경 확장, 다음 연결의 세 문장을 오른쪽 연습 노트에 필사한 뒤, 원문을 구조 틀로 흐리고 연구자 자신의 데이터 메모로 새 문장을 채워 독립된 문단을 완성하는 과정.',
+        'Three sentence roles from a published paper Introduction are copied into a notebook, faded into a structural frame, and replaced with the researcher own data sentences to form an independent paragraph.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

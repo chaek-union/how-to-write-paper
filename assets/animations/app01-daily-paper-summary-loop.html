@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30분 안에 논문을 요약하고 나의 생각을 Notion에 쌓는 매일 순환</title>
+</head>
+<body>
+<noscript><img src="app01-daily-paper-summary-loop.png" alt="30분 타이머와 5분 축약 경로 안에서 WoS 논문을 꺼내 AI 로봇이 1번부터 7번까지 요약하고 학생이 8번 나의 생각을 적어 Notion 표에 100편까지 쌓는 순환" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 부록 1. Daily Paper Summary Program — 30분(5분 축약 포함) 매일 순환과 100편 축적.
+ *
+ * 30분 타이머 안에서 WoS 검색 목록의 조건(최근 2년, 주요 저널, 원저)에 맞는 논문 PDF를 꺼낸다.
+ * AI 로봇(karpathy-wiki.html 형태)이 초록과 Figure 설명을 스캔해 1~7번 사전 개요를 작성하고,
+ * 학생이 8번 My Thought 한 줄을 직접 적는다. 바쁜 날에는 5분 만에 Notion 표에 저장하고 마칠 수 있고,
+ * 여유가 있으면 30분까지 원문 초록과 Figure를 가볍게 확인하며 1/100에서 100/100까지 쌓아 간다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const MONO = "ui-monospace, Menlo, Consolas, 'PyeojinGothic', 'Apple SD Gothic Neo', monospace"
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const lit = (t, a, b) => phase(t, a, a + 0.3) * (1 - phase(t, b, b + 0.45))
+
+  // 시각(초)
+  const T_PICK = 1.6      // WoS에서 논문 PDF 추출
+  const T_SCAN = 4.6      // robot() 1~7번 요약 생성
+  const T_THOUGHT = 11.2  // 학생 8번 My Thought 직접 작성
+  const T_FAST = 15.6     // 5분 축약 경로 -> Notion 1행 저장
+  const T_READ = 20.0     // 사전 개요 보며 원문 초록/Figure 30분까지 읽기
+  const T_STACK = 25.0    // 1/100 -> 100/100 축적
+  const END = 30.0
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 678 : 472
+    if (!narrow) {
+      const clock = { x: 14, y: 12, w: 196, h: 68 }
+      const wos = { x: 14, y: 102, w: 196, h: 170 }
+      const pdf = { x: 14, y: 294, w: 196, h: 162 }
+      const bot = [328, 70]
+      const card = { x: 232, y: 142, w: 192, h: 314 }
+      const notion = { x: 444, y: 34, w: 264, h: 422 }
+      P = { W, H, narrow, clock, wos, pdf, bot, card, notion, font: view.font }
+    } else {
+      const clock = { x: 10, y: 10, w: 162, h: 66 }
+      const bot = [260, 42]
+      const wos = { x: 10, y: 104, w: 160, h: 128 }
+      const pdf = { x: 180, y: 104, w: 160, h: 128 }
+      const card = { x: 10, y: 256, w: 330, h: 186 }
+      const notion = { x: 10, y: 470, w: 330, h: 196 }
+      P = { W, H, narrow, clock, wos, pdf, bot, card, notion, font: view.font }
+    }
+  }
+
+  function txt(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function paper(pen, x, y, w, h, r = 3, blur = 11) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function dotAt(pen, x, y, r, color) {
+    pen.fillStyle = rgba(color, 1)
+    pen.beginPath()
+    pen.arc(x, y, r, 0, Math.PI * 2)
+    pen.fill()
+  }
+
+  /** karpathy-wiki.html의 robot() 정확한 기하 형태 */
+  function robot(pen, time, busy, view) {
+    const [x, y] = P.bot
+    const come = phase(time, 0.5, 1.2)
+    if (come <= 0) return
+    const sc = P.narrow ? 0.82 : 0.92
+    pen.save()
+    pen.globalAlpha = come
+    pen.translate(x, y + 1.4 * Math.sin(1.7 * time))
+    pen.scale(sc * (0.75 + 0.25 * come), sc * (0.75 + 0.25 * come))
+    if (busy > 0) {
+      pen.fillStyle = rgba(MARK, 0.42 * busy)
+      pen.beginPath()
+      pen.arc(0, 0, 39 + 2 * Math.sin(5 * time), 0, Math.PI * 2)
+      pen.fill()
+    }
+    pen.strokeStyle = rgba(TEAL, 1)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.moveTo(0, -20)
+    pen.lineTo(0, -27)
+    pen.stroke()
+    dotAt(pen, 0, -29, 3, TEAL)
+    pen.fillStyle = rgba(TEAL, 1)
+    pen.beginPath()
+    pen.roundRect(-25, -20, 50, 38, 10)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(-19, -13, 38, 22, 7)
+    pen.fill()
+    const blink = Math.sin(time * 1.9) > 0.985 ? 0.15 : 1
+    pen.fillStyle = rgba(INK, 1)
+    for (const ex of [-8, 8]) {
+      pen.beginPath()
+      pen.ellipse(ex, -2, 2.7, 3.6 * blink, 0, 0, Math.PI * 2)
+      pen.fill()
+    }
+    pen.restore()
+    txt(pen, x, y + (P.narrow ? 30 : 34), view.L('AI 요약 도구', 'AI summary'), 0.92 * come, { size: 11.5, weight: 600, align: 'center', color: TEAL })
+  }
+
+  /** 30분 시계 (5분 축약 눈금 포함) */
+  function drawClock(pen, time, view) {
+    const c = P.clock
+    const come = phase(time, 0, 0.6)
+    if (come <= 0) return
+    // 경과 분(0 -> 5 -> 30)
+    let mins = 0
+    if (time < T_FAST) mins = mix(0, 5, phase(time, 0.8, T_FAST - 0.3))
+    else if (time < T_READ) mins = 5
+    else mins = mix(5, 30, phase(time, T_READ, T_STACK - 0.3))
+
+    pen.save()
+    pen.globalAlpha = come
+    paper(pen, c.x, c.y, c.w, c.h, 6, 10)
+    const cx = c.x + 32
+    const cy = c.y + c.h / 2
+    const r = 21
+    // 바탕 원
+    pen.strokeStyle = rgba(INK, 0.14)
+    pen.lineWidth = 4
+    pen.beginPath()
+    pen.arc(cx, cy, r, 0, Math.PI * 2)
+    pen.stroke()
+    // 5분 축약 구간 표시 (0 -> 5/30 = 60도)
+    const startA = -Math.PI / 2
+    const fastA = startA + (Math.PI * 2 * 5) / 30
+    const curA = startA + (Math.PI * 2 * mins) / 30
+    pen.strokeStyle = rgba(GREEN, 0.9)
+    pen.lineWidth = 4.2
+    pen.beginPath()
+    pen.arc(cx, cy, r, startA, Math.min(curA, fastA))
+    pen.stroke()
+    if (mins > 5) {
+      pen.strokeStyle = rgba(BLUE, 0.88)
+      pen.lineWidth = 4.2
+      pen.beginPath()
+      pen.arc(cx, cy, r, fastA, curA)
+      pen.stroke()
+    }
+    // 5분 눈금 점
+    dotAt(pen, cx + r * Math.cos(fastA), cy + r * Math.sin(fastA), 3.2, GREEN)
+    // 시계 바늘
+    pen.strokeStyle = rgba(INK, 0.85)
+    pen.lineWidth = 1.8
+    pen.beginPath()
+    pen.moveTo(cx, cy)
+    pen.lineTo(cx + (r - 6) * Math.cos(curA), cy + (r - 6) * Math.sin(curA))
+    pen.stroke()
+    dotAt(pen, cx, cy, 2.2, INK)
+
+    const mm = String(Math.floor(mins)).padStart(2, '0')
+    txt(pen, cx + 32, c.y + 27, `${mm}:00 / 30:00`, 1, { size: P.narrow ? 12 : 13.5, weight: 700, font: MONO, color: INK })
+    const fastHot = lit(time, T_FAST, T_READ - 0.3)
+    const subStr = time >= T_FAST && time < T_READ
+      ? view.L('5분 축약: 바로 저장', '5-min shortcut: save')
+      : view.L('30분 상한 (5분 축약)', '30m cap (5m shortcut)')
+    if (fastHot > 0) {
+      pen.fillStyle = rgba(MARK, 0.6 * fastHot)
+      pen.fillRect(cx + 29, c.y + 34, c.w - 68, 18)
+    }
+    txt(pen, cx + 32, c.y + 47, subStr, 0.9, { size: 11, weight: 600, color: fastHot > 0.2 ? INK : GREEN })
+    pen.restore()
+  }
+
+  function drawWosAndPdf(pen, time, view) {
+    const { wos, pdf, narrow } = P
+    const come = phase(time, 0.2, 0.8)
+    pen.save()
+    pen.globalAlpha = come
+
+    // WoS 목록 카드
+    txt(pen, wos.x + 2, wos.y - 8, 'Web of Science', 1, { size: 12, weight: 700, color: TEAL })
+    paper(pen, wos.x, wos.y, wos.w, wos.h, 4, 10)
+    const items = [
+      { j: 'Nat Genet (2025)', ok: true },
+      { j: 'Review (skip)', ok: false },
+      { j: 'Cell Genomics (2024)', ok: false },
+    ]
+    // 필터 칩
+    const fStr = narrow ? view.L('최근 2년 / 원저', 'Recent 2y / Art.') : view.L('최근 2년 / 주요 저널 / 원저', 'Recent 2y / Top / Article')
+    pen.fillStyle = rgba(TEAL, 0.1)
+    pen.beginPath()
+    pen.roundRect(wos.x + 8, wos.y + 8, wos.w - 16, 20, 4)
+    pen.fill()
+    txt(pen, wos.x + 14, wos.y + 22, fStr, 0.95, { size: 11, weight: 600, color: TEAL })
+
+    items.forEach((it, i) => {
+      const ry = wos.y + 36 + i * (narrow ? 30 : 40)
+      const rh = narrow ? 25 : 32
+      const pickHot = it.ok ? lit(time, T_PICK, T_SCAN) : 0
+      if (pickHot > 0) {
+        pen.fillStyle = rgba(MARK, 0.75 * pickHot)
+        pen.beginPath()
+        pen.roundRect(wos.x + 6, ry - 2, wos.w - 12, rh + 4, 5)
+        pen.fill()
+      }
+      pen.fillStyle = it.ok ? rgba(TEAL, 0.1) : rgba(INK, 0.04)
+      pen.strokeStyle = it.ok ? rgba(TEAL, 0.55) : rgba(INK, 0.12)
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.roundRect(wos.x + 8, ry, wos.w - 16, rh, 4)
+      pen.fill()
+      pen.stroke()
+      txt(pen, wos.x + 14, ry + (narrow ? 16 : 19), it.j, it.ok ? 1 : 0.45, { size: 11, weight: it.ok ? 600 : 400, color: it.ok ? INK : GREY })
+    })
+
+    // 추출된 PDF 시트 (Abstract + Figure)
+    const pCome = phase(time, T_PICK + 0.5, T_PICK + 1.3)
+    if (pCome > 0) {
+      pen.save()
+      pen.globalAlpha = pCome
+      txt(pen, pdf.x + 2, pdf.y - 8, 'paper.pdf', 1, { size: 11.5, weight: 600, font: MONO, color: TEAL })
+      paper(pen, pdf.x, pdf.y, pdf.w, pdf.h, 3, 12)
+      const scanHot = Math.max(lit(time, T_SCAN, T_THOUGHT - 0.4), lit(time, T_READ, T_STACK - 0.3))
+      // Abstract 영역
+      const ay = pdf.y + 10
+      const ah = narrow ? 42 : 52
+      if (scanHot > 0) {
+        pen.fillStyle = rgba(MARK, 0.6 * scanHot)
+        pen.fillRect(pdf.x + 8, ay, pdf.w - 16, ah)
+      }
+      txt(pen, pdf.x + 12, ay + 15, 'Abstract', 1, { size: 11.5, weight: 700, font: SERIF })
+      for (let i = 0; i < (narrow ? 2 : 3); i++) {
+        pen.fillStyle = rgba(INK, 0.3)
+        pen.fillRect(pdf.x + 12, ay + 23 + i * 8, (pdf.w - 24) * (i === 2 ? 0.65 : 0.92), 2.5)
+      }
+      // Figure 영역
+      const fy = ay + ah + 8
+      const fh = pdf.y + pdf.h - fy - 10
+      if (scanHot > 0) {
+        pen.fillStyle = rgba(MARK, 0.6 * scanHot)
+        pen.fillRect(pdf.x + 8, fy, pdf.w - 16, fh)
+      }
+      pen.fillStyle = '#eef2f2'
+      pen.fillRect(pdf.x + 12, fy + 2, pdf.w - 24, fh - 4)
+      txt(pen, pdf.x + 16, fy + 16, 'Figure 1', 0.9, { size: 11, weight: 700, color: TEAL })
+      ;[0.45, 0.78, 0.62, 0.9].forEach((v, i) => {
+        const bh = Math.max(8, (fh - 26) * v)
+        pen.fillStyle = rgba(TEAL, 0.76)
+        pen.fillRect(pdf.x + 22 + i * ((pdf.w - 52) / 4), fy + fh - 6 - bh, 14, bh)
+      })
+      pen.restore()
+    }
+    pen.restore()
+  }
+
+  function drawSummaryCard(pen, time, view) {
+    const c = P.card
+    const come = phase(time, T_SCAN - 0.5, T_SCAN + 0.1)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+
+    txt(pen, c.x + 2, c.y - 8, view.L('사전 개요', 'Pre-map'), 1, { size: 11.5, weight: 700, color: INK })
+    paper(pen, c.x, c.y, c.w, c.h, 4, 13)
+
+    const pad = 10
+    const lines = [
+      { n: '1', label: view.L('배경', 'Background'), at: T_SCAN + 0.4 },
+      { n: '2', label: view.L('연구 질문', 'Question'), at: T_SCAN + 1.1 },
+      { n: '3', label: view.L('데이터/샘플', 'Data/Sample'), at: T_SCAN + 1.8 },
+      { n: '4', label: view.L('결과와 의의 1', 'Result 1'), at: T_SCAN + 2.5 },
+      { n: '5', label: view.L('결과와 의의 2', 'Result 2'), at: T_SCAN + 3.2 },
+      { n: '6', label: view.L('결과와 의의 3', 'Result 3'), at: T_SCAN + 3.9 },
+      { n: '7', label: view.L('결과와 의의 4', 'Result 4'), at: T_SCAN + 4.6 },
+    ]
+
+    if (!P.narrow) {
+      const step = 30
+      lines.forEach((ln, i) => {
+        const g = phase(time, ln.at, ln.at + 0.45)
+        if (g <= 0) return
+        const ry = c.y + 16 + i * step
+        const hot = lit(time, ln.at, ln.at + 0.85)
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.65 * hot)
+          pen.fillRect(c.x + pad - 2, ry - 4, c.w - 2 * pad + 4, 24)
+        }
+        txt(pen, c.x + pad, ry + 11, `${ln.n}.`, g, { size: 11.5, weight: 700, color: TEAL })
+        txt(pen, c.x + pad + 18, ry + 11, ln.label, g, { size: 11.5, weight: 600 })
+        pen.fillStyle = rgba(INK, 0.22 * g)
+        pen.fillRect(c.x + pad + 18, ry + 17, (c.w - 2 * pad - 22) * (0.72 + (i % 3) * 0.08) * g, 2.5)
+      })
+    } else {
+      // 좁은 화면: 1~7번 2열 콤팩트
+      const colW = (c.w - 2 * pad - 8) / 2
+      lines.forEach((ln, i) => {
+        const g = phase(time, ln.at, ln.at + 0.45)
+        if (g <= 0) return
+        const col = i < 4 ? 0 : 1
+        const row = i < 4 ? i : i - 4
+        const rx = c.x + pad + col * (colW + 8)
+        const ry = c.y + 12 + row * 26
+        const hot = lit(time, ln.at, ln.at + 0.85)
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.65 * hot)
+          pen.fillRect(rx - 2, ry - 2, colW + 4, 21)
+        }
+        txt(pen, rx, ry + 12, `${ln.n}. ${ln.label}`, g, { size: 11, weight: 600, color: INK })
+      })
+    }
+
+    // 8번: 나의 생각 (My Thought) — 학생이 직접 작성
+    const th = phase(time, T_THOUGHT, T_THOUGHT + 0.7)
+    if (th > 0) {
+      const ty = c.y + c.h - (P.narrow ? 56 : 74)
+      const thH = P.narrow ? 46 : 62
+      const hot = lit(time, T_THOUGHT, T_FAST - 0.2)
+      pen.save()
+      pen.globalAlpha = th
+      if (hot > 0) {
+        pen.fillStyle = rgba(MARK, 0.72 * hot)
+        pen.beginPath()
+        pen.roundRect(c.x + pad - 3, ty - 3, c.w - 2 * pad + 6, thH + 6, 6)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(CORAL, 0.1)
+      pen.strokeStyle = rgba(CORAL, 0.7)
+      pen.lineWidth = 1.4
+      pen.beginPath()
+      pen.roundRect(c.x + pad, ty, c.w - 2 * pad, thH, 5)
+      pen.fill()
+      pen.stroke()
+      txt(pen, c.x + pad + 8, ty + 18, view.L('8. 나의 생각 (My Thought)', '8. My Thought (written by you)'), 1, { size: 11, weight: 700, color: CORAL })
+      txt(pen, c.x + pad + 8, ty + (P.narrow ? 36 : 38), view.L('"발달 시기와 연결될까?"', '"How does this link to stage?"'), 0.95, { size: 11, weight: 600, color: INK })
+      if (!P.narrow) {
+        txt(pen, c.x + pad + 8, ty + 53, view.L('내 언어로 한 줄 질문 남기기', 'One raw question in own words'), 0.78, { size: 11, color: GREY })
+      }
+      pen.restore()
+    }
+    pen.restore()
+  }
+
+  function drawNotion(pen, time, view) {
+    const n = P.notion
+    const come = phase(time, T_FAST - 1.2, T_FAST - 0.5)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+
+    // 카운터 (0/100 -> 1/100 -> 100/100)
+    let count = 0
+    if (time >= T_FAST + 0.6 && time < T_STACK) count = 1
+    else if (time >= T_STACK) count = Math.round(mix(1, 100, phase(time, T_STACK, END - 1.0)))
+
+    txt(pen, n.x + 2, n.y - 9, view.L('Notion 100편 기록표', 'Notion 100-paper log'), 1, { size: 12, weight: 700, color: INK })
+    txt(pen, n.x + n.w - 2, n.y - 9, `${count} / 100`, 1, { size: 12.5, weight: 700, align: 'right', font: MONO, color: TEAL })
+
+    paper(pen, n.x, n.y, n.w, n.h, 4, 14)
+
+    const pad = 10
+    // 100편 진행 바
+    const barW = n.w - 2 * pad
+    pen.fillStyle = rgba(INK, 0.1)
+    pen.beginPath()
+    pen.roundRect(n.x + pad, n.y + 12, barW, 8, 4)
+    pen.fill()
+    pen.fillStyle = rgba(TEAL, 0.9)
+    pen.beginPath()
+    pen.roundRect(n.x + pad, n.y + 12, barW * (count / 100), 8, 4)
+    pen.fill()
+
+    // 표 헤더
+    const hy = n.y + 30
+    pen.fillStyle = rgba(INK, 0.06)
+    pen.fillRect(n.x + pad, hy, barW, 22)
+    const c1 = n.x + pad + 4
+    const c2 = n.x + pad + (P.narrow ? 62 : 62)
+    const c3 = n.x + pad + (P.narrow ? 156 : 144)
+    txt(pen, c1, hy + 15, view.L('날짜', 'Date'), 0.9, { size: 11, weight: 600, color: GREY })
+    txt(pen, c2, hy + 15, view.L('저널', 'Journal'), 0.9, { size: 11, weight: 600, color: GREY })
+    txt(pen, c3, hy + 15, view.L('1-7 + 8 생각', '1-7 + 8 Thought'), 0.9, { size: 11, weight: 600, color: GREY })
+
+    const rows = [
+      { d: 'Day 1', j: 'Nat Genet', t: view.L('요약 + 발달?', 'Sum + stage?'), at: T_FAST + 0.5 },
+      { d: 'Day 2', j: 'Cell', t: view.L('요약 + 표본?', 'Sum + sample?'), at: T_STACK + 0.3 },
+      { d: 'Day 15', j: 'Science', t: view.L('요약 + 기전', 'Sum + link'), at: T_STACK + 0.9 },
+      { d: 'Day 50', j: 'Nat Neuro', t: view.L('단골 저자 발견', 'Key author'), at: T_STACK + 1.5 },
+      { d: 'Day 80', j: 'Genome M.', t: view.L('구조가 보임', 'Clear flow'), at: T_STACK + 2.1 },
+      { d: 'Day 100', j: 'Nat Comm', t: view.L('정독으로 전환', 'Deep reading'), at: T_STACK + 2.7 },
+    ]
+    const visible = P.narrow ? rows.slice(0, 4) : rows
+    const rowH = P.narrow ? 30 : 48
+
+    visible.forEach((r, i) => {
+      const g = phase(time, r.at, r.at + 0.45)
+      if (g <= 0) return
+      const ry = hy + 26 + i * rowH
+      const hot = lit(time, r.at, r.at + 0.9)
+      pen.save()
+      pen.globalAlpha = g
+      if (hot > 0) {
+        pen.fillStyle = rgba(MARK, 0.58 * hot)
+        pen.fillRect(n.x + pad, ry, barW, rowH - 3)
+      }
+      pen.strokeStyle = rgba(INK, 0.1)
+      pen.lineWidth = 0.8
+      pen.beginPath()
+      pen.moveTo(n.x + pad, ry + rowH - 2)
+      pen.lineTo(n.x + n.w - pad, ry + rowH - 2)
+      pen.stroke()
+      txt(pen, c1, ry + (P.narrow ? 19 : 21), r.d, 1, { size: 11, weight: 700, font: MONO, color: TEAL })
+      txt(pen, c2, ry + (P.narrow ? 19 : 21), r.j, 0.95, { size: 11, weight: 600 })
+      txt(pen, c3, ry + (P.narrow ? 19 : 21), r.t, 0.9, { size: 11, color: i === 0 || i === visible.length - 1 ? CORAL : INK })
+      if (!P.narrow) {
+        pen.fillStyle = rgba(INK, 0.18)
+        pen.fillRect(c2, ry + 31, barW - 58, 2.4)
+      }
+      pen.restore()
+    })
+
+    // 하단 100일 달성 배지
+    const doneA = phase(time, END - 2.0, END - 1.1)
+    if (doneA > 0 && !P.narrow) {
+      const by = n.y + n.h - 46
+      pen.save()
+      pen.globalAlpha = doneA
+      pen.fillStyle = rgba(TEAL, 0.12)
+      pen.strokeStyle = rgba(TEAL, 0.55)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.roundRect(n.x + pad, by, barW, 34, 5)
+      pen.fill()
+      pen.stroke()
+      txt(pen, n.x + n.w / 2, by + 21, view.L('100편 축적 → 논문 구조와 언어 체화', '100 papers -> fluent paper reading'), 1, { size: 11.5, weight: 700, align: 'center', color: TEAL })
+      pen.restore()
+    }
+    pen.restore()
+  }
+
+  function drawConnectors(pen, time, view) {
+    const { pdf, bot, card, notion, narrow } = P
+    const line = (a, b, color, g, dash = []) => {
+      if (g <= 0) return
+      pen.save()
+      pen.strokeStyle = color
+      pen.lineWidth = 2
+      pen.setLineDash(dash)
+      pen.beginPath()
+      pen.moveTo(a[0], a[1])
+      pen.lineTo(mix(a[0], b[0], g), mix(a[1], b[1], g))
+      pen.stroke()
+      pen.setLineDash([])
+      pen.restore()
+    }
+    // PDF -> robot -> 1~7 카드 (여백 통로 x=221을 따라 직각 우회, 카드 위로 겹치지 않음!)
+    const gScan = phase(time, T_SCAN - 0.3, T_SCAN + 0.3)
+    if (!narrow && gScan > 0) {
+      const hot1 = lit(time, T_SCAN, T_THOUGHT - 0.5)
+      const col = rgba(hot1 > 0.2 ? DEEP : TEAL, 0.82)
+      const gx = (pdf.x + pdf.w + card.x) / 2
+      pen.save()
+      pen.strokeStyle = col
+      pen.lineWidth = 2
+      pen.lineJoin = 'round'
+      pen.beginPath()
+      pen.moveTo(pdf.x + pdf.w, pdf.y + 34)
+      pen.lineTo(gx, pdf.y + 34)
+      pen.lineTo(gx, mix(pdf.y + 34, bot[1], gScan))
+      if (gScan > 0.85) pen.lineTo(mix(gx, bot[0] - 28, clamp((gScan - 0.85) / 0.15)), bot[1])
+      pen.stroke()
+      pen.restore()
+      line([bot[0], bot[1] + 38], [card.x + card.w / 2, card.y - 2], col, gScan)
+    }
+
+    // 5분 축약 경로 (카드 -> Notion, 가운데 여백 x=434 통과)
+    const gFast = phase(time, T_FAST, T_FAST + 0.65)
+    if (gFast > 0 && !narrow) {
+      const gx = (card.x + card.w + notion.x) / 2
+      const yStart = card.y + card.h - 42
+      const yEnd = notion.y + 84
+      const hot = lit(time, T_FAST, T_READ)
+      pen.save()
+      if (hot > 0) {
+        pen.strokeStyle = rgba(MARK, 0.75 * hot)
+        pen.lineWidth = 6
+        pen.beginPath()
+        pen.moveTo(card.x + card.w, yStart)
+        pen.lineTo(gx, yStart)
+        pen.lineTo(gx, yEnd)
+        pen.lineTo(notion.x, yEnd)
+        pen.stroke()
+      }
+      pen.strokeStyle = rgba(GREEN, 0.9)
+      pen.lineWidth = 2
+      pen.setLineDash([5, 3])
+      pen.lineJoin = 'round'
+      pen.beginPath()
+      pen.moveTo(card.x + card.w, yStart)
+      pen.lineTo(gx, yStart)
+      pen.lineTo(gx, mix(yStart, yEnd, gFast))
+      if (gFast > 0.85) pen.lineTo(mix(gx, notion.x, clamp((gFast - 0.85) / 0.15)), yEnd)
+      pen.stroke()
+      pen.setLineDash([])
+      pen.restore()
+    }
+
+    // 30분 재독 경로 (사전 개요 -> PDF 초록/Figure)
+    const gRead = phase(time, T_READ, T_READ + 0.7)
+    if (gRead > 0 && !narrow) {
+      const a = [card.x, card.y + card.h - 56]
+      const b = [pdf.x + pdf.w, pdf.y + 106]
+      const hot = lit(time, T_READ, T_STACK)
+      if (hot > 0) line(a, b, rgba(MARK, 0.8 * hot), gRead)
+      line(a, b, rgba(BLUE, 0.88), gRead)
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    drawClock(pen, time, view)
+    drawWosAndPdf(pen, time, view)
+    drawSummaryCard(pen, time, view)
+    drawNotion(pen, time, view)
+    drawConnectors(pen, time, view)
+
+    const busy = lit(time, T_SCAN, T_THOUGHT - 0.4)
+    robot(pen, time, busy, view)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 678] : [722, 472]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_SCAN) return L('30분 타이머를 켜고 Web of Science에서 최근 2년 주요 저널의 원저 논문 PDF 한 편을 꺼낸다.', 'A 30-minute timer starts as one recent primary article PDF is pulled from Web of Science.')
+      if (time < T_THOUGHT) return L('읽기 전에 먼저 PDF의 초록과 Figure 설명을 AI 도구에 넣어 1번부터 7번까지 사전 개요를 뽑는다.', 'Before reading, the Abstract and Figure legends go to the AI tool to produce a 7-line pre-map.')
+      if (time < T_FAST) return L('요약을 본 뒤 8번 줄에는 서툴더라도 자신의 질문과 생각을 한 줄 직접 적는다.', 'Next, line 8 (My Thought) is added in the reader\u2019s own words, even as a rough question.')
+      if (time < T_READ) return L('시간이 빠듯한 날에는 5분 만에 요약과 한 줄 생각만 Notion 표에 저장하고 루틴을 이어 간다.', 'On busy days, a 5-minute shortcut logs the summary and one-line thought straight into Notion.')
+      if (time < T_STACK) return L('여유가 있으면 사전 개요를 옆에 두고 원문 초록과 Figure를 가볍게 확인하되 30분은 넘기지 않는다.', 'With the pre-map beside the PDF, the reader skims the Abstract and Figures and stops at 30 minutes.')
+      return L('하루 한 편씩 100편을 Notion 표에 쌓으면 요약하고 읽는 습관이 읽고 요약하는 실력으로 바뀐다.', 'Stacking 100 daily rows in Notion turns pre-mapped skimming into fluent deep reading.')
+    },
+    alt: ({ L }) =>
+      L(
+        '30분 카운트다운 시계와 5분 축약 경로 안에서 WoS 원저 논문을 꺼내 AI 도구가 1번부터 7번까지 사전 개요를 만들고 학생이 8번 나의 생각을 적은 뒤 Notion 표에 1/100에서 100/100까지 쌓아 가는 매일 논문 요약 순환.',
+        'Inside a 30-minute countdown with a 5-minute shortcut, a WoS article PDF is summarized into lines 1–7 by an AI robot, paired with a student-written line 8 My Thought, and accumulated in a Notion log from 1/100 to 100/100.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

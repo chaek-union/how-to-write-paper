@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>초안 골격에서 스크립트 갱신과 원고 삽입까지</title>
+</head>
+<body>
+<noscript><img src="ch03-scaffold-to-figure.png" alt="빈 패널을 둔 2x2 초안 Figure가 분석 완료와 R 스크립트 일괄 스타일 갱신을 거쳐 v4로 완성되고 원고 본문에 Legend와 함께 삽입된 모습" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 3장. 초안 Figure 얼개(빈 패널 placeholder) -> 분석 완료 채움 -> Figure1.R 일괄 갱신(v1..v4) -> 원고 삽입 + Legend.
+ *
+ * 분석이 끝나기 전에도 Panel A(산점도)와 Panel B(WFSD 분포)를 먼저 배치하고 Panel C·D는 점선
+ * placeholder로 비워 Figure1_v1_draft.pdf를 세운다. 분석이 끝나면 Panel C(박스플롯)와
+ * Panel D(막대그래프)가 빈 자리를 채운다. 오른쪽 Figure1.R 코드의 팔레트와 공통 theme·축 범위 줄을
+ * 고치면 네 패널이 동시에 통일된 출판 스타일로 갱신된다(v2 -> v3 -> v4). 완성된 Figure는 원고
+ * 본문에 고해상도 PNG로 들어가고 굵은 제목과 현재형 A-D Legend가 붙는다.
+ */
+(() => {
+  const { clamp, mix, phase, seeded } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  // v1..v2 불균일 기본색 -> v3..v4 통일 CVD 안전 팔레트
+  const RAW = [[214, 106, 84], [150, 112, 168], [92, 126, 178]]
+  const UNI = [[58, 142, 128], [214, 106, 84], [92, 126, 178]]
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+
+  // 시각(초)
+  const T_FILL_C = 4.6
+  const T_FILL_D = 7.4
+  const T_COLOR = 11.4  // Figure1.R 색상 팔레트 수정 (v2 -> v3)
+  const T_AXIS = 16.4   // Figure1.R 축 범위 & theme_paper() 통일 (v3 -> v4)
+  const T_EMBED = 21.8  // Manuscript_Main.docx에 PNG 삽입 + Legend 작성
+  const T_DONE = 27.6
+  const END = 31.5
+
+  // 결정적 산점도 데이터
+  const SCATTER = (() => {
+    const rand = seeded(42)
+    const pts = []
+    for (let i = 0; i < 28; i++) {
+      const g = i % 3
+      const x = 0.14 + 0.72 * rand()
+      const y = clamp(0.18 + 0.55 * x + (g - 1) * 0.11 + (rand() - 0.5) * 0.18)
+      pts.push({ x, y, g })
+    }
+    return pts
+  })()
+
+  let P
+
+  function setup(view) {
+    const { narrow, L } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 664 : 470
+
+    const board = narrow ? { x: 10, y: 28, w: 330, h: 242 } : { x: 16, y: 34, w: 294, h: 356 }
+    const vbar = narrow ? { x: 10, y: 278, w: 330, h: 26 } : { x: 16, y: 400, w: 294, h: 54 }
+    const code = narrow ? { x: 10, y: 332, w: 330, h: 136 } : { x: 328, y: 34, w: 378, h: 174 }
+    const ms = narrow ? { x: 10, y: 492, w: 330, h: 160 } : { x: 328, y: 230, w: 378, h: 224 }
+
+    const pad = narrow ? 8 : 10
+    const gap = narrow ? 8 : 10
+    const pw = (board.w - 2 * pad - gap) / 2
+    const ph = (board.h - 2 * pad - gap) / 2
+    const panels = [
+      { id: 'A', x: board.x + pad, y: board.y + pad, w: pw, h: ph },
+      { id: 'B', x: board.x + pad + pw + gap, y: board.y + pad, w: pw, h: ph },
+      { id: 'C', x: board.x + pad, y: board.y + pad + ph + gap, w: pw, h: ph },
+      { id: 'D', x: board.x + pad + pw + gap, y: board.y + pad + ph + gap, w: pw, h: ph },
+    ]
+
+    const codeLines = [
+      { text: 'theme_paper <- function() theme_bw(10)', tag: 'axis' },
+      { text: 'pA <- ggplot(fam, aes(parent, child))', tag: '' },
+      { text: 'pB <- ggplot(wfsd, aes(WFSD, fill=grp))', tag: '' },
+      { text: 'pC <- ggplot(sub, aes(grp, WFSD))', tag: 'fillC' },
+      { text: 'pD <- ggplot(gene, aes(cat, WFSD))', tag: 'fillD' },
+      { text: '+ scale_color_manual(values = PAL_CVD)', tag: 'color' },
+      { text: '+ coord_cartesian(xlim=c(30,90))', tag: 'axis' },
+      { text: 'plot_grid(pA, pB, pC, pD, ncol = 2)', tag: '' },
+    ]
+
+    const legend = [
+      L('Figure 1. 가족 내 SRS 편차와 변이 효과.', 'Figure 1. Intrafamilial SRS deviation.'),
+      L('A) 부모-자녀 SRS 점수 상관관계를 보인다.', 'A) Parent-offspring SRS correlation.'),
+      L('B) 가족 내 표준편차(WFSD) 분포를 나타낸다.', 'B) Distribution of WFSD scores.'),
+      L('C) 유전 하위군별 WFSD 차이를 비교한다.', 'C) WFSD by genetic subgroup.'),
+      L('D) 유전자군별 효과 크기를 층화한다.', 'D) Effect sizes by gene category.'),
+    ]
+
+    P = { W, H, narrow, board, vbar, code, ms, panels, codeLines, legend, font: view.font }
+  }
+
+  /* ---- 그리는 도구 ---- */
+
+  function label(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function sheet(pen, { x, y, w, h }, r = 3, blur = 13) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  const lit = (time, a, b) => phase(time, a, a + 0.25) * (1 - phase(time, b, b + 0.4))
+
+  /** 개별 패널 내용 (미니 축 + 실제 차트) */
+  function drawPanelPlot(pen, box, id, { colorT, axisT, fillT = 1, mini = false, view }) {
+    const pal = RAW.map((c, i) => blend(c, UNI[i], colorT))
+    const m = mini ? { l: 7, r: 4, t: 10, b: 6 } : { l: 18, r: 10, t: 22, b: 18 }
+    const px = box.x + m.l
+    const py = box.y + m.t
+    const pw = box.w - m.l - m.r
+    const ph = box.h - m.t - m.b
+
+    // 패널 배경 + 격자 (axisT=1이면 깔끔한 theme_paper())
+    pen.fillStyle = axisT > 0.5 ? '#fbfdfd' : '#f3f5f5'
+    pen.fillRect(px, py, pw, ph)
+
+    if (!mini) {
+      // 패널 라벨 A, B, C, D (axisT에 따라 정렬·크기 통일)
+      const lx = box.x + mix(id === 'B' ? 10 : 6, 6, axisT)
+      const ly = box.y + mix(id === 'C' ? 18 : 15, 15, axisT)
+      label(pen, lx, ly, id, 1, { size: 12, weight: 700, color: INK })
+    }
+
+    if (fillT < 0.05) {
+      // 빈 패널 점선 placeholder
+      pen.strokeStyle = rgba(GREY, 0.7)
+      pen.lineWidth = 1.2
+      pen.setLineDash([4, 3])
+      pen.strokeRect(px + 2, py + 2, pw - 4, ph - 4)
+      pen.setLineDash([])
+      if (!mini) {
+        label(pen, px + pw / 2, py + ph / 2 - 4, view.L('빈 패널', 'Placeholder'), 0.85, { size: 11, weight: 600, align: 'center', color: GREY })
+        label(pen, px + pw / 2, py + ph / 2 + 12, view.L('분석 진행 중', 'In progress'), 0.75, { size: 11, align: 'center', color: GREY })
+      }
+      return
+    }
+
+    pen.save()
+    pen.globalAlpha *= fillT
+
+    // 축선
+    pen.strokeStyle = rgba(INK, mix(0.42, 0.85, axisT))
+    pen.lineWidth = mini ? 0.7 : 1
+    pen.beginPath()
+    pen.moveTo(px, py)
+    pen.lineTo(px, py + ph)
+    pen.lineTo(px + pw, py + ph)
+    pen.stroke()
+
+    if (id === 'A') {
+      // 산점도 + 회귀선 (axisT로 x,y 범위 정리)
+      const shrink = mix(1.0, 0.84, axisT)
+      const off = (1 - shrink) * 0.5
+      for (const pt of SCATTER) {
+        const sx = px + (off + pt.x * shrink) * pw
+        const sy = py + (1 - (off + pt.y * shrink)) * ph
+        pen.fillStyle = rgba(pal[pt.g], 0.82)
+        pen.beginPath()
+        pen.arc(sx, sy, mini ? 1.1 : 2.3, 0, Math.PI * 2)
+        pen.fill()
+      }
+      pen.strokeStyle = rgba(pal[1], 0.9)
+      pen.lineWidth = mini ? 0.8 : 1.4
+      pen.beginPath()
+      pen.moveTo(px + pw * 0.1, py + ph * 0.78)
+      pen.lineTo(px + pw * 0.9, py + ph * 0.22)
+      pen.stroke()
+    } else if (id === 'B') {
+      // WFSD 분포 히스토그램 (두 군 겹침)
+      const h1 = [0.18, 0.45, 0.78, 0.92, 0.62, 0.34, 0.14]
+      const h2 = [0.08, 0.22, 0.44, 0.68, 0.86, 0.54, 0.24]
+      const bw = pw / h1.length - 1
+      h1.forEach((v, i) => {
+        const bh = v * ph * mix(0.75, 0.88, axisT)
+        pen.fillStyle = rgba(pal[0], 0.6)
+        pen.fillRect(px + 2 + i * (bw + 1), py + ph - bh, bw, bh)
+      })
+      h2.forEach((v, i) => {
+        const bh = v * ph * mix(0.75, 0.88, axisT)
+        pen.fillStyle = rgba(pal[1], 0.55)
+        pen.fillRect(px + 2 + i * (bw + 1), py + ph - bh, bw, bh)
+      })
+    } else if (id === 'C') {
+      // 유전 하위군별 박스플롯 (3개 박스)
+      const boxes = [
+        { lo: 0.2, q1: 0.34, med: 0.45, q3: 0.56, hi: 0.7 },
+        { lo: 0.28, q1: 0.46, med: 0.58, q3: 0.72, hi: 0.85 },
+        { lo: 0.12, q1: 0.22, med: 0.3, q3: 0.42, hi: 0.54 },
+      ]
+      const step = pw / 3
+      boxes.forEach((b, i) => {
+        const cx = px + step * (i + 0.5)
+        const bw = step * 0.52
+        const y = (v) => py + (1 - v) * ph
+        pen.strokeStyle = rgba(INK, 0.75)
+        pen.lineWidth = mini ? 0.7 : 1.1
+        pen.beginPath()
+        pen.moveTo(cx, y(b.lo))
+        pen.lineTo(cx, y(b.hi))
+        pen.stroke()
+        pen.fillStyle = rgba(pal[i], 0.78)
+        pen.fillRect(cx - bw / 2, y(b.q3), bw, y(b.q1) - y(b.q3))
+        pen.strokeRect(cx - bw / 2, y(b.q3), bw, y(b.q1) - y(b.q3))
+        pen.beginPath()
+        pen.moveTo(cx - bw / 2, y(b.med))
+        pen.lineTo(cx + bw / 2, y(b.med))
+        pen.stroke()
+      })
+    } else if (id === 'D') {
+      // 유전자 카테고리별 막대그래프
+      const vals = [0.76, 0.54, 0.84, 0.42]
+      const step = pw / vals.length
+      vals.forEach((v, i) => {
+        const bw = step * 0.62
+        const bh = v * ph * mix(0.8, 0.9, axisT)
+        pen.fillStyle = rgba(pal[i % 2 ? 2 : 1], 0.82)
+        pen.fillRect(px + i * step + step * 0.19, py + ph - bh, bw, bh)
+      })
+    }
+
+    if (!mini) {
+      const axLbl = id === 'A' ? 'Parent SRS' : id === 'B' ? 'WFSD' : id === 'C' ? 'Subgroup' : 'Gene set'
+      label(pen, px + pw / 2, box.y + box.h - 4, axLbl, 0.8, { size: 11, align: 'center', color: INK })
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, board, vbar, code, ms, panels, codeLines, legend } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const come = phase(time, 0, 0.7)
+    const fillC = phase(time, T_FILL_C, T_FILL_C + 1.2)
+    const fillD = phase(time, T_FILL_D, T_FILL_D + 1.2)
+    const colorT = phase(time, T_COLOR + 0.7, T_COLOR + 2.0)
+    const axisT = phase(time, T_AXIS + 0.7, T_AXIS + 2.0)
+    const embedT = phase(time, T_EMBED, T_EMBED + 1.2)
+
+    const curVer = time >= T_AXIS + 1.2 ? 'Figure1_v4.pdf' : time >= T_COLOR + 1.2 ? 'Figure1_v3.pdf' : time >= T_FILL_D + 0.8 ? 'Figure1_v2.pdf' : 'Figure1_v1_draft.pdf'
+    const verIdx = time >= T_AXIS + 1.2 ? 3 : time >= T_COLOR + 1.2 ? 2 : time >= T_FILL_D + 0.8 ? 1 : 0
+
+    // ---- 1. 2x2 멀티패널 Figure 보드 ----
+    pen.save()
+    pen.globalAlpha = come
+    const boardLit = Math.max(lit(time, T_COLOR + 0.6, T_COLOR + 2.2), lit(time, T_AXIS + 0.6, T_AXIS + 2.2))
+    if (boardLit > 0) {
+      pen.fillStyle = rgba(MARK, 0.65 * boardLit)
+      pen.beginPath()
+      pen.roundRect(board.x - 4, board.y - 4, board.w + 8, board.h + 8, 6)
+      pen.fill()
+    }
+    sheet(pen, board, 3)
+
+    // 패널 그리기
+    panels.forEach((pb) => {
+      const f = pb.id === 'C' ? fillC : pb.id === 'D' ? fillD : 1
+      const pGlow = pb.id === 'C' ? lit(time, T_FILL_C, T_FILL_C + 1.5) : pb.id === 'D' ? lit(time, T_FILL_D, T_FILL_D + 1.5) : 0
+      if (pGlow > 0) {
+        pen.fillStyle = rgba(MARK, 0.65 * pGlow)
+        pen.fillRect(pb.x - 2, pb.y - 2, pb.w + 4, pb.h + 4)
+      }
+      drawPanelPlot(pen, pb, pb.id, { colorT, axisT, fillT: f, view })
+    })
+    pen.restore()
+
+    // Figure 보드 상단 파일명
+    const dot = curVer.lastIndexOf('.')
+    const wStem = label(pen, board.x + 1, board.y - 9, curVer.slice(0, dot), come, { size: 12, weight: 600, font: MONO })
+    label(pen, board.x + 1 + wStem, board.y - 9, curVer.slice(dot), come, { size: 12, weight: 600, font: MONO, color: TEAL })
+
+    // ---- 2. 버전 진행 스트립 (v1_draft -> v2 -> v3 -> v4) ----
+    pen.save()
+    pen.globalAlpha = come
+    const vTags = [
+      ['v1', view.L('초안', 'Draft')],
+      ['v2', view.L('채움', 'Full')],
+      ['v3', view.L('색상', 'Color')],
+      ['v4', view.L('통일', 'Final')],
+    ]
+    const vw = (vbar.w - 18) / 4
+    vTags.forEach(([v, desc], i) => {
+      const vx = vbar.x + i * (vw + 6)
+      const on = i <= verIdx
+      const now = i === verIdx
+      pen.fillStyle = now ? rgba(TEAL, 1) : on ? 'rgba(45,106,106,0.16)' : 'rgba(255,255,255,0.65)'
+      pen.strokeStyle = rgba(TEAL, on ? 0.7 : 0.22)
+      pen.lineWidth = 1
+      pen.beginPath()
+      pen.roundRect(vx, vbar.y, vw, vbar.h, 5)
+      pen.fill()
+      pen.stroke()
+      if (narrow) {
+        label(pen, vx + vw / 2, vbar.y + 17, `${v} ${desc}`, 1, { size: 11, weight: 600, align: 'center', color: now ? [255, 255, 255] : INK })
+      } else {
+        label(pen, vx + vw / 2, vbar.y + 22, v, 1, { size: 12, weight: 700, align: 'center', font: MONO, color: now ? [255, 255, 255] : TEAL })
+        label(pen, vx + vw / 2, vbar.y + 40, desc, 0.9, { size: 11, weight: 600, align: 'center', color: now ? [255, 255, 255] : INK })
+      }
+    })
+    pen.restore()
+
+    // ---- 3. Figure1.R 코드 시트 ----
+    const codeIn = phase(time, 0.8, 1.5)
+    pen.save()
+    pen.globalAlpha = codeIn
+    sheet(pen, code, 3)
+    const cGap = narrow ? 15 : 19
+    const cY0 = code.y + (narrow ? 18 : 24)
+    const cSize = narrow ? 11 : 11.5
+    codeLines.forEach((ln, i) => {
+      const y = cY0 + i * cGap
+      const active =
+        (ln.tag === 'fillC' && lit(time, T_FILL_C - 0.3, T_FILL_C + 1.1)) ||
+        (ln.tag === 'fillD' && lit(time, T_FILL_D - 0.3, T_FILL_D + 1.1)) ||
+        (ln.tag === 'color' && lit(time, T_COLOR, T_COLOR + 2.0)) ||
+        (ln.tag === 'axis' && lit(time, T_AXIS, T_AXIS + 2.0))
+      if (active > 0) {
+        pen.fillStyle = rgba(MARK, 0.72 * active)
+        pen.fillRect(code.x + 6, y - 11, code.w - 12, cGap - 2)
+      }
+      const isPending = (ln.tag === 'fillC' && time < T_FILL_C) || (ln.tag === 'fillD' && time < T_FILL_D)
+      label(pen, code.x + 10, y, isPending ? `# ${ln.tag === 'fillC' ? 'pC' : 'pD'}: placeholder` : ln.text, isPending ? 0.5 : 0.95, {
+        size: cSize, weight: active > 0.3 ? 600 : 400, font: MONO, color: ln.tag === 'color' || ln.tag === 'axis' ? TEAL : INK,
+      })
+    })
+    pen.restore()
+    const wR = label(pen, code.x + 1, code.y - 9, 'Figure1', codeIn, { size: 12, weight: 600, font: MONO })
+    label(pen, code.x + 1 + wR, code.y - 9, '.R', codeIn, { size: 12, weight: 600, font: MONO, color: TEAL })
+
+    // 코드 -> Figure 보드 동기화 화살표
+    const syncGo = Math.max(lit(time, T_COLOR + 0.3, T_COLOR + 1.8), lit(time, T_AXIS + 0.3, T_AXIS + 1.8))
+    if (syncGo > 0 && !narrow) {
+      pen.strokeStyle = rgba(DEEP, 0.9 * syncGo)
+      pen.lineWidth = 2.4
+      pen.beginPath()
+      pen.moveTo(code.x - 2, code.y + 92)
+      pen.lineTo(board.x + board.w + 4, code.y + 92)
+      pen.stroke()
+      pen.fillStyle = rgba(DEEP, 0.9 * syncGo)
+      pen.beginPath()
+      pen.moveTo(board.x + board.w + 2, code.y + 92)
+      pen.lineTo(board.x + board.w + 10, code.y + 87)
+      pen.lineTo(board.x + board.w + 10, code.y + 97)
+      pen.closePath()
+      pen.fill()
+    }
+
+    // ---- 4. 원고 삽입 + Figure Legend ----
+    const msIn = phase(time, T_EMBED - 0.5, T_EMBED + 0.3)
+    if (msIn > 0) {
+      pen.save()
+      pen.globalAlpha = msIn
+      sheet(pen, ms, 3)
+
+      // 원고 상단 Results 표시 + PNG 포맷 배지
+      label(pen, ms.x + 10, ms.y + 18, 'Results', 0.9, { size: 12, weight: 700, color: INK })
+      const pngTag = '3000+ px PNG'
+      pen.font = `600 11px ${MONO}`
+      const tw = pen.measureText(pngTag).width + 12
+      pen.fillStyle = rgba(TEAL, 0.14)
+      pen.beginPath()
+      pen.roundRect(ms.x + ms.w - tw - 10, ms.y + 5, tw, 18, 9)
+      pen.fill()
+      label(pen, ms.x + ms.w - tw / 2 - 10, ms.y + 18, pngTag, 1, { size: 11, weight: 600, align: 'center', font: MONO, color: TEAL })
+
+      // 원고 왼쪽에 도킹되는 미니 Figure1_v4.png
+      const thumb = narrow
+        ? { x: ms.x + 10, y: ms.y + 28, w: 92, h: 118 }
+        : { x: ms.x + 12, y: ms.y + 30, w: 116, h: 146 }
+      const landed = phase(time, T_EMBED + 0.9, T_EMBED + 1.2)
+      if (landed > 0) {
+        pen.save()
+        pen.globalAlpha *= landed
+        sheet(pen, thumb, 2, 5)
+        const mp = 4
+        const mw = (thumb.w - 3 * mp) / 2
+        const mh = (thumb.h - 3 * mp) / 2
+        ;['A', 'B', 'C', 'D'].forEach((id, i) => {
+          drawPanelPlot(pen, {
+            x: thumb.x + mp + (i % 2) * (mw + mp),
+            y: thumb.y + mp + Math.floor(i / 2) * (mh + mp),
+            w: mw, h: mh,
+          }, id, { colorT: 1, axisT: 1, fillT: 1, mini: true, view })
+        })
+        pen.restore()
+      }
+
+      // 원고 오른쪽: Bold Figure Legend 제목 + A-D 현재형 설명
+      const lx = thumb.x + thumb.w + 10
+      const lGap = narrow ? 22 : 28
+      const lY0 = ms.y + (narrow ? 42 : 48)
+      legend.forEach((line, i) => {
+        const go = phase(time, T_EMBED + 1.4 + i * 0.65, T_EMBED + 2.0 + i * 0.65)
+        if (go <= 0) return
+        const ly = lY0 + i * lGap
+        const size = i === 0 ? (narrow ? 11 : 12) : 11
+        const w = i === 0 ? 700 : 400
+        pen.font = `${w} ${size}px ${P.font}`
+        const lw = pen.measureText(line).width
+        const fresh = 1 - phase(time, T_EMBED + 2.4 + i * 0.65, T_EMBED + 3.2 + i * 0.65)
+        if (fresh > 0) {
+          pen.fillStyle = rgba(MARK, 0.55 * fresh)
+          pen.fillRect(lx - 2, ly - 11, lw * go + 4, 15)
+        }
+        pen.save()
+        pen.beginPath()
+        pen.rect(lx - 2, ly - 13, (lw + 6) * go, 18)
+        pen.clip()
+        label(pen, lx, ly, line, 1, { size, weight: w, color: i === 0 ? INK : blend(INK, GREY, 0.15) })
+        pen.restore()
+      })
+
+      // 현재형 배지
+      const pres = phase(time, T_DONE, T_DONE + 0.6)
+      if (pres > 0) {
+        label(pen, thumb.x + thumb.w / 2, thumb.y + thumb.h + (narrow ? 11 : 18), view.L('현재형 Legend', 'Present tense'), pres, { size: 11, weight: 600, align: 'center', color: TEAL })
+      }
+      pen.restore()
+      const wM = label(pen, ms.x + 1, ms.y - 9, 'Manuscript_Main', msIn, { size: 12, weight: 600, font: MONO })
+      label(pen, ms.x + 1 + wM, ms.y - 9, '.docx', msIn, { size: 12, weight: 600, font: MONO, color: TEAL })
+
+      // 보드 -> 원고로 날아가는 PNG 복사본
+      const fly = clamp((time - T_EMBED) / 1.0)
+      if (fly > 0 && fly < 1) {
+        const e = phase(fly, 0, 1)
+        const fx = mix(board.x + board.w / 2 - 48, thumb.x, e)
+        const fy = mix(board.y + board.h / 2 - 58, thumb.y, e) - 18 * Math.sin(Math.PI * e)
+        const fw = mix(120, thumb.w, e)
+        const fh = mix(145, thumb.h, e)
+        pen.save()
+        pen.globalAlpha = 0.92
+        sheet(pen, { x: fx, y: fy, w: fw, h: fh }, 2, 10)
+        pen.strokeStyle = rgba(DEEP, 0.9)
+        pen.lineWidth = 2
+        pen.strokeRect(fx, fy, fw, fh)
+        pen.restore()
+      }
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 664] : [722, 470]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_FILL_C) return L('모든 분석이 끝나기 전에도 완성된 Panel A와 B를 먼저 배치하고, Panel C와 D는 빈 자리로 둔 초안 골격(v1)을 세운다.', 'Even before every analysis finishes, Panels A and B take their places while dashed placeholders hold C and D in draft v1.')
+      if (time < T_COLOR) return L('남은 분석이 끝나면 Panel C 박스플롯과 Panel D 막대그래프가 빈 자리를 채워 2×2 구성을 갖춘다(v2).', 'Once the remaining analyses finish, the Panel C boxplot and Panel D bar chart fill the placeholders (v2).')
+      if (time < T_AXIS) return L('Figure1.R에서 색상 팔레트 한 줄을 고치면 네 패널의 색이 한 번에 색맹 친화 팔레트로 통일된다(v3).', 'Editing one palette line in Figure1.R updates all four panels together to a unified color-safe palette (v3).')
+      if (time < T_EMBED) return L('이어 축 범위와 공통 theme_paper()를 조정하면 글자 크기와 여백이 일괄 정돈되어 v4가 완성된다.', 'Adjusting axis limits and theme_paper() harmonizes text sizes and margins across all panels into v4.')
+      return L('완성된 Figure는 3000px 이상 고해상도 PNG로 원고 Results 뒤에 들어가고, 굵은 제목과 현재형 A–D Legend가 붙는다.', 'The final figure enters the manuscript as a high-resolution PNG with a bold title and present-tense A–D legend.')
+    },
+    alt: ({ L }) =>
+      L(
+        '2x2 멀티패널 초안 Figure v1에서 빈 Panel C와 D가 분석 완료로 채워지고, Figure1.R 코드에서 색상 팔레트와 공통 theme를 수정하자 네 패널이 동시에 통일되어 v4가 된 뒤 원고 Results 섹션에 고해상도 PNG와 현재형 Legend로 삽입되는 과정.',
+        'A 2x2 draft figure starts with empty placeholders for Panels C and D, fills them when analyses finish, unifies colors and axes across all panels via Figure1.R into v4, and embeds into the manuscript with a present-tense A–D legend.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

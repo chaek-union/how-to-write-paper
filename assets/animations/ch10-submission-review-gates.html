@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>투고 원고가 에디터 1차 관문과 리뷰어 2차 관문을 통과하는 과정</title>
+</head>
+<body>
+<noscript><img src="ch10-submission-review-gates.png" alt="투고된 원고 묶음이 에디터의 빠른 1차 선별 관문에서 Desk rejection과 심사 회부로 갈라지고, 통과한 원고가 전문가 리뷰어의 전체 정독과 코멘트 부착을 거치는 흐름" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 10장. 에디터와 리뷰어가 보는 것 — 두 개의 투고 심사 관문.
+ *
+ * 투고된 원고 묶음이 1차 관문(에디터 책상)에 도착하면, 에디터는 Abstract, Introduction,
+ * Main Figures만 빠르게 훑어 저널 스코프와 새로움(novelty)을 판정한다. 기존 연구를 반복한
+ * 원고 A는 며칠 내 Desk rejection으로 되돌아가고, 기준을 넘은 원고 B만 2차 관문(리뷰어 책상)
+ * 으로 넘어간다. 전문가 리뷰어는 Methods, Results, 한계점까지 원고 전체를 펼쳐 정독하고,
+ * 페이지마다 구체적인 코멘트 메모를 붙여 돌려보낸다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const PURPLE = [150, 112, 168]
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const lit = (t, a, b) => phase(t, a, a + 0.3) * (1 - phase(t, b, b + 0.45))
+
+  // 시각(초)
+  const T_A_IN = 1.4      // 원고 A 1차 관문 진입
+  const T_A_SCAN = 3.2    // 에디터 빠른 스캔 (Abstract/Intro/Main Figs)
+  const T_A_REJ = 6.4     // Desk rejection 판정 및 하단 반려
+  const T_B_IN = 9.4      // 원고 B 1차 관문 진입
+  const T_B_SCAN = 11.2   // 에디터 빠른 스캔 -> 통과
+  const T_B_PASS = 14.4   // 심사 회부 (2차 관문 이동)
+  const T_R_OPEN = 17.0   // 2차 관문: 4쪽 전체 펼침
+  const T_R_READ = 19.0   // 리뷰어 정독 + 코멘트 메모 3건 부착
+  const T_REPORT = 25.8   // 심사 의견서 완료
+  const END = 30.0
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 680 : 472
+    if (!narrow) {
+      const sub = { x: 14, y: 42, w: 120, h: 254 }
+      const gate1 = { x: 156, y: 42, w: 204, h: 254 }
+      const rejTray = { x: 156, y: 332, w: 204, h: 122 }
+      const gate2 = { x: 392, y: 42, w: 316, h: 412 }
+      P = { W, H, narrow, sub, gate1, rejTray, gate2, font: view.font }
+    } else {
+      const sub = { x: 10, y: 26, w: 330, h: 68 }
+      const gate1 = { x: 10, y: 120, w: 330, h: 162 }
+      const rejTray = { x: 10, y: 306, w: 330, h: 68 }
+      const gate2 = { x: 10, y: 404, w: 330, h: 266 }
+      P = { W, H, narrow, sub, gate1, rejTray, gate2, font: view.font }
+    }
+  }
+
+  function txt(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function paper(pen, x, y, w, h, r = 3, blur = 11) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  /** 원고 묶음 (겹쳐진 A4 3장 + 상단 라벨 띠) */
+  function packet(pen, x, y, w, h, { title, sub, accent, stamp, stampAlpha = 0, scanT = 0, alpha = 1 }) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    // 뒤쪽 겹친 장들
+    paper(pen, x + 5, y + 5, w, h, 3, 6)
+    paper(pen, x + 2.5, y + 2.5, w, h, 3, 8)
+    paper(pen, x, y, w, h, 3, 12)
+    // 상단 띠
+    pen.fillStyle = rgba(accent, 0.92)
+    pen.beginPath()
+    pen.roundRect(x, y, w, 19, [3, 3, 0, 0])
+    pen.fill()
+    txt(pen, x + 8, y + 13.5, title, 1, { size: 11, weight: 600, color: [255, 255, 255] })
+    // 본문 요약 모형 (Abstract / Intro / Fig 미니 블록)
+    if (sub) txt(pen, x + 8, y + 34, sub, 0.85, { size: 11, weight: 600, color: INK })
+    const by = y + (sub ? 42 : 28)
+    if (h >= 72) {
+      pen.fillStyle = rgba(INK, 0.24)
+      pen.fillRect(x + 8, by, w - 16, 2.5)
+      pen.fillRect(x + 8, by + 6, (w - 16) * 0.78, 2.5)
+      // 미니 Figure 상자
+      const fy = by + 13
+      const fh = Math.max(12, Math.min(24, y + h - fy - 8))
+      if (fh >= 12) {
+        pen.fillStyle = '#eef2f2'
+        pen.fillRect(x + 8, fy, w - 16, fh)
+        ;[0.45, 0.78, 0.62, 0.9].forEach((v, i) => {
+          const bh = (fh - 4) * v
+          pen.fillStyle = rgba(accent, 0.7)
+          pen.fillRect(x + 14 + i * ((w - 32) / 4), fy + fh - 2 - bh, 8, bh)
+        })
+      }
+    }
+    // 빠른 스캔 노란 띠
+    if (scanT > 0 && scanT < 1) {
+      const sy = y + 20 + (h - 26) * scanT
+      const g = pen.createLinearGradient(0, sy - 18, 0, sy + 4)
+      g.addColorStop(0, rgba(MARK, 0))
+      g.addColorStop(1, rgba(MARK, 0.78))
+      pen.fillStyle = g
+      pen.fillRect(x + 2, Math.max(y + 19, sy - 18), w - 4, Math.min(22, sy + 4 - (y + 19)))
+    }
+    // 판정 도장 (좁은 가로 카드에서는 오른쪽에 겹치지 않게 배치)
+    if (stamp && stampAlpha > 0) {
+      pen.save()
+      pen.globalAlpha = stampAlpha
+      const wideFlat = w > 220 && h < 60
+      pen.translate(wideFlat ? x + w - 64 : x + w / 2, wideFlat ? y + h / 2 + 8 : y + h / 2 + 6)
+      pen.rotate(wideFlat ? -0.04 : -0.12)
+      pen.font = `700 11px ${P.font}`
+      const sw = pen.measureText(stamp).width + 14
+      pen.fillStyle = 'rgba(255,255,255,0.96)'
+      pen.strokeStyle = rgba(accent, 1)
+      pen.lineWidth = 1.8
+      pen.beginPath()
+      pen.roundRect(-sw / 2, -11, sw, 22, 4)
+      pen.fill()
+      pen.stroke()
+      txt(pen, 0, 4, stamp, 1, { size: 11, weight: 700, align: 'center', color: accent })
+      pen.restore()
+    }
+    pen.restore()
+  }
+
+  function drawZone(pen, box, label, sub, borderCol, alpha = 1) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.fillStyle = 'rgba(255,255,255,0.52)'
+    pen.strokeStyle = rgba(borderCol, 0.45)
+    pen.lineWidth = 1.3
+    pen.beginPath()
+    pen.roundRect(box.x, box.y, box.w, box.h, 8)
+    pen.fill()
+    pen.stroke()
+    txt(pen, box.x + 2, box.y - 9, label, 1, { size: 12, weight: 700, color: borderCol })
+    if (sub) txt(pen, box.x + box.w - 2, box.y - 9, sub, 0.85, { size: 11, weight: 600, align: 'right', color: GREY })
+    pen.restore()
+  }
+
+  function arrow(pen, a, b, color, alpha, width = 2) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.strokeStyle = rgba(color, 0.85)
+    pen.fillStyle = rgba(color, 0.85)
+    pen.lineWidth = width
+    pen.beginPath()
+    pen.moveTo(a[0], a[1])
+    pen.lineTo(b[0], b[1])
+    pen.stroke()
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0])
+    pen.beginPath()
+    pen.moveTo(b[0], b[1])
+    pen.lineTo(b[0] - 7 * Math.cos(ang - 0.42), b[1] - 7 * Math.sin(ang - 0.42))
+    pen.lineTo(b[0] - 7 * Math.cos(ang + 0.42), b[1] - 7 * Math.sin(ang + 0.42))
+    pen.closePath()
+    pen.fill()
+    pen.restore()
+  }
+
+  function drawGate1Details(pen, time, view) {
+    const g = P.gate1
+    // 에디터가 보는 3개 핵심 창구: Abstract, Intro, Main Figs
+    const checks = [
+      { label: 'Abstract', aOk: false, bOk: true, atA: T_A_SCAN + 0.3, atB: T_B_SCAN + 0.3 },
+      { label: 'Introduction', aOk: true, bOk: true, atA: T_A_SCAN + 1.0, atB: T_B_SCAN + 1.0 },
+      { label: 'Main Figures', aOk: false, bOk: true, atA: T_A_SCAN + 1.7, atB: T_B_SCAN + 1.7 },
+    ]
+    const inB = time >= T_B_IN - 0.2
+    const pad = 12
+    if (!P.narrow) {
+      const top = g.y + 132
+      txt(pen, g.x + pad, top, view.L('에디터 확인 항목 (며칠 내)', 'Editor fast scan (days)'), 0.9, { size: 11, weight: 600, color: BLUE })
+      checks.forEach((c, i) => {
+        const cy = top + 14 + i * 32
+        const active = inB ? lit(time, c.atB, c.atB + 0.7) : lit(time, c.atA, c.atA + 0.7)
+        const shown = inB ? phase(time, c.atB, c.atB + 0.4) : phase(time, c.atA, c.atA + 0.4)
+        const ok = inB ? c.bOk : c.aOk
+        if (active > 0) {
+          pen.fillStyle = rgba(MARK, 0.65 * active)
+          pen.beginPath()
+          pen.roundRect(g.x + pad - 3, cy - 2, g.w - 2 * pad + 6, 26, 4)
+          pen.fill()
+        }
+        pen.fillStyle = 'rgba(255,255,255,0.9)'
+        pen.strokeStyle = rgba(shown > 0.3 ? (ok ? TEAL : CORAL) : GREY, 0.45)
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.roundRect(g.x + pad, cy, g.w - 2 * pad, 23, 4)
+        pen.fill()
+        pen.stroke()
+        txt(pen, g.x + pad + 8, cy + 15.5, c.label, 0.95, { size: 11.5, weight: 600 })
+        if (shown > 0.2) {
+          const mark = ok ? view.L('적합 ✓', 'Pass ✓') : view.L('새로움 부족 ✕', 'Low novelty ✕')
+          txt(pen, g.x + g.w - pad - 8, cy + 15.5, mark, shown, { size: 11, weight: 600, align: 'right', color: ok ? TEAL : CORAL })
+        }
+      })
+    } else {
+      // 좁은 화면: 오른쪽 열에 3개 확인 항목 배치
+      const cx = g.x + 158
+      const cw = g.w - 168
+      txt(pen, cx, g.y + 22, view.L('에디터 빠른 스캔', 'Editor fast scan'), 0.9, { size: 11, weight: 600, color: BLUE })
+      checks.forEach((c, i) => {
+        const cy = g.y + 32 + i * 38
+        const active = inB ? lit(time, c.atB, c.atB + 0.7) : lit(time, c.atA, c.atA + 0.7)
+        const shown = inB ? phase(time, c.atB, c.atB + 0.4) : phase(time, c.atA, c.atA + 0.4)
+        const ok = inB ? c.bOk : c.aOk
+        if (active > 0) {
+          pen.fillStyle = rgba(MARK, 0.65 * active)
+          pen.beginPath()
+          pen.roundRect(cx - 2, cy - 2, cw + 4, 32, 4)
+          pen.fill()
+        }
+        pen.fillStyle = '#fff'
+        pen.strokeStyle = rgba(shown > 0.3 ? (ok ? TEAL : CORAL) : GREY, 0.45)
+        pen.lineWidth = 1
+        pen.beginPath()
+        pen.roundRect(cx, cy, cw, 28, 4)
+        pen.fill()
+        pen.stroke()
+        txt(pen, cx + 7, cy + 18, c.label, 0.95, { size: 11, weight: 600 })
+        if (shown > 0.2) {
+          txt(pen, cx + cw - 7, cy + 18, ok ? '✓' : '✕', shown, { size: 12, weight: 700, align: 'right', color: ok ? TEAL : CORAL })
+        }
+      })
+    }
+  }
+
+  function drawGate2Pages(pen, time, view) {
+    const g = P.gate2
+    const open = phase(time, T_R_OPEN, T_R_OPEN + 0.9)
+    if (open <= 0) return
+
+    const pad = 12
+    const gap = 10
+    const cols = 2
+    const pw = (g.w - 2 * pad - gap) / cols
+    const ph = P.narrow ? 86 : 138
+    const topY = g.y + (P.narrow ? 28 : 42)
+
+    // 리뷰어 배지 상단
+    const rBadge = phase(time, T_R_OPEN + 0.3, T_R_OPEN + 0.8)
+    if (rBadge > 0) {
+      pen.save()
+      pen.globalAlpha = rBadge
+      const lbl = view.L('분야 전문가 리뷰어 2명 전체 정독', '2 specialist reviewers read all pages')
+      txt(pen, g.x + pad, g.y + (P.narrow ? 19 : 25), lbl, 0.95, { size: 11.5, weight: 600, color: TEAL })
+      pen.restore()
+    }
+
+    const pages = [
+      { name: 'Abstract / Intro', note: null, at: T_R_READ, c: BLUE, hasFig: false },
+      { name: 'Main Figures', note: null, at: T_R_READ + 0.9, c: TEAL, hasFig: true },
+      { name: 'Methods', note: view.L('R1: 방법 타당성 검증', 'R1: Check validity'), at: T_R_READ + 1.8, c: PURPLE, noteAt: T_R_READ + 2.3 },
+      { name: 'Results / Disc.', note: view.L('R2: 해석과 한계 보완', 'R2: Refine limits'), at: T_R_READ + 3.4, c: GREEN, noteAt: T_R_READ + 3.9 },
+    ]
+
+    pages.forEach((pg, idx) => {
+      const col = idx % 2
+      const row = Math.floor(idx / 2)
+      const px = g.x + pad + col * (pw + gap)
+      const py = topY + row * (ph + (P.narrow ? 10 : 14))
+      const a = phase(time, T_R_OPEN + 0.12 * idx, T_R_OPEN + 0.65 + 0.12 * idx)
+      if (a <= 0) return
+
+      const scan = lit(time, pg.at, pg.at + 1.4)
+      pen.save()
+      pen.globalAlpha = a
+      if (scan > 0) {
+        pen.fillStyle = rgba(MARK, 0.72 * scan)
+        pen.beginPath()
+        pen.roundRect(px - 3, py - 3, pw + 6, ph + 6, 5)
+        pen.fill()
+      }
+      paper(pen, px, py, pw, ph, 3, 10)
+      pen.fillStyle = rgba(pg.c, 0.88)
+      pen.fillRect(px, py, pw, 4)
+      txt(pen, px + 8, py + 20, pg.name, 1, { size: 11.5, weight: 700, font: SERIF, color: INK })
+
+      if (pg.hasFig) {
+        const fy = py + 28
+        const fh = ph - 40
+        pen.fillStyle = '#eef2f2'
+        pen.fillRect(px + 8, fy, pw - 16, fh)
+        ;[0.4, 0.82, 0.65, 0.92, 0.55].forEach((v, i) => {
+          const bh = (fh - 8) * v
+          pen.fillStyle = rgba(TEAL, 0.76)
+          pen.fillRect(px + 14 + i * ((pw - 32) / 5), fy + fh - 4 - bh, 11, bh)
+        })
+      } else {
+        const nLines = P.narrow ? 3 : 6
+        for (let l = 0; l < nLines; l++) {
+          const ly = py + 30 + l * 10
+          if (ly + 3 > py + ph - 26) break
+          pen.fillStyle = rgba(INK, 0.25)
+          pen.fillRect(px + 8, ly, (pw - 16) * (l % 2 ? 0.76 : 0.92), 2.6)
+        }
+      }
+
+      // 리뷰어 코멘트 메모 슬립 부착
+      if (pg.note) {
+        const nGo = phase(time, pg.noteAt, pg.noteAt + 0.55)
+        if (nGo > 0) {
+          const ny = py + ph - (P.narrow ? 28 : 34)
+          const nh = P.narrow ? 22 : 26
+          const nHot = lit(time, pg.noteAt, pg.noteAt + 1.2)
+          pen.save()
+          pen.globalAlpha = nGo
+          pen.translate(0, (1 - nGo) * 8)
+          pen.fillStyle = nHot > 0.2 ? rgba(MARK, 0.85) : '#fff8df'
+          pen.strokeStyle = rgba(DEEP, 0.85)
+          pen.lineWidth = 1.2
+          pen.beginPath()
+          pen.roundRect(px + 6, ny, pw - 12, nh, 4)
+          pen.fill()
+          pen.stroke()
+          txt(pen, px + 11, ny + (P.narrow ? 15 : 17), pg.note, 1, { size: 11, weight: 600, color: INK })
+          pen.restore()
+        }
+      }
+      pen.restore()
+    })
+
+    // 하단 심사 의견서 완료 띠
+    const rep = phase(time, T_REPORT, T_REPORT + 0.7)
+    if (rep > 0) {
+      const ry = g.y + g.h - (P.narrow ? 44 : 56)
+      const rh = P.narrow ? 34 : 44
+      const hot = lit(time, T_REPORT, T_REPORT + 1.8)
+      pen.save()
+      pen.globalAlpha = rep
+      if (hot > 0) {
+        pen.fillStyle = rgba(MARK, 0.55 * hot)
+        pen.beginPath()
+        pen.roundRect(g.x + pad - 3, ry - 3, g.w - 2 * pad + 6, rh + 6, 7)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(TEAL, 0.92)
+      pen.beginPath()
+      pen.roundRect(g.x + pad, ry, g.w - 2 * pad, rh, 5)
+      pen.fill()
+      txt(pen, g.x + g.w / 2, ry + (P.narrow ? 21 : 20), view.L('심사 의견서 도착 → 수정 보완(Revision)', 'Reviewer comments -> Revision'), 1, { size: 11.5, weight: 600, align: 'center', color: [255, 255, 255] })
+      if (!P.narrow) {
+        txt(pen, g.x + g.w / 2, ry + 36, view.L('타당성, 방법론, 해석, 한계점 전체 점검 완료', 'Validity, methods, interpretation & limits checked'), 0.9, { size: 11, align: 'center', color: [228, 242, 242] })
+      }
+      pen.restore()
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, sub, gate1, rejTray, gate2, narrow } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const come = phase(time, 0, 0.7)
+    drawZone(pen, sub, view.L('투고 원고', 'Submitted'), '', GREY, come)
+    drawZone(pen, gate1, view.L('1차 관문: 에디터', 'Gate 1: Editor'), view.L('스코프와 새로움', 'Scope & novelty'), BLUE, come)
+    drawZone(pen, rejTray, view.L('1차 반려', 'Desk reject'), view.L('며칠 내 통보', 'Within days'), CORAL, phase(time, T_A_REJ - 0.4, T_A_REJ + 0.2))
+    drawZone(pen, gate2, view.L('2차 관문: 리뷰어', 'Gate 2: Reviewers'), view.L('전체 정독과 비평', 'Deep peer review'), TEAL, phase(time, T_B_PASS - 0.5, T_B_PASS + 0.2))
+
+    // 구역 연결 화살표
+    if (!narrow) {
+      arrow(pen, [sub.x + sub.w + 3, gate1.y + 70], [gate1.x - 4, gate1.y + 70], INK, come * 0.65)
+      arrow(pen, [gate1.x + gate1.w / 2, gate1.y + gate1.h + 3], [rejTray.x + rejTray.w / 2, rejTray.y - 4], CORAL, phase(time, T_A_REJ, T_A_REJ + 0.5))
+      arrow(pen, [gate1.x + gate1.w + 3, gate1.y + 70], [gate2.x - 4, gate1.y + 70], TEAL, phase(time, T_B_PASS, T_B_PASS + 0.5))
+    } else {
+      arrow(pen, [W / 2, sub.y + sub.h + 2], [W / 2, gate1.y - 3], INK, come * 0.65)
+      arrow(pen, [W / 2, gate1.y + gate1.h + 2], [W / 2, rejTray.y - 3], CORAL, phase(time, T_A_REJ, T_A_REJ + 0.5))
+    }
+
+    drawGate1Details(pen, time, view)
+
+    // 원고 A, B가 투고함을 떠난 뒤 출발 흔적 슬롯 유지 (정지 그림 좌측 균형)
+    const aStart = narrow ? [sub.x + 12, sub.y + 10, 146, 48] : [sub.x + 12, sub.y + 18, 96, 102]
+    const bStart = narrow ? [sub.x + 172, sub.y + 10, 146, 48] : [sub.x + 12, sub.y + 136, 96, 102]
+    const ghostSlot = (rect, label, status, col, show) => {
+      if (show <= 0.05) return
+      pen.save()
+      pen.globalAlpha = show * 0.85
+      pen.fillStyle = rgba(col, 0.06)
+      pen.strokeStyle = rgba(col, 0.35)
+      pen.lineWidth = 1.1
+      pen.setLineDash([4, 3])
+      pen.beginPath()
+      pen.roundRect(rect[0], rect[1], rect[2], rect[3], 4)
+      pen.fill()
+      pen.stroke()
+      pen.setLineDash([])
+      txt(pen, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2 - 4, label, 1, { size: 11, weight: 700, align: 'center', color: col })
+      txt(pen, rect[0] + rect[2] / 2, rect[1] + rect[3] / 2 + 12, status, 0.85, { size: 11, align: 'center', color: GREY })
+      pen.restore()
+    }
+    ghostSlot(aStart, view.L('원고 A', 'Paper A'), view.L('제출됨', 'Submitted'), CORAL, phase(time, T_A_IN + 0.3, T_A_IN + 0.9))
+    ghostSlot(bStart, view.L('원고 B', 'Paper B'), view.L('제출됨', 'Submitted'), TEAL, phase(time, T_B_IN + 0.3, T_B_IN + 0.9))
+
+    // 원고 A 위치 계산 (투고함 -> 1차 관문 -> Desk rejection 트레이)
+    const aGate1 = narrow ? [gate1.x + 12, gate1.y + 24, 134, 118] : [gate1.x + 42, gate1.y + 16, 120, 102]
+    const aRej = narrow ? [rejTray.x + 14, rejTray.y + 10, 302, 48] : [rejTray.x + 26, rejTray.y + 16, 152, 92]
+
+    const aIn = phase(time, T_A_IN, T_A_IN + 1.1)
+    const aOut = phase(time, T_A_REJ + 0.5, T_A_REJ + 1.6)
+    const ax = mix(mix(aStart[0], aGate1[0], aIn), aRej[0], aOut)
+    const ay = mix(mix(aStart[1], aGate1[1], aIn), aRej[1], aOut)
+    const aw = mix(mix(aStart[2], aGate1[2], aIn), aRej[2], aOut)
+    const ah = mix(mix(aStart[3], aGate1[3], aIn), aRej[3], aOut)
+    const aScan = clamp((time - T_A_SCAN) / 2.6)
+    const aStamp = phase(time, T_A_REJ, T_A_REJ + 0.45)
+
+    packet(pen, ax, ay, aw, ah, {
+      title: view.L('원고 A', 'Paper A'),
+      sub: view.L('기존 연구 반복', 'Repeats prior'),
+      accent: CORAL,
+      stamp: 'Desk rejection',
+      stampAlpha: aStamp,
+      scanT: time >= T_A_SCAN && time < T_A_REJ ? aScan : 0,
+      alpha: come,
+    })
+
+    // 원고 B 위치 계산 (투고함 -> 1차 관문 -> 2차 관문 진입 후 4쪽으로 펼쳐지며 페이드)
+    const bGate1 = narrow ? [gate1.x + 12, gate1.y + 24, 134, 118] : [gate1.x + 42, gate1.y + 16, 120, 102]
+    const bGate2 = narrow ? [gate2.x + 96, gate2.y + 42, 138, 100] : [gate2.x + 98, gate2.y + 52, 120, 102]
+
+    const bIn = phase(time, T_B_IN, T_B_IN + 1.1)
+    const bGo2 = phase(time, T_B_PASS + 0.5, T_B_PASS + 1.7)
+    const bFade = 1 - phase(time, T_R_OPEN, T_R_OPEN + 0.45)
+    // 에디터 관문 통과 후에도 최종 프레임에 '원고 B 심사 회부됨' 흔적을 남기기 위해 작은 통과 배지 표시
+    const bPassStamp = phase(time, T_B_PASS, T_B_PASS + 0.45)
+
+    if (bFade > 0.01) {
+      const bx = mix(mix(bStart[0], bGate1[0], bIn), bGate2[0], bGo2)
+      const by = mix(mix(bStart[1], bGate1[1], bIn), bGate2[1], bGo2)
+      const bw = mix(mix(bStart[2], bGate1[2], bIn), bGate2[2], bGo2)
+      const bh = mix(mix(bStart[3], bGate1[3], bIn), bGate2[3], bGo2)
+      const bScan = clamp((time - T_B_SCAN) / 2.6)
+      packet(pen, bx, by, bw, bh, {
+        title: view.L('원고 B', 'Paper B'),
+        sub: view.L('새 관점과 그림', 'Novel & clear'),
+        accent: TEAL,
+        stamp: view.L('심사 회부', 'To review'),
+        stampAlpha: bPassStamp,
+        scanT: time >= T_B_SCAN && time < T_B_PASS ? bScan : 0,
+        alpha: come * bFade,
+      })
+    } else {
+      // Gate 1 자리에 원고 B 통과 기록 스탬프 유지 (정지 그림 가독성 확보)
+      const g1Slot = bGate1
+      pen.save()
+      pen.globalAlpha = 0.92
+      pen.fillStyle = rgba(TEAL, 0.1)
+      pen.strokeStyle = rgba(TEAL, 0.55)
+      pen.lineWidth = 1.2
+      pen.setLineDash([4, 3])
+      pen.beginPath()
+      pen.roundRect(g1Slot[0], g1Slot[1], g1Slot[2], g1Slot[3], 5)
+      pen.fill()
+      pen.stroke()
+      pen.setLineDash([])
+      txt(pen, g1Slot[0] + g1Slot[2] / 2, g1Slot[1] + g1Slot[3] / 2 - 6, view.L('원고 B 통과', 'Paper B passed'), 1, { size: 11.5, weight: 700, align: 'center', color: TEAL })
+      txt(pen, g1Slot[0] + g1Slot[2] / 2, g1Slot[1] + g1Slot[3] / 2 + 13, view.L('심사 회부 →', 'Sent to review ->'), 0.9, { size: 11, weight: 600, align: 'center', color: INK })
+      pen.restore()
+    }
+
+    drawGate2Pages(pen, time, view)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 680] : [722, 472]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_A_SCAN) return L('투고한 원고 묶음은 먼저 저널 편집실의 1차 관문인 에디터 책상에 도착한다.', 'A submitted manuscript packet first reaches Gate 1: the journal editor desk.')
+      if (time < T_A_REJ) return L('에디터는 수많은 원고를 빠르게 선별하므로 Abstract, Introduction, Main Figures로 첫인상과 새로움을 본다.', 'Editors screen quickly using the Abstract, Introduction and Main Figures for scope and novelty.')
+      if (time < T_B_IN) return L('기존 연구를 반복하거나 저널 스코프에 맞지 않는 원고 A는 며칠 안에 Desk rejection으로 반려된다.', 'Paper A repeats prior work and receives a desk rejection within days.')
+      if (time < T_B_PASS) return L('새 관점과 명료한 그림을 갖춘 원고 B는 에디터의 빠른 스캔을 통과해 심사 회부 판정을 받는다.', 'Paper B shows clear novelty and figures, passing the editor scan to peer review.')
+      if (time < T_R_READ) return L('2차 관문에 도착한 원고 B는 본문과 방법, 그림까지 모든 페이지가 전문가 리뷰어 앞에 펼쳐진다.', 'At Gate 2, Paper B unfolds in full so specialist peer reviewers can inspect every section.')
+      if (time < T_REPORT) return L('리뷰어는 방법론의 타당성, 결과 해석, 한계점을 꼼꼼히 짚으며 페이지마다 구체적인 코멘트 메모를 붙인다.', 'Reviewers examine validity, interpretation and limits, attaching specific critique slips to the pages.')
+      return L('에디터의 빠른 1차 선별과 리뷰어의 깊은 2차 검증을 구분해 준비할 때 투고 통과 가능성이 높아진다.', 'Preparing for both the fast editor scan and deep peer review raises the odds of publication.')
+    },
+    alt: ({ L }) =>
+      L(
+        '투고된 원고 A는 에디터의 빠른 1차 스캔에서 새로움 부족으로 Desk rejection되어 반려되고, 기준을 통과한 원고 B는 2차 관문으로 넘어가 모든 페이지가 펼쳐진 상태에서 전문가 리뷰어 2명의 정독과 코멘트 메모 부착을 거쳐 심사 의견서로 돌아오는 흐름.',
+        'Paper A is desk-rejected at Gate 1 after a fast editor scan of Abstract, Intro and Main Figures, while Paper B advances to Gate 2 where all four sections unfold for specialist reviewers to attach critique slips and issue a review report.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

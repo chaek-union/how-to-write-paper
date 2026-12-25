@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduction 질문이 Results에 닻을 내리고 Discussion과 Conclusion으로 회수되는 모래시계 구조</title>
+</head>
+<body>
+<noscript><img src="ch09-intro-discussion-hourglass.png" alt="Introduction의 질문 리본이 Results 메인 피겨에 연결되고 이탈한 질문이 정리된 뒤 Discussion의 외부 검증과 한계 점검을 거쳐 Conclusion의 임상 확장으로 대칭 회수되는 모래시계 흐름" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 9장. Introduction - Results - Discussion/Conclusion의 모래시계 대칭과 질문('떡밥') 회수.
+ *
+ * Introduction은 넓은 배경에서 질문 리본(Q1, Q2, 이탈 Q3)으로 좁혀진다. Q1과 Q2는 Results의
+ * 메인 피겨(Fig. 1 WFSD, Fig. 2 PTEN)에 닻을 내리지만, 이탈한 Q3는 보충 그림(Fig. S1)으로 빗나가
+ * 리뷰어 지적을 받고 정리된다. Discussion에서 외부 데이터베이스(SFARI Gene) 검증과 한계 점검을 거쳐
+ * Conclusion에서 넓은 임상 함의로 대칭 확장된다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const PURPLE = [150, 112, 168]
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const lit = (t, a, b) => phase(t, a, a + 0.3) * (1 - phase(t, b, b + 0.45))
+
+  // 시각(초)
+  const T_Q = 2.6         // Q1, Q2, Q3 질문 리본 등장
+  const T_RES = 6.2       // Results 피겨 보드 + Q1/Q2 닻 내림
+  const T_Q3_MISS = 10.6  // Q3 이탈 -> Fig. S1
+  const T_FLAG = 13.0     // 리뷰어 지적 + Q3 정리
+  const T_TRIM = 15.8     // 이탈 Q3 정리 완료
+  const T_DISC = 18.2     // Discussion 회수 + SFARI 외부 검증
+  const T_LIM = 22.0      // 한계 검증 도장
+  const T_CONC = 25.4     // Conclusion 임상 확장 (대칭 모래시계 완성)
+  const END = 31.0
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 664 : 472
+
+    if (!narrow) {
+      // 가로 모래시계: 왼쪽 Intro (넓음 -> 좁아짐) | 가운데 Results (허리) | 오른쪽 Disc/Conc (좁음 -> 넓어짐)
+      const intro = { x: 14, y: 42, w: 190, h: 386 }
+      const fig1 = { x: 264, y: 102, w: 194, h: 112 }
+      const fig2 = { x: 264, y: 228, w: 194, h: 112 }
+      const figS = { x: 280, y: 372, w: 162, h: 66 }
+      const disc = { x: 518, y: 42, w: 190, h: 386 }
+      P = { W, H, narrow, intro, fig1, fig2, figS, disc, font: view.font }
+    } else {
+      // 세로 모래시계: 위 Intro | 가운데 Results (오른쪽 여백 통로로 Q3 우회) | 아래 Disc/Conc
+      const intro = { x: 10, y: 26, w: 330, h: 162 }
+      const fig1 = { x: 10, y: 218, w: 148, h: 108 }
+      const fig2 = { x: 168, y: 218, w: 148, h: 108 }
+      const figS = { x: 186, y: 342, w: 144, h: 48 }
+      const disc = { x: 10, y: 424, w: 330, h: 228 }
+      P = { W, H, narrow, intro, fig1, fig2, figS, disc, font: view.font }
+    }
+  }
+
+  function txt(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function paper(pen, x, y, w, h, r = 3, blur = 12) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function curve(pen, a, b, grown, color, width = 2.4, dash = []) {
+    if (grown <= 0) return
+    const c1 = P.narrow ? [a[0], (a[1] + b[1]) / 2] : [(a[0] + b[0]) / 2, a[1]]
+    const c2 = P.narrow ? [b[0], (a[1] + b[1]) / 2] : [(a[0] + b[0]) / 2, b[1]]
+    pen.save()
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.lineCap = 'round'
+    pen.setLineDash(dash)
+    pen.beginPath()
+    for (let i = 0; i <= 28; i++) {
+      const t = (grown * i) / 28
+      const mt = 1 - t
+      const x = mt ** 3 * a[0] + 3 * mt * mt * t * c1[0] + 3 * mt * t * t * c2[0] + t ** 3 * b[0]
+      const y = mt ** 3 * a[1] + 3 * mt * mt * t * c1[1] + 3 * mt * t * t * c2[1] + t ** 3 * b[1]
+      pen[i ? 'lineTo' : 'moveTo'](x, y)
+    }
+    pen.stroke()
+    pen.setLineDash([])
+    pen.restore()
+  }
+
+  function drawHourglassBackdrop(pen, time) {
+    const g = phase(time, T_CONC - 0.5, T_CONC + 1.2)
+    const base = 0.25 + 0.75 * g
+    pen.save()
+    pen.fillStyle = rgba(TEAL, 0.06 * base)
+    pen.strokeStyle = rgba(TEAL, 0.22 * base)
+    pen.lineWidth = 1.4
+    pen.setLineDash([6, 5])
+    pen.beginPath()
+    if (!P.narrow) {
+      // 가로 모래시계 윤곽 (왼쪽 넓음 -> 가운데 좁음 -> 오른쪽 넓음)
+      pen.moveTo(10, 34)
+      pen.lineTo(256, 94)
+      pen.lineTo(466, 94)
+      pen.lineTo(712, 34)
+      pen.lineTo(712, 438)
+      pen.lineTo(466, 350)
+      pen.lineTo(256, 350)
+      pen.lineTo(10, 438)
+      pen.closePath()
+    } else {
+      // 세로 모래시계 윤곽
+      pen.moveTo(8, 22)
+      pen.lineTo(342, 22)
+      pen.lineTo(342, 198)
+      pen.lineTo(286, 224)
+      pen.lineTo(286, 342)
+      pen.lineTo(342, 422)
+      pen.lineTo(342, 654)
+      pen.lineTo(8, 654)
+      pen.lineTo(8, 422)
+      pen.lineTo(64, 342)
+      pen.lineTo(64, 224)
+      pen.lineTo(8, 198)
+      pen.closePath()
+    }
+    pen.fill()
+    pen.stroke()
+    pen.setLineDash([])
+    pen.restore()
+  }
+
+  function drawIntro(pen, time, view) {
+    const b = P.intro
+    const come = phase(time, 0, 0.7)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+
+    txt(pen, b.x + 2, b.y - 9, 'Introduction', 1, { size: 13, weight: 700, font: SERIF, color: TEAL })
+    txt(pen, b.x + b.w - 2, b.y - 9, view.L('넓음 → 좁힘', 'Broad -> Narrow'), 0.85, { size: 11, weight: 600, align: 'right', color: GREY })
+    paper(pen, b.x, b.y, b.w, b.h, 4, 14)
+
+    const pad = 12
+    // 상단 넓은 배경 띠
+    pen.fillStyle = rgba(TEAL, 0.12)
+    pen.beginPath()
+    pen.roundRect(b.x + pad, b.y + 12, b.w - 2 * pad, P.narrow ? 30 : 48, 4)
+    pen.fill()
+    txt(pen, b.x + pad + 8, b.y + (P.narrow ? 31 : 31), view.L('넓은 배경: ASD 유전 변이', 'Broad context: ASD variants'), 1, { size: 11.5, weight: 600, color: TEAL })
+    if (!P.narrow) {
+      pen.fillStyle = rgba(INK, 0.24)
+      pen.fillRect(b.x + pad + 8, b.y + 42, b.w - 2 * pad - 24, 2.5)
+      pen.fillRect(b.x + pad + 8, b.y + 49, (b.w - 2 * pad - 24) * 0.72, 2.5)
+    }
+
+    // 공백 문단
+    const gapY = b.y + (P.narrow ? 48 : 70)
+    const gapH = P.narrow ? 28 : 42
+    pen.fillStyle = rgba(INK, 0.05)
+    pen.beginPath()
+    pen.roundRect(b.x + pad, gapY, b.w - 2 * pad, gapH, 4)
+    pen.fill()
+    txt(pen, b.x + pad + 8, gapY + (P.narrow ? 18 : 20), view.L('공백: 가족 배경과 도메인 차이', 'Gap: family & domain effect'), 0.9, { size: 11, weight: 600, color: INK })
+    if (!P.narrow) {
+      pen.fillStyle = rgba(INK, 0.22)
+      pen.fillRect(b.x + pad + 8, gapY + 29, (b.w - 2 * pad - 20) * 0.85, 2.5)
+    }
+
+    // 3개 질문 리본 카드 (Q1, Q2, 이탈 Q3)
+    const trimmed = phase(time, T_TRIM, T_TRIM + 0.7)
+    const qs = [
+      { id: 'Q1', text: view.L('가족 배경 보정?', 'Familial baseline?'), color: GREEN, at: T_Q, keep: 1 },
+      { id: 'Q2', text: view.L('도메인별 효과?', 'Domain effect?'), color: BLUE, at: T_Q + 0.9, keep: 1 },
+      { id: 'Q3', text: view.L('네트워크 허브?', 'Network hub?'), color: CORAL, at: T_Q + 1.8, keep: 1 - 0.65 * trimmed, trimmed },
+    ]
+
+    if (!P.narrow) {
+      const qTop = b.y + 132
+      qs.forEach((q, i) => {
+        const g = phase(time, q.at, q.at + 0.55)
+        if (g <= 0) return
+        const qy = qTop + i * 78
+        const qh = 56
+        const hot = lit(time, q.at, q.at + 1.0)
+        pen.save()
+        pen.globalAlpha = g * q.keep
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.75 * hot)
+          pen.beginPath()
+          pen.roundRect(b.x + pad - 3, qy - 3, b.w - 2 * pad + 6, qh + 6, 6)
+          pen.fill()
+        }
+        pen.fillStyle = rgba(q.color, 0.12)
+        pen.strokeStyle = rgba(q.color, 0.65)
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.roundRect(b.x + pad, qy, b.w - 2 * pad, qh, 5)
+        pen.fill()
+        pen.stroke()
+        // Q 배지
+        pen.fillStyle = rgba(q.color, 1)
+        pen.beginPath()
+        pen.roundRect(b.x + pad + 7, qy + 8, 30, 19, 9.5)
+        pen.fill()
+        txt(pen, b.x + pad + 22, qy + 21.5, q.id, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+        txt(pen, b.x + pad + 8, qy + 44, q.text, 1, { size: 11.5, weight: 600, color: INK })
+        if (q.trimmed > 0.2) {
+          pen.strokeStyle = rgba(CORAL, 0.9 * q.trimmed)
+          pen.lineWidth = 2
+          pen.beginPath()
+          pen.moveTo(b.x + pad + 6, qy + 39)
+          pen.lineTo(b.x + b.w - pad - 8, qy + 39)
+          pen.stroke()
+          txt(pen, b.x + b.w - pad - 8, qy + 21, view.L('정리됨', 'Trimmed'), q.trimmed, { size: 11, weight: 600, align: 'right', color: CORAL })
+        }
+        pen.restore()
+      })
+    } else {
+      // 좁은 화면: 가로 3칸 Q1, Q2, Q3
+      const qy = b.y + 86
+      const qw = (b.w - 2 * pad - 12) / 3
+      const qh = 68
+      qs.forEach((q, i) => {
+        const g = phase(time, q.at, q.at + 0.55)
+        if (g <= 0) return
+        const qx = b.x + pad + i * (qw + 6)
+        const hot = lit(time, q.at, q.at + 1.0)
+        pen.save()
+        pen.globalAlpha = g * q.keep
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.75 * hot)
+          pen.beginPath()
+          pen.roundRect(qx - 3, qy - 3, qw + 6, qh + 6, 6)
+          pen.fill()
+        }
+        pen.fillStyle = rgba(q.color, 0.12)
+        pen.strokeStyle = rgba(q.color, 0.65)
+        pen.lineWidth = 1.1
+        pen.beginPath()
+        pen.roundRect(qx, qy, qw, qh, 5)
+        pen.fill()
+        pen.stroke()
+        pen.fillStyle = rgba(q.color, 1)
+        pen.beginPath()
+        pen.roundRect(qx + 6, qy + 7, 28, 18, 9)
+        pen.fill()
+        txt(pen, qx + 20, qy + 20, q.id, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+        const shortT = [view.L('가족 배경', 'Family'), view.L('도메인', 'Domain'), view.L('네트워크', 'Network')][i]
+        txt(pen, qx + 6, qy + 44, shortT, 1, { size: 11, weight: 600, color: INK })
+        if (q.trimmed > 0.2) {
+          txt(pen, qx + 6, qy + 60, view.L('정리됨', 'Trimmed'), q.trimmed, { size: 11, weight: 600, color: CORAL })
+        }
+        pen.restore()
+      })
+    }
+    pen.restore()
+  }
+
+  function drawResults(pen, time, view) {
+    const { fig1, fig2, figS, narrow } = P
+    const come = phase(time, T_RES - 0.5, T_RES + 0.2)
+    if (come <= 0) return
+
+    txt(pen, fig1.x + 2, fig1.y - 9, 'Results', come, { size: 13, weight: 700, font: SERIF, color: INK })
+    if (!narrow) {
+      txt(pen, fig1.x + fig1.w - 2, fig1.y - 9, view.L('메인 피겨 닻', 'Main figure anchors'), come * 0.8, { size: 11, weight: 600, align: 'right', color: GREY })
+    }
+
+    // Fig. 1 (WFSD 분포 막대 차트)
+    pen.save()
+    pen.globalAlpha = come
+    const g1 = lit(time, T_RES + 0.5, T_RES + 2.0)
+    if (g1 > 0) {
+      pen.fillStyle = rgba(MARK, 0.72 * g1)
+      pen.beginPath()
+      pen.roundRect(fig1.x - 4, fig1.y - 4, fig1.w + 8, fig1.h + 8, 6)
+      pen.fill()
+    }
+    paper(pen, fig1.x, fig1.y, fig1.w, fig1.h, 4, 12)
+    pen.fillStyle = rgba(GREEN, 0.9)
+    pen.fillRect(fig1.x, fig1.y, 4, fig1.h)
+    txt(pen, fig1.x + 12, fig1.y + 20, 'Fig. 1', 1, { size: 12, weight: 700, color: GREEN })
+    txt(pen, fig1.x + 54, fig1.y + 20, view.L('가족 보정 WFSD', 'WFSD effect'), 0.9, { size: 11, weight: 600 })
+    // 미니 막대 차트
+    const fx = fig1.x + 16
+    const fy = fig1.y + 34
+    const fw = fig1.w - 32
+    const fh = fig1.h - 46
+    pen.fillStyle = '#eef2f2'
+    pen.fillRect(fx, fy, fw, fh)
+    const bars1 = [0.86, 0.68, 0.34, 0.16]
+    const bw = (fw - 28) / 4
+    bars1.forEach((v, i) => {
+      const bh = (fh - 14) * v
+      pen.fillStyle = rgba(i < 2 ? GREEN : GREY, i < 2 ? 0.82 : 0.45)
+      pen.fillRect(fx + 10 + i * (bw + 4), fy + fh - 8 - bh, bw - 3, bh)
+    })
+    pen.fillStyle = rgba(INK, 0.5)
+    pen.fillRect(fx + 6, fy + fh - 8, fw - 12, 1)
+    pen.restore()
+
+    // Fig. 2 (PTEN 도메인 롤리팝)
+    pen.save()
+    pen.globalAlpha = come
+    const g2 = lit(time, T_RES + 1.8, T_RES + 3.4)
+    if (g2 > 0) {
+      pen.fillStyle = rgba(MARK, 0.72 * g2)
+      pen.beginPath()
+      pen.roundRect(fig2.x - 4, fig2.y - 4, fig2.w + 8, fig2.h + 8, 6)
+      pen.fill()
+    }
+    paper(pen, fig2.x, fig2.y, fig2.w, fig2.h, 4, 12)
+    pen.fillStyle = rgba(BLUE, 0.9)
+    pen.fillRect(fig2.x, fig2.y, 4, fig2.h)
+    txt(pen, fig2.x + 12, fig2.y + 20, 'Fig. 2', 1, { size: 12, weight: 700, color: BLUE })
+    txt(pen, fig2.x + 54, fig2.y + 20, view.L('PTEN 도메인', 'PTEN domain'), 0.9, { size: 11, weight: 600 })
+    const fx2 = fig2.x + 16
+    const fy2 = fig2.y + 34
+    const fw2 = fig2.w - 32
+    const fh2 = fig2.h - 46
+    pen.fillStyle = '#eef2f2'
+    pen.fillRect(fx2, fy2, fw2, fh2)
+    // 단백질 도메인 막대 + 롤리팝 핀
+    const midY = fy2 + fh2 - 14
+    pen.fillStyle = rgba(INK, 0.2)
+    pen.fillRect(fx2 + 8, midY, fw2 - 16, 6)
+    pen.fillStyle = rgba(BLUE, 0.65)
+    pen.fillRect(fx2 + 22, midY - 2, (fw2 - 40) * 0.48, 10)
+    const pins = [[0.24, 0.68], [0.35, 0.88], [0.46, 0.76], [0.74, 0.34]]
+    for (const [px, ph] of pins) {
+      const x = fx2 + 8 + (fw2 - 16) * px
+      const top = midY - (fh2 - 22) * ph
+      pen.strokeStyle = rgba(BLUE, 0.8)
+      pen.lineWidth = 1.6
+      pen.beginPath()
+      pen.moveTo(x, midY)
+      pen.lineTo(x, top)
+      pen.stroke()
+      pen.fillStyle = rgba(px < 0.6 ? BLUE : GREY, 0.95)
+      pen.beginPath()
+      pen.arc(x, top, 3.6, 0, Math.PI * 2)
+      pen.fill()
+    }
+    pen.restore()
+
+    // 분리된 보충 그림 Fig. S1 (이탈 Q3)
+    const sCome = phase(time, T_Q3_MISS - 0.3, T_Q3_MISS + 0.4)
+    const trimmed = phase(time, T_TRIM, T_TRIM + 0.7)
+    if (sCome > 0) {
+      pen.save()
+      pen.globalAlpha = sCome * (1 - 0.55 * trimmed)
+      pen.strokeStyle = rgba(CORAL, 0.65)
+      pen.fillStyle = '#fff'
+      pen.lineWidth = 1.2
+      pen.setLineDash([4, 3])
+      pen.beginPath()
+      pen.roundRect(figS.x, figS.y, figS.w, figS.h, 4)
+      pen.fill()
+      pen.stroke()
+      pen.setLineDash([])
+      txt(pen, figS.x + 10, figS.y + 19, 'Fig. S1', 0.9, { size: 11.5, weight: 700, color: CORAL })
+      txt(pen, figS.x + 10, figS.y + 36, view.L('보충자료만 존재', 'Supp. only'), 0.85, { size: 11, color: GREY })
+      pen.restore()
+    }
+
+    // 리뷰어 지적 말풍선 (T_FLAG ~ T_TRIM + 0.9)
+    const flagAlpha = phase(time, T_FLAG, T_FLAG + 0.45) * (1 - phase(time, T_TRIM + 0.6, T_TRIM + 1.3))
+    if (flagAlpha > 0) {
+      const msg = view.L('리뷰어: 메인 근거 없음', 'Reviewer: not in main figs')
+      pen.font = `600 11px ${P.font}`
+      const bw = pen.measureText(msg).width + 18
+      const bx = P.narrow ? 12 : figS.x + figS.w / 2 - bw / 2
+      const by = P.narrow ? figS.y + 11 : figS.y - 34
+      pen.save()
+      pen.globalAlpha = flagAlpha
+      pen.fillStyle = rgba(CORAL, 1)
+      pen.beginPath()
+      pen.roundRect(bx, by, bw, 25, 12.5)
+      pen.fill()
+      txt(pen, bx + bw / 2, by + 16.5, msg, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+      pen.restore()
+    }
+  }
+
+  function drawDiscConc(pen, time, view) {
+    const d = P.disc
+    const come = phase(time, T_DISC - 0.6, T_DISC + 0.1)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+
+    txt(pen, d.x + 2, d.y - 9, 'Discussion', 1, { size: 13, weight: 700, font: SERIF, color: TEAL })
+    txt(pen, d.x + d.w - 2, d.y - 9, view.L('좁음 → 확장', 'Narrow -> Broad'), 0.85, { size: 11, weight: 600, align: 'right', color: GREY })
+    paper(pen, d.x, d.y, d.w, d.h, 4, 14)
+
+    const pad = 12
+    const innerW = d.w - 2 * pad
+
+    if (!P.narrow) {
+      // A1: WFSD 회수 + SFARI Gene 외부 검증
+      const a1 = phase(time, T_DISC + 0.4, T_DISC + 1.0)
+      if (a1 > 0) {
+        const y1 = d.y + 16
+        const hot = lit(time, T_DISC + 0.4, T_DISC + 2.0)
+        pen.save()
+        pen.globalAlpha = a1
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.7 * hot)
+          pen.beginPath()
+          pen.roundRect(d.x + pad - 3, y1 - 3, innerW + 6, 78, 6)
+          pen.fill()
+        }
+        pen.fillStyle = rgba(GREEN, 0.1)
+        pen.strokeStyle = rgba(GREEN, 0.6)
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.roundRect(d.x + pad, y1, innerW, 72, 5)
+        pen.fill()
+        pen.stroke()
+        txt(pen, d.x + pad + 8, y1 + 19, view.L('Q1 회수: 18개 신규 유전자', 'Q1 answer: 18 novel genes'), 1, { size: 11.5, weight: 600, color: GREEN })
+        // SFARI 외부 검증 배지
+        const sf = phase(time, T_DISC + 1.4, T_DISC + 2.0)
+        if (sf > 0) {
+          pen.fillStyle = rgba(GREEN, 0.92 * sf)
+          pen.beginPath()
+          pen.roundRect(d.x + pad + 8, y1 + 30, innerW - 16, 30, 4)
+          pen.fill()
+          txt(pen, d.x + pad + 16, y1 + 49, view.L('SFARI Gene 외부 검증 ✓', 'SFARI Gene verified ✓'), sf, { size: 11, weight: 600, color: [255, 255, 255] })
+        }
+        pen.restore()
+      }
+
+      // A2: PTEN 도메인 기전 회수
+      const a2 = phase(time, T_DISC + 1.8, T_DISC + 2.5)
+      if (a2 > 0) {
+        const y2 = d.y + 102
+        const hot = lit(time, T_DISC + 1.8, T_DISC + 3.2)
+        pen.save()
+        pen.globalAlpha = a2
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.7 * hot)
+          pen.beginPath()
+          pen.roundRect(d.x + pad - 3, y2 - 3, innerW + 6, 62, 6)
+          pen.fill()
+        }
+        pen.fillStyle = rgba(BLUE, 0.1)
+        pen.strokeStyle = rgba(BLUE, 0.6)
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.roundRect(d.x + pad, y2, innerW, 56, 5)
+        pen.fill()
+        pen.stroke()
+        txt(pen, d.x + pad + 8, y2 + 20, view.L('Q2 회수: PTEN 기전 연결', 'Q2 answer: PTEN mechanism'), 1, { size: 11.5, weight: 600, color: BLUE })
+        txt(pen, d.x + pad + 8, y2 + 40, view.L('기능 실험 문헌과 일치', 'Matches functional assays'), 0.85, { size: 11, color: GREY })
+        pen.restore()
+      }
+
+      // 한계 점검 슬립 (반성문 아닌 검증)
+      const lim = phase(time, T_LIM, T_LIM + 0.7)
+      if (lim > 0) {
+        const y3 = d.y + 174
+        const hot = lit(time, T_LIM, T_LIM + 2.0)
+        pen.save()
+        pen.globalAlpha = lim
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.65 * hot)
+          pen.beginPath()
+          pen.roundRect(d.x + pad - 3, y3 - 3, innerW + 6, 80, 6)
+          pen.fill()
+        }
+        pen.fillStyle = rgba(PURPLE, 0.08)
+        pen.strokeStyle = rgba(PURPLE, 0.55)
+        pen.lineWidth = 1.2
+        pen.beginPath()
+        pen.roundRect(d.x + pad, y3, innerW, 74, 5)
+        pen.fill()
+        pen.stroke()
+        txt(pen, d.x + pad + 8, y3 + 20, view.L('한계 점검 (Limitation)', 'Limitation check'), 1, { size: 11.5, weight: 600, color: PURPLE })
+        txt(pen, d.x + pad + 8, y3 + 39, view.L('표본 편향 가능성 확인', 'Bias tested directly'), 0.9, { size: 11, color: INK })
+        txt(pen, d.x + pad + 8, y3 + 58, view.L('교호작용 없음 검증 ✓', 'No interaction found ✓'), 0.95, { size: 11, weight: 600, color: TEAL })
+        pen.restore()
+      }
+
+      // Conclusion 임상 확장
+      const conc = phase(time, T_CONC, T_CONC + 0.9)
+      if (conc > 0) {
+        const y4 = d.y + 266
+        const h4 = d.y + d.h - y4 - 12
+        const hot = lit(time, T_CONC, T_CONC + 1.8)
+        pen.save()
+        pen.globalAlpha = conc
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.65 * hot)
+          pen.beginPath()
+          pen.roundRect(d.x + pad - 3, y4 - 3, innerW + 6, h4 + 6, 6)
+          pen.fill()
+        }
+        pen.fillStyle = rgba(TEAL, 0.92)
+        pen.beginPath()
+        pen.roundRect(d.x + pad, y4, innerW, h4, 6)
+        pen.fill()
+        txt(pen, d.x + pad + 10, y4 + 24, 'Conclusion', 0.95, { size: 12, weight: 700, font: SERIF, color: [255, 255, 255] })
+        txt(pen, d.x + pad + 10, y4 + 48, view.L('임상 표현형 예측 확장', 'Clinical prediction'), 1, { size: 12, weight: 600, color: [255, 255, 255] })
+        txt(pen, d.x + pad + 10, y4 + 68, view.L('유전 상담과 맞춤 지원', 'Precision family support'), 0.92, { size: 11.5, color: [233, 244, 244] })
+        txt(pen, d.x + pad + 10, y4 + 90, view.L('Introduction과 대칭 완성', 'Mirrors Introduction'), 0.85, { size: 11, color: MARK })
+        pen.restore()
+      }
+    } else {
+      // 좁은 화면 배치: 상단 Q1/Q2 2열, 중간 한계 점검, 하단 Conclusion 확장
+      const half = (innerW - 8) / 2
+      const a1 = phase(time, T_DISC + 0.4, T_DISC + 1.0)
+      if (a1 > 0) {
+        pen.save()
+        pen.globalAlpha = a1
+        pen.fillStyle = rgba(GREEN, 0.1)
+        pen.strokeStyle = rgba(GREEN, 0.6)
+        pen.lineWidth = 1.1
+        pen.beginPath()
+        pen.roundRect(d.x + pad, d.y + 12, half, 60, 5)
+        pen.fill()
+        pen.stroke()
+        txt(pen, d.x + pad + 7, d.y + 30, view.L('Q1 회수: WFSD', 'Q1: WFSD'), 1, { size: 11, weight: 600, color: GREEN })
+        txt(pen, d.x + pad + 7, d.y + 50, view.L('SFARI 검증 ✓', 'SFARI check ✓'), 0.95, { size: 11, weight: 600, color: TEAL })
+        pen.restore()
+      }
+      const a2 = phase(time, T_DISC + 1.6, T_DISC + 2.2)
+      if (a2 > 0) {
+        const x2 = d.x + pad + half + 8
+        pen.save()
+        pen.globalAlpha = a2
+        pen.fillStyle = rgba(BLUE, 0.1)
+        pen.strokeStyle = rgba(BLUE, 0.6)
+        pen.lineWidth = 1.1
+        pen.beginPath()
+        pen.roundRect(x2, d.y + 12, half, 60, 5)
+        pen.fill()
+        pen.stroke()
+        txt(pen, x2 + 7, d.y + 30, view.L('Q2 회수: PTEN', 'Q2: PTEN'), 1, { size: 11, weight: 600, color: BLUE })
+        txt(pen, x2 + 7, d.y + 50, view.L('기능 기전 일치', 'Assay match'), 0.85, { size: 11, color: GREY })
+        pen.restore()
+      }
+      const lim = phase(time, T_LIM, T_LIM + 0.7)
+      if (lim > 0) {
+        pen.save()
+        pen.globalAlpha = lim
+        pen.fillStyle = rgba(PURPLE, 0.08)
+        pen.strokeStyle = rgba(PURPLE, 0.55)
+        pen.lineWidth = 1.1
+        pen.beginPath()
+        pen.roundRect(d.x + pad, d.y + 82, innerW, 44, 5)
+        pen.fill()
+        pen.stroke()
+        txt(pen, d.x + pad + 8, d.y + 101, view.L('한계 점검: 편향 검증 완료 ✓', 'Limitation: bias tested & verified ✓'), 1, { size: 11, weight: 600, color: PURPLE })
+        txt(pen, d.x + pad + 8, d.y + 118, view.L('반성문이 아닌 결론 타당성 입증', 'Validates robustness, not apology'), 0.85, { size: 11, color: GREY })
+        pen.restore()
+      }
+      const conc = phase(time, T_CONC, T_CONC + 0.9)
+      if (conc > 0) {
+        pen.save()
+        pen.globalAlpha = conc
+        pen.fillStyle = rgba(TEAL, 0.92)
+        pen.beginPath()
+        pen.roundRect(d.x + pad, d.y + 136, innerW, 74, 6)
+        pen.fill()
+        txt(pen, d.x + pad + 10, d.y + 158, 'Conclusion', 1, { size: 12, weight: 700, font: SERIF, color: [255, 255, 255] })
+        txt(pen, d.x + pad + 10, d.y + 178, view.L('임상 표현형 예측과 맞춤 지원으로 확장', 'Expands to clinical prediction & support'), 1, { size: 11.5, weight: 600, color: [255, 255, 255] })
+        txt(pen, d.x + pad + 10, d.y + 198, view.L('Introduction과 대칭 회수 완성', 'Symmetrical mirror of Introduction'), 0.9, { size: 11, color: MARK })
+        pen.restore()
+      }
+    }
+    pen.restore()
+  }
+
+  function drawRibbons(pen, time) {
+    const { intro, fig1, fig2, figS, disc, narrow } = P
+    const trimmed = phase(time, T_TRIM, T_TRIM + 0.7)
+
+    // Intro -> Results 리본 좌표
+    const q1A = narrow ? [intro.x + 62, intro.y + intro.h] : [intro.x + intro.w, intro.y + 160]
+    const q1B = narrow ? [fig1.x + fig1.w / 2, fig1.y] : [fig1.x, fig1.y + fig1.h / 2]
+    const q2A = narrow ? [intro.x + 165, intro.y + intro.h] : [intro.x + intro.w, intro.y + 238]
+    const q2B = narrow ? [fig2.x + fig2.w / 2, fig2.y] : [fig2.x, fig2.y + fig2.h / 2]
+    const q3A = narrow ? [intro.x + 270, intro.y + intro.h] : [intro.x + intro.w, intro.y + 316]
+    const q3B = narrow ? [figS.x + figS.w, figS.y + figS.h / 2] : [figS.x, figS.y + figS.h / 2]
+
+    const g1 = phase(time, T_RES + 0.1, T_RES + 1.0)
+    const g2 = phase(time, T_RES + 1.3, T_RES + 2.2)
+    const g3 = phase(time, T_Q3_MISS, T_Q3_MISS + 1.0)
+
+    if (lit(time, T_RES + 0.1, T_RES + 1.4) > 0) curve(pen, q1A, q1B, g1, rgba(MARK, 0.7 * lit(time, T_RES + 0.1, T_RES + 1.4)), 7)
+    curve(pen, q1A, q1B, g1, rgba(GREEN, 0.9), 2.6)
+    if (lit(time, T_RES + 1.3, T_RES + 2.6) > 0) curve(pen, q2A, q2B, g2, rgba(MARK, 0.7 * lit(time, T_RES + 1.3, T_RES + 2.6)), 7)
+    curve(pen, q2A, q2B, g2, rgba(BLUE, 0.9), 2.6)
+
+    // 이탈 Q3 리본 (점선, 좁은 화면에서는 오른쪽 바깥 통로로 우회해 Fig. 2와 겹치지 않게 함)
+    if (g3 > 0) {
+      if (!narrow) {
+        curve(pen, q3A, q3B, g3, rgba(CORAL, 0.85 * (1 - 0.65 * trimmed)), 2.2, [5, 4])
+        if (trimmed > 0.2) {
+          const mx = (q3A[0] + q3B[0]) / 2
+          const my = (q3A[1] + q3B[1]) / 2
+          pen.strokeStyle = rgba(CORAL, 0.95 * trimmed)
+          pen.lineWidth = 2.4
+          pen.beginPath()
+          pen.moveTo(mx - 6, my - 6)
+          pen.lineTo(mx + 6, my + 6)
+          pen.moveTo(mx + 6, my - 6)
+          pen.lineTo(mx - 6, my + 6)
+          pen.stroke()
+        }
+      } else {
+        const pts = [
+          [intro.x + 296, intro.y + intro.h],
+          [338, intro.y + intro.h + 14],
+          [338, figS.y + figS.h / 2],
+          [figS.x + figS.w, figS.y + figS.h / 2],
+        ]
+        pen.save()
+        pen.strokeStyle = rgba(CORAL, 0.85 * (1 - 0.65 * trimmed))
+        pen.lineWidth = 2.2
+        pen.setLineDash([5, 4])
+        pen.beginPath()
+        pen.moveTo(pts[0][0], pts[0][1])
+        if (g3 > 0.25) pen.lineTo(pts[1][0], pts[1][1])
+        if (g3 > 0.5) pen.lineTo(pts[2][0], mix(pts[1][1], pts[2][1], clamp((g3 - 0.25) / 0.6)))
+        if (g3 > 0.85) pen.lineTo(mix(pts[2][0], pts[3][0], clamp((g3 - 0.85) / 0.15)), pts[3][1])
+        pen.stroke()
+        pen.setLineDash([])
+        if (trimmed > 0.2) {
+          const mx = 338
+          const my = (pts[1][1] + pts[2][1]) / 2
+          pen.strokeStyle = rgba(CORAL, 0.95 * trimmed)
+          pen.lineWidth = 2.4
+          pen.beginPath()
+          pen.moveTo(mx - 5, my - 5)
+          pen.lineTo(mx + 5, my + 5)
+          pen.moveTo(mx + 5, my - 5)
+          pen.lineTo(mx - 5, my + 5)
+          pen.stroke()
+        }
+        pen.restore()
+      }
+    }
+
+    // 닻 점
+    const dot = (p, c, on) => {
+      if (on <= 0.85) return
+      pen.fillStyle = rgba(c, 1)
+      pen.beginPath()
+      pen.arc(p[0], p[1], 4.2, 0, Math.PI * 2)
+      pen.fill()
+    }
+    dot(q1B, GREEN, g1)
+    dot(q2B, BLUE, g2)
+
+    // Results -> Discussion 회수 리본 (좁은 화면에서는 Fig. 2가 Fig. S1 왼쪽을 돌아 내려감)
+    const d1A = narrow ? [fig1.x + fig1.w / 2, fig1.y + fig1.h] : [fig1.x + fig1.w, fig1.y + fig1.h / 2]
+    const d1B = narrow ? [disc.x + 76, disc.y] : [disc.x, disc.y + 52]
+    const d2A = narrow ? [fig2.x + 14, fig2.y + fig2.h] : [fig2.x + fig2.w, fig2.y + fig2.h / 2]
+    const d2B = narrow ? [disc.x + 198, disc.y] : [disc.x, disc.y + 130]
+
+    const r1 = phase(time, T_DISC, T_DISC + 0.9)
+    const r2 = phase(time, T_DISC + 1.4, T_DISC + 2.3)
+    if (lit(time, T_DISC, T_DISC + 1.4) > 0) curve(pen, d1A, d1B, r1, rgba(MARK, 0.7 * lit(time, T_DISC, T_DISC + 1.4)), 7)
+    curve(pen, d1A, d1B, r1, rgba(GREEN, 0.9), 2.6)
+    if (lit(time, T_DISC + 1.4, T_DISC + 2.8) > 0) curve(pen, d2A, d2B, r2, rgba(MARK, 0.7 * lit(time, T_DISC + 1.4, T_DISC + 2.8)), 7)
+    curve(pen, d2A, d2B, r2, rgba(BLUE, 0.9), 2.6)
+    dot(d1B, GREEN, r1)
+    dot(d2B, BLUE, r2)
+  }
+
+  function paint(pen, time, view) {
+    const { W, H } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    drawHourglassBackdrop(pen, time)
+    drawIntro(pen, time, view)
+    drawResults(pen, time, view)
+    drawDiscConc(pen, time, view)
+    drawRibbons(pen, time)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 664] : [722, 472]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_Q) return L('Introduction은 넓은 배경에서 시작해 이 연구가 답할 핵심 질문으로 좁혀 들어간다.', 'Introduction narrows from broad background toward the specific questions of the study.')
+      if (time < T_RES) return L('서론에서 던진 질문 리본 Q1, Q2, Q3가 논문 뒤쪽으로 뻗어 나갈 준비를 한다.', 'Three question threads (Q1, Q2 and a stray Q3) emerge from the narrow end of the Introduction.')
+      if (time < T_Q3_MISS) return L('핵심 질문 Q1과 Q2는 Results의 메인 피겨(Fig. 1, Fig. 2)에 정확히 닻을 내린다.', 'Core questions Q1 and Q2 anchor directly onto main figures (Fig. 1 and Fig. 2) in Results.')
+      if (time < T_TRIM) return L('반면 메인 그림 없이 보충자료(Fig. S1)에만 남은 Q3는 리뷰어의 불일치 지적을 받아 서론에서 정리한다.', 'Stray Q3 misses the main figures, triggers a reviewer mismatch flag, and is trimmed from the Introduction.')
+      if (time < T_LIM) return L('닻을 내린 Q1과 Q2는 Discussion에서 회수되며 SFARI Gene 외부 검증과 기능 기전으로 뒷받침된다.', 'Anchored Q1 and Q2 are answered in Discussion, backed by external SFARI Gene validation and mechanism.')
+      if (time < T_CONC) return L('Limitation은 반성문이 아니라 편향 가능성을 직접 검증해 결론의 견고함을 확인하는 자리다.', 'Limitations are not apologies; testing bias directly confirms that the main conclusions hold.')
+      return L('마지막 Conclusion이 임상 예측과 맞춤 지원으로 다시 넓어지며 Introduction과 대칭인 모래시계를 완성한다.', 'Conclusion widens back out to clinical impact, completing the symmetrical hourglass with the Introduction.')
+    },
+    alt: ({ L }) =>
+      L(
+        'Introduction에서 좁혀 나온 질문 리본 Q1과 Q2가 Results의 Fig. 1과 Fig. 2에 연결되고, 보충자료에만 걸친 이탈 질문 Q3는 정리된 뒤, Discussion의 SFARI Gene 외부 검증과 한계 점검을 거쳐 Conclusion의 임상 확장으로 대칭 회수되는 모래시계 구조.',
+        'An hourglass flow where Introduction questions Q1 and Q2 anchor onto Results Fig. 1 and Fig. 2 while stray Q3 is trimmed, then resolve in Discussion with SFARI Gene validation and a verified limitation check before widening into clinical impact in Conclusion.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

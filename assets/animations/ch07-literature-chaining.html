@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boolean 검색에서 인용 추적과 EndNote 보관까지의 흐름</title>
+</head>
+<body>
+<noscript><img src="ch07-literature-chaining.png" alt="PubMed와 WoS Boolean 검색에서 핵심 리뷰와 기준 논문의 전후방 인용 추적을 거쳐 프로젝트 전용 EndNote 라이브러리와 압축 백업으로 정리되는 과정" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 7장. 참고문헌 조사와 서지 관리 — Boolean 검색, 공통 인용 기준 논문 추적, EndNote 보관.
+ *
+ * PubMed/WoS에서 Boolean 연산으로 범위를 좁혀 핵심 리뷰 3편을 추린다. 리뷰들이 공통으로 인용하는
+ * 기준 논문(Satterstrom 2020)을 찾고, 그 논문의 이전 계보와 후속 인용을 따라가며 부실 저널은 제외한다.
+ * 검증된 논문은 프로젝트 전용 EndNote(.enl) Smart Group과 메모 태그로 정리한 뒤 .enlx로 보관한다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const PURPLE = [150, 112, 168]
+  const MONO = "ui-monospace, Menlo, Consolas, 'PyeojinGothic', 'Apple SD Gothic Neo', monospace"
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+  const lit = (t, a, b) => phase(t, a, a + 0.3) * (1 - phase(t, b, b + 0.45))
+
+  // 시각(초)
+  const T_BOOL = 1.6      // Boolean 연산자 추가
+  const T_REV = 5.4       // 핵심 리뷰 3편 선별
+  const T_SHARED = 9.4    // 공통 인용 기준 논문(Satterstrom 2020) 부각
+  const T_BACK = 13.0     // 이전 계보 (2014, 2015) 추적
+  const T_FWD = 15.6      // 후속 인용 (2022, 2025) 추적
+  const T_PRED = 18.4     // 부실 저널 제외
+  const T_ENL = 21.4      // EndNote .enl Smart Group 정리
+  const T_ENLX = 26.6     // .enlx 압축 보관
+  const END = 30.0
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 676 : 472
+
+    if (!narrow) {
+      const search = { x: 14, y: 14, w: 454, h: 48 }
+      const revY = 88
+      const revW = 132
+      const revH = 74
+      const reviews = [
+        { x: 18, y: revY, w: revW, h: revH, label: 'Willsey 2022', sub: 'Nat Rev Neurosci', color: BLUE },
+        { x: 175, y: revY, w: revW, h: revH, label: 'Kim 2025', sub: 'Mol Cells', color: BLUE },
+        { x: 332, y: revY, w: revW, h: revH, label: 'Review 3', sub: 'Annu Rev', color: BLUE },
+      ]
+      const anchor = { x: 175, y: 214, w: 132, h: 112, label: 'Satterstrom', year: '2020', stat: '102 genes' }
+      const backs = [
+        { x: 18, y: 204, w: 122, h: 56, label: 'De Rubeis 2014', stat: '33 genes', group: 'Read' },
+        { x: 18, y: 274, w: 122, h: 56, label: 'Sanders 2015', stat: '65 genes', group: 'Read' },
+      ]
+      const fwds = [
+        { x: 342, y: 204, w: 122, h: 56, label: 'Fu 2022', stat: '72 genes', group: 'Read' },
+        { x: 342, y: 274, w: 122, h: 56, label: 'Trost 2022', stat: '53 genes', group: 'To Review' },
+      ]
+      const preds = [
+        { x: 118, y: 382, w: 126, h: 54, label: 'Loose Rev 1' },
+        { x: 266, y: 382, w: 126, h: 54, label: 'Loose Rev 2' },
+      ]
+      const exclBox = { x: 18, y: 364, w: 446, h: 90 }
+      const enl = { x: 486, y: 36, w: 222, h: 418 }
+      P = { W, H, narrow, search, reviews, anchor, backs, fwds, preds, exclBox, enl, font: view.font }
+    } else {
+      const search = { x: 10, y: 10, w: 330, h: 46 }
+      const revY = 76
+      const revW = 104
+      const revH = 64
+      const reviews = [
+        { x: 10, y: revY, w: revW, h: revH, label: 'Willsey 22', sub: 'Review 1', color: BLUE },
+        { x: 123, y: revY, w: revW, h: revH, label: 'Kim 2025', sub: 'Review 2', color: BLUE },
+        { x: 236, y: revY, w: revW, h: revH, label: 'Review 3', sub: 'Review 3', color: BLUE },
+      ]
+      const anchor = { x: 118, y: 174, w: 114, h: 102, label: 'Satterstrom', year: '2020', stat: '102 genes' }
+      const backs = [
+        { x: 10, y: 172, w: 92, h: 48, label: 'De Rubeis 14', stat: '33 genes', group: 'Read' },
+        { x: 10, y: 230, w: 92, h: 48, label: 'Sanders 15', stat: '65 genes', group: 'Read' },
+      ]
+      const fwds = [
+        { x: 248, y: 172, w: 92, h: 48, label: 'Fu 2022', stat: '72 genes', group: 'Read' },
+        { x: 248, y: 230, w: 92, h: 48, label: 'Trost 2022', stat: '53 genes', group: 'To Review' },
+      ]
+      const exclBox = { x: 10, y: 294, w: 330, h: 66 }
+      const preds = [
+        { x: 104, y: 305, w: 106, h: 44, label: 'Loose Rev 1' },
+        { x: 222, y: 305, w: 106, h: 44, label: 'Loose Rev 2' },
+      ]
+      const enl = { x: 10, y: 392, w: 330, h: 272 }
+      P = { W, H, narrow, search, reviews, anchor, backs, fwds, preds, exclBox, enl, font: view.font }
+    }
+  }
+
+  function txt(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function paper(pen, x, y, w, h, r = 3, blur = 11) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function pill(pen, x, y, str, bg, fg, alpha, size = 11.5, font = P.font) {
+    if (alpha <= 0) return 0
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.font = `600 ${size}px ${font}`
+    const w = pen.measureText(str).width + 14
+    const h = size + 9
+    pen.fillStyle = rgba(bg, 1)
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, h / 2)
+    pen.fill()
+    pen.fillStyle = rgba(fg, 1)
+    pen.textAlign = 'left'
+    pen.fillText(str, x + 7, y + h - 5.5)
+    pen.restore()
+    return w
+  }
+
+  function curve(pen, a, b, bend, grown, color, width = 1.8, dash = []) {
+    if (grown <= 0) return
+    const mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend
+    const my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend
+    pen.save()
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.setLineDash(dash)
+    pen.beginPath()
+    for (let i = 0; i <= 24; i++) {
+      const t = (grown * i) / 24
+      const x = (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * mx + t * t * b[0]
+      const y = (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * my + t * t * b[1]
+      pen[i ? 'lineTo' : 'moveTo'](x, y)
+    }
+    pen.stroke()
+    pen.setLineDash([])
+    if (grown > 0.85) {
+      const t1 = grown
+      const t0 = Math.max(0, grown - 0.08)
+      const pt = (t) => [
+        (1 - t) ** 2 * a[0] + 2 * t * (1 - t) * mx + t * t * b[0],
+        (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * my + t * t * b[1],
+      ]
+      const [x1, y1] = pt(t1)
+      const [x0, y0] = pt(t0)
+      const ang = Math.atan2(y1 - y0, x1 - x0)
+      pen.fillStyle = color
+      pen.beginPath()
+      pen.moveTo(x1, y1)
+      pen.lineTo(x1 - 7 * Math.cos(ang - 0.42), y1 - 7 * Math.sin(ang - 0.42))
+      pen.lineTo(x1 - 7 * Math.cos(ang + 0.42), y1 - 7 * Math.sin(ang + 0.42))
+      pen.closePath()
+      pen.fill()
+    }
+    pen.restore()
+  }
+
+  function drawSearch(pen, time, view) {
+    const s = P.search
+    const come = phase(time, 0, 0.7)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+    paper(pen, s.x, s.y, s.w, s.h, 6, 10)
+    const active = lit(time, 0.6, T_REV - 0.3)
+    if (active > 0) {
+      pen.fillStyle = rgba(MARK, 0.45 * active)
+      pen.beginPath()
+      pen.roundRect(s.x + 4, s.y + 4, s.w - 8, s.h - 8, 4)
+      pen.fill()
+    }
+    // 돋보기 아이콘
+    const mx = s.x + 17
+    const my = s.y + s.h / 2 - 2
+    pen.strokeStyle = rgba(TEAL, 0.9)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.arc(mx, my, 5.5, 0, Math.PI * 2)
+    pen.stroke()
+    pen.beginPath()
+    pen.moveTo(mx + 4, my + 4)
+    pen.lineTo(mx + 8.5, my + 8.5)
+    pen.stroke()
+
+    let cx = s.x + 32
+    const py = s.y + (s.h - 21) / 2
+    const dbW = txt(pen, cx, s.y + s.h / 2 + 4.5, 'PubMed / WoS', 0.9, { size: P.narrow ? 11 : 12, weight: 600, color: TEAL })
+    cx += dbW + (P.narrow ? 8 : 12)
+
+    const tokens = P.narrow
+      ? [
+          { str: 'ASD', at: 0.5, op: false },
+          { str: 'AND', at: T_BOOL, op: true },
+          { str: 'WGS', at: T_BOOL + 0.45, op: false },
+          { str: 'NOT', at: T_BOOL + 1.5, op: true },
+          { str: 'case', at: T_BOOL + 1.9, op: false },
+        ]
+      : [
+          { str: 'ASD', at: 0.5, op: false },
+          { str: 'AND', at: T_BOOL, op: true },
+          { str: 'genomics', at: T_BOOL + 0.45, op: false },
+          { str: 'NOT', at: T_BOOL + 1.5, op: true },
+          { str: 'case', at: T_BOOL + 1.9, op: false },
+        ]
+    for (const tk of tokens) {
+      const a = phase(time, tk.at, tk.at + 0.35)
+      const bg = tk.op ? TEAL : [233, 238, 238]
+      const fg = tk.op ? [255, 255, 255] : INK
+      const w = pill(pen, cx, py, tk.str, bg, fg, a, P.narrow ? 11 : 11.5, tk.op ? MONO : P.font)
+      cx += w + 5
+    }
+    // 좁혀진 건수 표시
+    const hits = Math.round(mix(1240, 28, phase(time, T_BOOL + 0.3, T_REV - 0.5)))
+    if (!P.narrow) {
+      txt(pen, s.x + s.w - 12, s.y + s.h / 2 + 4.5, view.L(`${hits}편`, `${hits}`), phase(time, 0.8, 1.3), { size: 11.5, weight: 600, align: 'right', color: GREY })
+    }
+    pen.restore()
+  }
+
+  function drawPaperCard(pen, box, { title, sub, stat, barColor, alpha = 1, glow = 0, struck = 0, big = false, view }) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha = alpha
+    if (glow > 0) {
+      pen.fillStyle = rgba(MARK, 0.78 * glow)
+      pen.beginPath()
+      pen.roundRect(box.x - 4, box.y - 4, box.w + 8, box.h + 8, 6)
+      pen.fill()
+    }
+    paper(pen, box.x, box.y, box.w, box.h, 3, big ? 14 : 9)
+    // 상단 색 띠
+    pen.fillStyle = rgba(barColor, struck > 0.5 ? 0.55 : 0.9)
+    pen.beginPath()
+    pen.roundRect(box.x, box.y, box.w, big ? 18 : 6, [3, 3, 0, 0])
+    pen.fill()
+    if (big) {
+      txt(pen, box.x + 8, box.y + 13, view.L('기준 논문', 'Landmark'), 1, { size: 11, weight: 600, color: [255, 255, 255] })
+    }
+    const ty = box.y + (big ? 36 : 22)
+    txt(pen, box.x + 8, ty, title, struck > 0.5 ? 0.55 : 1, { size: P.narrow ? 11 : (big ? 12.5 : 11.5), weight: 600, color: struck > 0.5 ? GREY : INK })
+    if (sub) {
+      txt(pen, box.x + 8, ty + 15, sub, struck > 0.5 ? 0.45 : 0.72, { size: 11, color: GREY })
+    }
+    if (stat) {
+      txt(pen, box.x + 8, ty + (big ? 17 : 16), stat, 0.95, { size: 11, weight: 600, color: big ? TEAL : barColor })
+    }
+    // 본문 모형 줄
+    const linesY = big ? ty + 30 : ty + (sub || stat ? 23 : 10)
+    const count = big ? 4 : 2
+    for (let i = 0; i < count; i++) {
+      const ly = linesY + i * 7.5
+      if (ly + 3 > box.y + box.h - 6) break
+      const frac = i === count - 1 ? 0.62 : 0.88 - (i % 2) * 0.14
+      pen.fillStyle = rgba(struck > 0.5 ? GREY : INK, 0.22)
+      pen.fillRect(box.x + 8, ly, (box.w - 16) * frac, 2.5)
+    }
+    if (struck > 0) {
+      pen.strokeStyle = rgba(CORAL, 0.92 * struck)
+      pen.lineWidth = 2.4
+      pen.beginPath()
+      pen.moveTo(box.x + 8, box.y + 8)
+      pen.lineTo(box.x + box.w - 8, box.y + box.h - 8)
+      pen.moveTo(box.x + box.w - 8, box.y + 8)
+      pen.lineTo(box.x + 8, box.y + box.h - 8)
+      pen.stroke()
+    }
+    pen.restore()
+  }
+
+  function drawEnl(pen, time, view) {
+    const e = P.enl
+    const come = phase(time, T_ENL - 0.6, T_ENL + 0.1)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+    pen.translate(0, 12 * (1 - come))
+
+    // 파일 이름 머리글
+    const wStem = txt(pen, e.x + 2, e.y - 9, 'ASD_paper', 1, { size: 12.5, weight: 600, font: MONO })
+    txt(pen, e.x + 2 + wStem, e.y - 9, '.enl', 1, { size: 12.5, weight: 600, font: MONO, color: TEAL })
+    txt(pen, e.x + e.w - 2, e.y - 9, view.L('전용 라이브러리', 'Project library'), 0.8, { size: 11, weight: 600, align: 'right', color: GREY })
+
+    paper(pen, e.x, e.y, e.w, e.h, 5, 14)
+
+    // Smart Group 탭
+    const pad = 12
+    txt(pen, e.x + pad, e.y + 22, 'Smart Groups', 0.9, { size: 11.5, weight: 600, color: TEAL })
+    const rows = [
+      { title: 'Willsey 2022', tag: view.L('계보', 'Lineage'), group: 'Read', at: T_ENL + 0.4, c: BLUE },
+      { title: 'Kim 2025', tag: view.L('계보', 'Lineage'), group: 'Read', at: T_ENL + 0.9, c: BLUE },
+      { title: 'Satterstrom 2020', tag: view.L('기준', 'Anchor'), group: 'Read', at: T_ENL + 1.4, c: TEAL },
+      { title: 'De Rubeis 2014', tag: view.L('이전', 'Prior'), group: 'Read', at: T_ENL + 1.9, c: GREEN },
+      { title: 'Sanders 2015', tag: view.L('이전', 'Prior'), group: 'Read', at: T_ENL + 2.4, c: GREEN },
+      { title: 'Fu 2022', tag: view.L('후속', 'Citing'), group: 'Read', at: T_ENL + 2.9, c: PURPLE },
+      { title: 'Trost 2022', tag: view.L('한계', 'Limit'), group: 'To Review', at: T_ENL + 3.4, c: PURPLE },
+    ]
+    const nRead = rows.filter((r) => r.group === 'Read' && time >= r.at + 0.45).length
+    const nToRev = rows.filter((r) => r.group === 'To Review' && time >= r.at + 0.45).length
+
+    const tabY = e.y + 30
+    const w1 = pill(pen, e.x + pad, tabY, `Read (${nRead})`, TEAL, [255, 255, 255], 1, 11)
+    pill(pen, e.x + pad + w1 + 6, tabY, `To Review (${nToRev})`, [233, 238, 238], INK, 1, 11)
+
+    // 항목 목록
+    const listTop = e.y + 66
+    if (!P.narrow) {
+      const rowH = 38
+      rows.forEach((r, i) => {
+        const g = phase(time, r.at + 0.25, r.at + 0.7)
+        if (g <= 0) return
+        const ry = listTop + i * rowH
+        const hot = lit(time, r.at + 0.15, r.at + 0.85)
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.55 * hot)
+          pen.beginPath()
+          pen.roundRect(e.x + pad - 4, ry - 3, e.w - 2 * pad + 8, rowH - 5, 4)
+          pen.fill()
+        }
+        pen.save()
+        pen.globalAlpha = g
+        pen.fillStyle = rgba(r.c, 0.9)
+        pen.fillRect(e.x + pad, ry + 2, 3.5, rowH - 12)
+        txt(pen, e.x + pad + 9, ry + 13, r.title, 1, { size: 11.5, weight: 600 })
+        // 메모 줄 모형
+        pen.fillStyle = rgba(INK, 0.24)
+        pen.fillRect(e.x + pad + 9, ry + 21, 92, 2.5)
+        // 태그 칩
+        pen.font = `600 11px ${P.font}`
+        const tw = pen.measureText(r.tag).width + 10
+        pen.fillStyle = rgba(r.c, 0.15)
+        pen.beginPath()
+        pen.roundRect(e.x + e.w - pad - tw, ry + 2, tw, 18, 9)
+        pen.fill()
+        txt(pen, e.x + e.w - pad - tw + 5, ry + 14.5, r.tag, 1, { size: 11, weight: 600, color: r.c })
+        pen.restore()
+      })
+    } else {
+      // 좁은 화면에서는 2열 그리드로 컴팩트하게 배치
+      const colW = (e.w - 2 * pad - 8) / 2
+      const rowH = 36
+      rows.forEach((r, i) => {
+        const g = phase(time, r.at + 0.25, r.at + 0.7)
+        if (g <= 0) return
+        const col = i % 2
+        const row = Math.floor(i / 2)
+        const rx = e.x + pad + col * (colW + 8)
+        const ry = listTop + row * rowH
+        const hot = lit(time, r.at + 0.15, r.at + 0.85)
+        if (hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.55 * hot)
+          pen.beginPath()
+          pen.roundRect(rx - 3, ry - 2, colW + 6, rowH - 5, 4)
+          pen.fill()
+        }
+        pen.save()
+        pen.globalAlpha = g
+        pen.fillStyle = rgba(r.c, 0.9)
+        pen.fillRect(rx, ry + 2, 3, rowH - 12)
+        txt(pen, rx + 8, ry + 13, r.title, 1, { size: 11, weight: 600 })
+        txt(pen, rx + 8, ry + 26, r.tag, 0.85, { size: 11, color: r.c })
+        pen.restore()
+      })
+    }
+
+    // 하단 .enlx 압축 백업 배지
+    const arch = phase(time, T_ENLX, T_ENLX + 0.9)
+    if (arch > 0) {
+      const ay = e.y + e.h - (P.narrow ? 42 : 48)
+      const ah = P.narrow ? 32 : 36
+      const hot = lit(time, T_ENLX + 0.1, T_ENLX + 1.6)
+      pen.save()
+      pen.globalAlpha = arch
+      if (hot > 0) {
+        pen.fillStyle = rgba(MARK, 0.55 * hot)
+        pen.beginPath()
+        pen.roundRect(e.x + pad - 4, ay - 4, e.w - 2 * pad + 8, ah + 8, 8)
+        pen.fill()
+      }
+      pen.fillStyle = rgba(TEAL, 0.12)
+      pen.strokeStyle = rgba(TEAL, 0.65)
+      pen.lineWidth = 1.3
+      pen.beginPath()
+      pen.roundRect(e.x + pad, ay, e.w - 2 * pad, ah, 6)
+      pen.fill()
+      pen.stroke()
+      txt(pen, e.x + pad + 10, ay + ah / 2 + 4.5, 'ASD_paper.enlx', 1, { size: 11.5, weight: 600, font: MONO, color: TEAL })
+      txt(pen, e.x + e.w - pad - 10, ay + ah / 2 + 4.5, view.L('압축 보관', 'Archived'), 1, { size: 11, weight: 600, align: 'right', color: INK })
+      pen.restore()
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, reviews, anchor, backs, fwds, preds, exclBox, enl, narrow } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    drawSearch(pen, time, view)
+
+    // 1차 선별: 핵심 리뷰 3편
+    const revHead = phase(time, T_REV - 0.3, T_REV + 0.3)
+    txt(pen, reviews[0].x + 2, reviews[0].y - 8, view.L('핵심 리뷰 3편', '3 core reviews'), revHead, { size: 11.5, weight: 600, color: BLUE })
+
+    reviews.forEach((rv, i) => {
+      const come = phase(time, T_REV + 0.3 * i, T_REV + 0.75 + 0.3 * i)
+      const glow = i < 2 ? lit(time, T_SHARED - 0.5 + 0.25 * i, T_SHARED + 1.5) : 0
+      const dy = (1 - come) * -18
+      drawPaperCard(pen, { ...rv, y: rv.y + dy }, { title: rv.label, sub: rv.sub, barColor: BLUE, alpha: come, glow, view })
+    })
+
+    // 리뷰 -> 공통 기준 논문 링크
+    const link1 = phase(time, T_SHARED + 0.1, T_SHARED + 0.9)
+    const link2 = phase(time, T_SHARED + 0.35, T_SHARED + 1.15)
+    if (link1 > 0) {
+      const a0 = [reviews[0].x + reviews[0].w * 0.6, reviews[0].y + reviews[0].h]
+      const b0 = [anchor.x + anchor.w * 0.3, anchor.y]
+      const hot = lit(time, T_SHARED, T_SHARED + 1.8)
+      if (hot > 0) curve(pen, a0, b0, 0.08, link1, rgba(MARK, 0.75 * hot), 6)
+      curve(pen, a0, b0, 0.08, link1, rgba(TEAL, 0.82), 1.8)
+    }
+    if (link2 > 0) {
+      const a1 = [reviews[1].x + reviews[1].w * 0.5, reviews[1].y + reviews[1].h]
+      const b1 = [anchor.x + anchor.w * 0.55, anchor.y]
+      const hot = lit(time, T_SHARED + 0.2, T_SHARED + 1.8)
+      if (hot > 0) curve(pen, a1, b1, -0.04, link2, rgba(MARK, 0.75 * hot), 6)
+      curve(pen, a1, b1, -0.04, link2, rgba(TEAL, 0.82), 1.8)
+    }
+
+    // 공통 인용 기준 논문 (Satterstrom 2020)
+    const ancCome = phase(time, T_SHARED + 0.5, T_SHARED + 1.2)
+    const ancGlow = Math.max(lit(time, T_SHARED + 0.5, T_SHARED + 2.4), lit(time, T_BACK, T_BACK + 1.0), lit(time, T_FWD, T_FWD + 1.0))
+    drawPaperCard(pen, { ...anchor, y: anchor.y + (1 - ancCome) * 14 }, {
+      title: `${anchor.label} ${anchor.year}`,
+      stat: anchor.stat,
+      barColor: TEAL,
+      alpha: ancCome,
+      glow: ancGlow,
+      big: true,
+      view,
+    })
+
+    // 이전 계보 (Backward chaining)
+    const backHead = phase(time, T_BACK, T_BACK + 0.5)
+    txt(pen, backs[0].x + 2, backs[0].y - 8, view.L('이전 계보', 'Backward'), backHead, { size: 11.5, weight: 600, color: GREEN })
+    backs.forEach((bk, i) => {
+      const g = phase(time, T_BACK + 0.25 + 0.45 * i, T_BACK + 0.95 + 0.45 * i)
+      const a = [anchor.x, anchor.y + anchor.h * (i ? 0.68 : 0.34)]
+      const b = [bk.x + bk.w, bk.y + bk.h / 2]
+      curve(pen, a, b, i ? -0.06 : 0.06, g, rgba(GREEN, 0.85), 1.8)
+      const c = phase(time, T_BACK + 0.55 + 0.45 * i, T_BACK + 1.1 + 0.45 * i)
+      drawPaperCard(pen, bk, { title: bk.label, stat: bk.stat, barColor: GREEN, alpha: c, glow: lit(time, T_BACK + 0.5 + 0.45 * i, T_BACK + 1.4 + 0.45 * i), view })
+    })
+
+    // 후속 인용 (Forward chaining)
+    const fwdHead = phase(time, T_FWD, T_FWD + 0.5)
+    txt(pen, fwds[0].x + 2, fwds[0].y - 8, view.L('후속 인용', 'Forward'), fwdHead, { size: 11.5, weight: 600, color: PURPLE })
+    fwds.forEach((fw, i) => {
+      const g = phase(time, T_FWD + 0.25 + 0.45 * i, T_FWD + 0.95 + 0.45 * i)
+      const a = [anchor.x + anchor.w, anchor.y + anchor.h * (i ? 0.68 : 0.34)]
+      const b = [fw.x, fw.y + fw.h / 2]
+      curve(pen, a, b, i ? 0.06 : -0.06, g, rgba(PURPLE, 0.85), 1.8)
+      const c = phase(time, T_FWD + 0.55 + 0.45 * i, T_FWD + 1.1 + 0.45 * i)
+      drawPaperCard(pen, fw, { title: fw.label, stat: fw.stat, barColor: PURPLE, alpha: c, glow: lit(time, T_FWD + 0.5 + 0.45 * i, T_FWD + 1.4 + 0.45 * i), view })
+    })
+
+    // 부실 저널 제외 구역
+    const predCome = phase(time, T_PRED - 0.3, T_PRED + 0.3)
+    if (predCome > 0) {
+      pen.save()
+      pen.globalAlpha = predCome
+      pen.fillStyle = rgba(CORAL, 0.07)
+      pen.strokeStyle = rgba(CORAL, 0.45)
+      pen.lineWidth = 1.2
+      pen.setLineDash([5, 4])
+      pen.beginPath()
+      pen.roundRect(exclBox.x, exclBox.y, exclBox.w, exclBox.h, 8)
+      pen.fill()
+      pen.stroke()
+      pen.setLineDash([])
+      txt(pen, exclBox.x + 10, exclBox.y + (narrow ? 28 : 30), view.L('부실 저널', 'Predatory'), 0.95, { size: 11.5, weight: 600, color: CORAL })
+      txt(pen, exclBox.x + 10, exclBox.y + (narrow ? 44 : 47), view.L('제외', 'Excluded'), 0.95, { size: 11.5, weight: 600, color: CORAL })
+      pen.restore()
+
+      preds.forEach((pd, i) => {
+        const c = phase(time, T_PRED + 0.25 * i, T_PRED + 0.75 + 0.25 * i)
+        const s = phase(time, T_PRED + 0.9 + 0.3 * i, T_PRED + 1.4 + 0.3 * i)
+        drawPaperCard(pen, pd, {
+          title: view.L(`부실 리뷰 ${i + 1}`, `Loose Rev ${i + 1}`),
+          sub: view.L('심사 미흡', 'Weak review'),
+          barColor: CORAL,
+          alpha: c,
+          glow: lit(time, T_PRED + 0.4 + 0.3 * i, T_PRED + 1.2 + 0.3 * i),
+          struck: s,
+          view,
+        })
+      })
+    }
+
+    // EndNote .enl 전송 브리지 화살표
+    const flowOn = phase(time, T_ENL + 0.1, T_ENL + 0.8)
+    if (flowOn > 0) {
+      const a = narrow ? [W / 2, anchor.y + anchor.h] : [fwds[0].x + fwds[0].w + 2, 268]
+      const b = narrow ? [W / 2, enl.y - 2] : [enl.x - 4, 268]
+      if (!narrow) {
+        const hot = lit(time, T_ENL + 0.2, T_ENL + 3.8)
+        if (hot > 0) curve(pen, a, b, 0, flowOn, rgba(MARK, 0.7 * hot), 6)
+        curve(pen, a, b, 0, flowOn, rgba(TEAL, 0.85), 2)
+      }
+    }
+
+    // 검증된 논문에서 .enl로 날아가는 카드 칩
+    const flights = [
+      { from: [reviews[1].x + reviews[1].w, reviews[1].y + 30], at: T_ENL + 0.2, c: BLUE },
+      { from: [anchor.x + anchor.w, anchor.y + 50], at: T_ENL + 1.2, c: TEAL },
+      { from: [backs[1].x + backs[1].w, backs[1].y + 28], at: T_ENL + 1.7, c: GREEN },
+      { from: [fwds[0].x + fwds[0].w, fwds[0].y + 28], at: T_ENL + 2.7, c: PURPLE },
+    ]
+    for (const fl of flights) {
+      const f = clamp((time - fl.at) / 0.65)
+      if (f <= 0 || f >= 1) continue
+      const e = phase(f, 0, 1)
+      const tx = enl.x + (narrow ? enl.w * 0.5 : 44)
+      const ty = enl.y + (narrow ? 96 : 160)
+      const x = mix(fl.from[0], tx, e)
+      const y = mix(fl.from[1], ty, e) - 18 * Math.sin(Math.PI * e)
+      pen.save()
+      pen.globalAlpha = 1 - phase(f, 0.8, 1)
+      paper(pen, x - 14, y - 9, 28, 18, 2, 6)
+      pen.fillStyle = rgba(fl.c, 0.9)
+      pen.fillRect(x - 14, y - 9, 28, 4)
+      pen.restore()
+    }
+
+    drawEnl(pen, time, view)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 676] : [722, 472]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_REV) return L('PubMed와 WoS에서 Boolean 연산자(AND, NOT)로 검색 범위를 좁혀 불필요한 문헌을 덜어낸다.', 'Boolean operators (AND, NOT) in PubMed and WoS narrow the search and drop irrelevant hits.')
+      if (time < T_SHARED) return L('먼저 편집 기준이 엄격한 핵심 리뷰 논문 3편을 모아 분야의 큰 그림을 잡는다.', 'Three core reviews from rigorous journals are gathered first to map the field.')
+      if (time < T_BACK) return L('서로 다른 리뷰가 공통으로 인용하는 Satterstrom 2020 같은 기준 논문을 찾아 중심에 둔다.', 'A landmark paper cited across reviews, such as Satterstrom 2020, anchors the center.')
+      if (time < T_PRED) return L('기준 논문의 이전 계보(2014, 2015)와 후속 인용 논문(2022)을 양방향으로 추적해 원저 목록을 넓힌다.', 'Backward references (2014, 2015) and forward citations (2022) expand the primary core.')
+      if (time < T_ENL) return L('심사가 느슨한 부실 저널 논문과 중복 리뷰는 서지 목록에 넣기 전에 걸러낸다.', 'Weak-review predatory papers and redundant reviews are excluded before building the library.')
+      if (time < T_ENLX) return L('검증된 논문만 프로젝트 전용 EndNote(.enl) 파일에 담아 Read와 To Review 그룹과 메모 태그로 정리한다.', 'Verified papers enter an isolated project EndNote (.enl) file with Read/To Review Smart Groups and memo tags.')
+      return L('프로젝트를 마치면 전용 라이브러리를 .enlx 파일로 압축 보관해 다음 논문에서도 바로 꺼내 쓴다.', 'When the project ends, the library is archived as a compressed .enlx bundle for future reuse.')
+    },
+    alt: ({ L }) =>
+      L(
+        'PubMed와 WoS에서 Boolean 검색으로 핵심 리뷰 3편을 찾고, 공통 인용 기준 논문(Satterstrom 2020)의 이전 계보와 후속 인용을 추적하며 부실 저널을 제외한 뒤, 프로젝트 전용 EndNote .enl Smart Group으로 정리하고 .enlx 파일로 보관하는 흐름.',
+        'Boolean search in PubMed/WoS selects 3 core reviews, pinpoints a shared landmark paper (Satterstrom 2020), traces backward and forward citations while excluding predatory journals, and organizes verified papers into a project EndNote .enl Smart Group archived as .enlx.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropbox 폴더의 원고 버전 관리와 협업 순환</title>
+</head>
+<body>
+<noscript><img src="ch02-manuscript-version-cycle.png" alt="Dropbox 논문 폴더에서 v1.0이 지도교수 Track Changes와 공동저자 병렬 검토를 거쳐 v1.2로 통합되고 이전 버전이 old 폴더로 정리된 모습" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 2장. Dropbox 논문 폴더의 Word 원고 버전 관리 순환.
+ *
+ * 1저자가 paper_ASD_WGS_2024/ 폴더에 올린 Manuscript_Main_v1.0.docx를 지도교수(JYA)가
+ * Track Changes와 코멘트로 수정해 v1.0.1_JYA.docx로 돌려준다. 1저자가 수정사항을 반영하고
+ * 해결된 코멘트와 이니셜을 지워 공식 v1.1.docx를 올리며 이전 파일은 old/ 폴더로 옮긴다.
+ * 이어 공동연구자 KSM과 LHJ가 병렬 검토한 두 파일을 1저자가 하나로 통합해 깨끗한 v1.2.docx를
+ * 완성하고 구버전을 old/에 정리한다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const PURPLE = [150, 112, 168]
+  const GREEN = [58, 142, 128]
+  const GREY = [112, 126, 130]
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+
+  // 시각(초)
+  const T_JYA = 3.2     // JYA 검토본 생성 및 Track Changes
+  const T_ACC = 9.4     // 1저자 Accept/Reject + 코멘트 삭제 -> v1.1 + old/
+  const T_PAR = 15.6    // 공동저자 KSM, LHJ 병렬 검토
+  const T_MRG = 22.8    // 1저자 통합 -> v1.2 + old/
+  const T_DONE = 27.6   // 최종 정리 완료
+  const END = 31.5
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 662 : 470
+    const folder = narrow ? { x: 10, y: 26, w: 330, h: 210 } : { x: 16, y: 32, w: 316, h: 276 }
+    const old = narrow ? { x: 10, y: 538, w: 330, h: 114 } : { x: 16, y: 330, w: 316, h: 124 }
+    const desk = narrow ? { x: 10, y: 250, w: 330, h: 274 } : { x: 350, y: 32, w: 356, h: 422 }
+
+    const official = narrow
+      ? { x: folder.x + 12, y: folder.y + 42, w: 186, h: 156 }
+      : { x: folder.x + 16, y: folder.y + 52, w: 196, h: 210 }
+    const jyaCard = narrow
+      ? { x: desk.x + 10, y: desk.y + 44, w: 202, h: 92 }
+      : { x: desk.x + 16, y: desk.y + 46, w: 212, h: 156 }
+    const jyaNote = narrow
+      ? { x: desk.x + 220, y: desk.y + 50, w: 100, h: 74 }
+      : { x: desk.x + 238, y: desk.y + 62, w: 102, h: 92 }
+    const ksmCard = narrow
+      ? { x: desk.x + 10, y: desk.y + 166, w: 150, h: 96 }
+      : { x: desk.x + 16, y: desk.y + 250, w: 156, h: 156 }
+    const lhjCard = narrow
+      ? { x: desk.x + 170, y: desk.y + 166, w: 150, h: 96 }
+      : { x: desk.x + 184, y: desk.y + 250, w: 156, h: 156 }
+
+    // old/ 안 5칸 자리
+    const archW = narrow ? 56 : 54
+    const archH = narrow ? 68 : 74
+    const archGap = narrow ? 7 : 6
+    const archX0 = old.x + (old.w - (5 * archW + 4 * archGap)) / 2
+    const archY = old.y + (narrow ? 34 : 38)
+    const archived = [
+      { tag: 'v1.0', sub: '', color: GREY, at: T_ACC + 1.6, from: [official.x + official.w / 2, official.y + official.h / 2] },
+      { tag: 'v1.0.1', sub: 'JYA', color: CORAL, at: T_ACC + 2.0, from: [jyaCard.x + jyaCard.w / 2, jyaCard.y + jyaCard.h / 2] },
+      { tag: 'v1.1', sub: '', color: GREY, at: T_MRG + 1.8, from: [official.x + official.w / 2, official.y + official.h / 2] },
+      { tag: 'v1.1.1', sub: 'KSM', color: BLUE, at: T_MRG + 2.2, from: [ksmCard.x + ksmCard.w / 2, ksmCard.y + ksmCard.h / 2] },
+      { tag: 'v1.1.2', sub: 'LHJ', color: PURPLE, at: T_MRG + 2.5, from: [lhjCard.x + lhjCard.w / 2, lhjCard.y + lhjCard.h / 2] },
+    ].map((a, i) => ({ ...a, x: archX0 + i * (archW + archGap), y: archY, w: archW, h: archH }))
+
+    P = { W, H, narrow, folder, old, desk, official, jyaCard, jyaNote, ksmCard, lhjCard, archived, font: view.font }
+  }
+
+  /* ---- 그리는 도구 ---- */
+
+  function label(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function sheet(pen, { x, y, w, h }, r = 3, blur = 13) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function folderTray(pen, { x, y, w, h }, title, { accent = TEAL, tabW = 148, fill = 'rgba(255,255,255,0.6)' } = {}) {
+    // 폴더 탭
+    pen.fillStyle = fill
+    pen.strokeStyle = rgba(accent, 0.45)
+    pen.lineWidth = 1.2
+    pen.beginPath()
+    pen.moveTo(x + 8, y)
+    pen.lineTo(x + tabW - 10, y)
+    pen.lineTo(x + tabW + 2, y + 18)
+    pen.lineTo(x + w - 8, y + 18)
+    pen.quadraticCurveTo(x + w, y + 18, x + w, y + 26)
+    pen.lineTo(x + w, y + h - 8)
+    pen.quadraticCurveTo(x + w, y + h, x + w - 8, y + h)
+    pen.lineTo(x + 8, y + h)
+    pen.quadraticCurveTo(x, y + h, x, y + h - 8)
+    pen.lineTo(x, y + 8)
+    pen.quadraticCurveTo(x, y, x + 8, y)
+    pen.closePath()
+    pen.fill()
+    pen.stroke()
+    label(pen, x + 10, y + 14, title, 1, { size: 11.5, weight: 600, font: MONO, color: accent })
+  }
+
+  const lit = (time, a, b) => phase(time, a, a + 0.25) * (1 - phase(time, b, b + 0.4))
+
+  /** Word .docx 원고 시트. redline: 취소선/추가선 단계(0..1), clean: 깔끔 반영도 */
+  function wordDoc(pen, box, { file, badge, badgeColor = TEAL, redline = 0, redColor = CORAL, lines = 8, highlight = 0, alpha = 1, compact = false } = {}) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    if (highlight > 0) {
+      pen.fillStyle = rgba(MARK, 0.72 * highlight)
+      pen.beginPath()
+      pen.roundRect(box.x - 4, box.y - 4, box.w + 8, box.h + 8, 6)
+      pen.fill()
+    }
+    sheet(pen, box, 3, 12)
+
+    // 상단 Word 파란-청록 띠 + W 표시 + 파일명
+    const topH = compact ? 22 : 26
+    pen.fillStyle = rgba(badgeColor, 0.12)
+    pen.beginPath()
+    pen.roundRect(box.x, box.y, box.w, topH, [3, 3, 0, 0])
+    pen.fill()
+    pen.fillStyle = rgba(badgeColor, 0.95)
+    pen.beginPath()
+    pen.roundRect(box.x + 6, box.y + 4, 16, topH - 8, 2.5)
+    pen.fill()
+    label(pen, box.x + 14, box.y + (compact ? 15 : 17), 'W', 1, { size: 11, weight: 700, align: 'center', color: [255, 255, 255] })
+    label(pen, box.x + 26, box.y + (compact ? 15 : 17), file, 1, { size: 11, weight: 600, font: MONO, color: INK })
+
+    // 본문 줄 + Track Changes 표현
+    const padX = 10
+    const innerW = box.w - 2 * padX
+    const startY = box.y + topH + (compact ? 11 : 15)
+    const gap = compact ? 10.5 : 17
+    const widths = [0.64, 0.95, 0.88, 0.92, 0.72, 0.96, 0.84, 0.68, 0.9]
+    for (let i = 0; i < lines; i++) {
+      const y = startY + i * gap
+      if (y > box.y + box.h - 10) break
+      const w = innerW * widths[i % widths.length]
+      if (i === 0) {
+        pen.fillStyle = rgba(INK, 0.75)
+        pen.fillRect(box.x + padX, y, w, compact ? 3.2 : 4)
+        continue
+      }
+      if (redline > 0 && (i === 2 || i === 5)) {
+        // 빨간 취소선 구간 + 추가선 구간
+        const cutW = w * 0.42
+        pen.fillStyle = rgba(redColor, 0.25 * redline)
+        pen.fillRect(box.x + padX, y - 2, cutW, compact ? 6 : 8)
+        pen.fillStyle = rgba(redColor, 0.85 * redline)
+        pen.fillRect(box.x + padX, y + 1, cutW, 1.3)
+        // 추가 구간 (밑줄)
+        const insX = box.x + padX + cutW + 5
+        const insW = w - cutW - 5
+        pen.fillStyle = rgba(TEAL, 0.85 * redline)
+        pen.fillRect(insX, y, insW, compact ? 2.4 : 3)
+        pen.fillRect(insX, y + (compact ? 3.8 : 4.6), insW, 1)
+      } else {
+        pen.fillStyle = rgba(INK, 0.32)
+        pen.fillRect(box.x + padX, y, w, compact ? 2.2 : 2.8)
+      }
+    }
+
+    if (badge) {
+      pen.font = `600 11px ${P.font}`
+      const bw = pen.measureText(badge).width + 12
+      pen.fillStyle = rgba(badgeColor, 1)
+      pen.beginPath()
+      pen.roundRect(box.x + box.w - bw - 6, box.y + box.h - 22, bw, 17, 8.5)
+      pen.fill()
+      label(pen, box.x + box.w - bw / 2 - 6, box.y + box.h - 10, badge, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+    }
+    pen.restore()
+  }
+
+  function commentCard(pen, box, who, line1, line2, color, alpha) {
+    if (alpha <= 0) return
+    pen.save()
+    pen.globalAlpha *= alpha
+    pen.fillStyle = '#fff9df'
+    pen.strokeStyle = rgba(DEEP, 0.65)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.roundRect(box.x, box.y, box.w, box.h, 4)
+    pen.fill()
+    pen.stroke()
+    pen.fillStyle = rgba(color, 1)
+    pen.fillRect(box.x, box.y + 4, 3, box.h - 8)
+    label(pen, box.x + 8, box.y + 16, who, 1, { size: 11, weight: 600, color })
+    label(pen, box.x + 8, box.y + 34, line1, 0.92, { size: 11, color: INK })
+    if (line2) label(pen, box.x + 8, box.y + 50, line2, 0.92, { size: 11, color: INK })
+    pen.restore()
+  }
+
+  function arrow(pen, a, b, go, color, width = 1.8, dash = []) {
+    if (go <= 0) return
+    const mx = (a[0] + b[0]) / 2
+    const my = (a[1] + b[1]) / 2
+    const dx = b[0] - a[0]
+    const dy = b[1] - a[1]
+    const len = Math.hypot(dx, dy) || 1
+    const cx = mx - dy * 0.1
+    const cy = my + dx * 0.1
+    const pt = (t) => [(1 - t) ** 2 * a[0] + 2 * t * (1 - t) * cx + t * t * b[0], (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * cy + t * t * b[1]]
+    pen.save()
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.setLineDash(dash)
+    pen.beginPath()
+    for (let i = 0; i <= 20; i++) pen[i ? 'lineTo' : 'moveTo'](...pt((go * i) / 20))
+    pen.stroke()
+    pen.setLineDash([])
+    if (go > 0.85) {
+      const p1 = pt(go - 0.04)
+      const p2 = pt(go)
+      const ang = Math.atan2(p2[1] - p1[1], p2[0] - p1[0])
+      pen.fillStyle = color
+      pen.beginPath()
+      pen.moveTo(p2[0], p2[1])
+      pen.lineTo(p2[0] - 7 * Math.cos(ang - 0.45), p2[1] - 7 * Math.sin(ang - 0.45))
+      pen.lineTo(p2[0] - 7 * Math.cos(ang + 0.45), p2[1] - 7 * Math.sin(ang + 0.45))
+      pen.closePath()
+      pen.fill()
+    }
+    pen.restore()
+  }
+
+  /* ---- 메인 그리기 ---- */
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, folder, old, desk, official, jyaCard, jyaNote, ksmCard, lhjCard, archived } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const come = phase(time, 0, 0.7)
+
+    // 1. Dropbox 공식 폴더 트레이
+    pen.save()
+    pen.globalAlpha = come
+    folderTray(pen, folder, 'paper_ASD_WGS_2024/', { accent: TEAL, tabW: 176 })
+    label(pen, folder.x + folder.w - 8, folder.y + 14, view.L('공유 폴더', 'Shared'), 0.8, { size: 11, weight: 600, align: 'right', color: TEAL })
+
+    // 2. old/ 아카이브 트레이
+    folderTray(pen, old, 'old/', { accent: GREY, tabW: 68, fill: 'rgba(255,255,255,0.45)' })
+    label(pen, old.x + 80, old.y + 14, view.L('이전 버전 보관', 'Previous versions'), 0.8, { size: 11, color: GREY })
+
+    // 3. 오른쪽 협업 검토 영역
+    pen.fillStyle = 'rgba(255,255,255,0.46)'
+    pen.strokeStyle = rgba(INK, 0.16)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.roundRect(desk.x, desk.y, desk.w, desk.h, 8)
+    pen.fill()
+    pen.stroke()
+    label(pen, desk.x + 12, desk.y + 18, view.L('공동저자 검토 (Track Changes 켜짐)', 'Coauthor review (Track Changes ON)'), 0.9, { size: 11.5, weight: 600, color: INK })
+    pen.restore()
+
+    // 공식 원고 상태 계산 (v1.0 -> v1.1 -> v1.2)
+    const isV11 = time >= T_ACC + 1.2
+    const isV12 = time >= T_MRG + 1.4
+    const curFile = isV12 ? 'Main_v1.2.docx' : isV11 ? 'Main_v1.1.docx' : 'Main_v1.0.docx'
+    const curBadge = view.L('공식 최신본', 'Official')
+    const officialFlash = Math.max(lit(time, T_ACC + 0.8, T_ACC + 2.4), lit(time, T_MRG + 1.0, T_MRG + 2.6))
+    // Accept 직전 공식 시트에 잠시 수정선 보였다가 깨끗이 정리되는 연출
+    const reviewingJya = lit(time, T_ACC - 0.1, T_ACC + 1.0)
+    const reviewingPar = lit(time, T_MRG - 0.1, T_MRG + 1.2)
+    wordDoc(pen, official, {
+      file: curFile,
+      badge: curBadge,
+      badgeColor: TEAL,
+      redline: Math.max(reviewingJya, reviewingPar),
+      redColor: reviewingPar > reviewingJya ? BLUE : CORAL,
+      lines: narrow ? 7 : 9,
+      highlight: officialFlash,
+      alpha: come,
+      compact: narrow,
+    })
+
+    // 공식 폴더 우측 규칙 요약 배지 (이니셜 없음 / 수정선 0 / 해결 코멘트 삭제)
+    const ruleX = official.x + official.w + 10
+    const ruleY = official.y + 14
+    const rules = [
+      [view.L('이니셜 없음', 'No initials'), TEAL],
+      [view.L('Accept 완료', 'All accepted'), GREEN],
+      [view.L('코멘트 정리', 'Clean notes'), TEAL],
+    ]
+    const ruleOn = phase(time, T_ACC + 1.3, T_ACC + 1.9)
+    rules.forEach(([txt, col], i) => {
+      const y = ruleY + i * (narrow ? 32 : 38)
+      pen.save()
+      pen.globalAlpha = ruleOn
+      pen.fillStyle = rgba(col, 0.12)
+      pen.beginPath()
+      pen.roundRect(ruleX, y, folder.x + folder.w - ruleX - 10, 24, 5)
+      pen.fill()
+      label(pen, ruleX + 7, y + 16, txt, 1, { size: 11, weight: 600, color: col })
+      pen.restore()
+    })
+
+    // ---- 사이클 1: 지도교수 JYA 검토 ----
+    const jyaIn = phase(time, T_JYA, T_JYA + 0.9)
+    const jyaDim = 1 - 0.55 * phase(time, T_ACC + 2.0, T_ACC + 2.6)
+    const jyaActive = lit(time, T_JYA + 0.6, T_ACC + 0.4)
+    if (jyaIn > 0) {
+      label(pen, jyaCard.x, jyaCard.y - 7, view.L('1회차: 지도교수(JYA) 수정', 'Round 1: PI (JYA) edits'), jyaIn * jyaDim, { size: 11.5, weight: 600, color: CORAL })
+      wordDoc(pen, jyaCard, {
+        file: 'v1.0.1_JYA.docx',
+        badge: 'JYA',
+        badgeColor: CORAL,
+        redline: phase(time, T_JYA + 1.0, T_JYA + 2.2),
+        redColor: CORAL,
+        lines: narrow ? 4 : 6,
+        highlight: jyaActive,
+        alpha: jyaIn * jyaDim,
+        compact: narrow,
+      })
+      const noteOn = phase(time, T_JYA + 2.2, T_JYA + 2.8) * (1 - phase(time, T_ACC + 0.9, T_ACC + 1.4))
+      commentCard(
+        pen, jyaNote, 'JYA',
+        view.L('문장 불명확', 'Clarify text'),
+        view.L('수정 요청', 'Revise line'),
+        CORAL, noteOn
+      )
+      // 해결됨 체크 표시(잠깐 떴다 사라짐)
+      const solved = lit(time, T_ACC + 0.4, T_ACC + 1.1)
+      if (solved > 0) {
+        label(pen, jyaNote.x + jyaNote.w / 2, jyaNote.y + jyaNote.h - 10, view.L('해결 후 삭제', 'Resolved'), solved, { size: 11, weight: 600, align: 'center', color: TEAL })
+      }
+    }
+
+    // ---- 사이클 2: 공동저자 KSM & LHJ 병렬 검토 ----
+    const parIn = phase(time, T_PAR, T_PAR + 0.9)
+    const parDim = 1 - 0.5 * phase(time, T_MRG + 2.2, T_MRG + 2.8)
+    const parActive = lit(time, T_PAR + 0.6, T_MRG + 0.5)
+    if (parIn > 0) {
+      label(pen, ksmCard.x, ksmCard.y - 7, view.L('2회차: 공동저자 병렬 검토', 'Round 2: Parallel coauthor review'), parIn * parDim, { size: 11.5, weight: 600, color: BLUE })
+      wordDoc(pen, ksmCard, {
+        file: 'v1.1.1_KSM',
+        badge: 'KSM',
+        badgeColor: BLUE,
+        redline: phase(time, T_PAR + 1.0, T_PAR + 2.2),
+        redColor: BLUE,
+        lines: narrow ? 4 : 6,
+        highlight: parActive,
+        alpha: parIn * parDim,
+        compact: true,
+      })
+      wordDoc(pen, lhjCard, {
+        file: 'v1.1.2_LHJ',
+        badge: 'LHJ',
+        badgeColor: PURPLE,
+        redline: phase(time, T_PAR + 1.4, T_PAR + 2.6),
+        redColor: PURPLE,
+        lines: narrow ? 4 : 6,
+        highlight: parActive,
+        alpha: parIn * parDim,
+        compact: true,
+      })
+    }
+
+    // ---- 폴더 <-> 검토 화살표 ----
+    if (narrow) {
+      const a1 = [official.x + 70, folder.y + folder.h]
+      const b1 = [official.x + 70, desk.y]
+      arrow(pen, a1, b1, phase(time, T_JYA - 0.4, T_JYA + 0.3), rgba(CORAL, 0.75 * jyaDim))
+      const back1Go = phase(time, T_ACC - 0.5, T_ACC + 0.2)
+      const back1A = 1 - 0.5 * phase(time, T_PAR, T_PAR + 0.5)
+      if (back1Go > 0) arrow(pen, [b1[0] + 24, b1[1]], [a1[0] + 24, a1[1]], back1Go, rgba(DEEP, 0.85 * back1A))
+      // 2회차 화살표는 오른쪽 바깥 여백을 따라 깔끔히 연결 (JYA 카드 관통 방지)
+      const g2 = phase(time, T_PAR - 0.4, T_PAR + 0.3)
+      if (g2 > 0) {
+        pen.save()
+        pen.strokeStyle = rgba(BLUE, 0.7 * parDim * g2)
+        pen.lineWidth = 1.6
+        pen.beginPath()
+        pen.moveTo(folder.x + folder.w - 14, folder.y + folder.h)
+        pen.lineTo(folder.x + folder.w - 14, desk.y + 150)
+        pen.lineTo(lhjCard.x + lhjCard.w - 18, desk.y + 150)
+        pen.lineTo(lhjCard.x + lhjCard.w - 18, lhjCard.y - 3)
+        pen.stroke()
+        pen.restore()
+      }
+      const back2 = phase(time, T_MRG - 0.5, T_MRG + 0.2)
+      if (back2 > 0) {
+        arrow(pen, [official.x + 122, desk.y], [official.x + 122, folder.y + folder.h], back2, rgba(TEAL, 0.9))
+      }
+    } else {
+      const a1 = [folder.x + folder.w, official.y + 62]
+      const b1 = [jyaCard.x - 4, jyaCard.y + 46]
+      arrow(pen, a1, b1, phase(time, T_JYA - 0.4, T_JYA + 0.3), rgba(CORAL, 0.75 * jyaDim))
+      const back1Go = phase(time, T_ACC - 0.5, T_ACC + 0.2)
+      const back1A = 1 - 0.5 * phase(time, T_PAR, T_PAR + 0.5)
+      if (back1Go > 0) arrow(pen, [b1[0], b1[1] + 20], [a1[0], a1[1] + 20], back1Go, rgba(DEEP, 0.85 * back1A))
+      const a2 = [folder.x + folder.w, official.y + 150]
+      const b2 = [ksmCard.x - 4, ksmCard.y + 52]
+      arrow(pen, a2, b2, phase(time, T_PAR - 0.4, T_PAR + 0.3), rgba(BLUE, 0.75 * parDim))
+      const back2 = phase(time, T_MRG - 0.5, T_MRG + 0.2)
+      if (back2 > 0) arrow(pen, [b2[0], b2[1] + 20], [a2[0], a2[1] + 20], back2, rgba(TEAL, 0.9))
+    }
+
+    // ---- old/ 폴더로 이동하는 구버전 카드들 ----
+    for (const a of archived) {
+      const t = clamp((time - a.at) / 0.85)
+      if (t <= 0) continue
+      const e = phase(t, 0, 1)
+      const cx = mix(a.from[0] - a.w / 2, a.x, e)
+      const cy = mix(a.from[1] - a.h / 2, a.y, e)
+      pen.save()
+      pen.globalAlpha = phase(t, 0, 0.25)
+      sheet(pen, { x: cx, y: cy, w: a.w, h: a.h }, 2, 6)
+      pen.fillStyle = rgba(a.color, 0.16)
+      pen.fillRect(cx, cy, a.w, 16)
+      label(pen, cx + a.w / 2, cy + 12, a.tag, 1, { size: 11, weight: 600, align: 'center', font: MONO, color: INK })
+      for (let r = 0; r < 3; r++) {
+        pen.fillStyle = rgba(INK, 0.25)
+        pen.fillRect(cx + 7, cy + 24 + 8 * r, a.w - 14 - (r === 2 ? 12 : 0), 2.2)
+      }
+      if (a.sub) {
+        pen.fillStyle = rgba(a.color, 0.92)
+        pen.beginPath()
+        pen.roundRect(cx + 8, cy + a.h - 20, a.w - 16, 15, 7)
+        pen.fill()
+        label(pen, cx + a.w / 2, cy + a.h - 9, a.sub, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+      }
+      pen.restore()
+    }
+
+    // 최종 정리 강조
+    const doneA = phase(time, T_DONE, T_DONE + 0.6)
+    if (doneA > 0) {
+      label(pen, old.x + old.w - 10, old.y + 14, view.L('5건 보관됨', '5 archived'), doneA, { size: 11, weight: 600, align: 'right', color: GREY })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 662] : [722, 470]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_JYA) return L('1저자가 Dropbox 논문 폴더에 공식 초안 v1.0을 올린다. 폴더 최상위에는 현재 작업 중인 최신 파일만 둔다.', 'The first author places draft v1.0 in the shared Dropbox paper folder. Only active latest files stay at the top level.')
+      if (time < T_ACC) return L('지도교수(JYA)가 Track Changes를 켜고 수정선과 코멘트를 남긴 뒤 본인 이니셜을 붙여 v1.0.1_JYA로 저장한다.', 'The advisor turns on Track Changes, adds edits and a margin comment, and saves the file as v1.0.1_JYA.')
+      if (time < T_PAR) return L('1저자가 수정사항을 수락하고 해결된 코멘트와 이니셜을 지워 공식 v1.1을 만든다. 이전 두 파일은 old 폴더로 옮긴다.', 'The first author accepts edits, removes resolved comments and initials to publish v1.1, and moves older files into old/.')
+      if (time < T_MRG) return L('이어 공동저자 KSM과 LHJ가 v1.1을 각자 Track Changes로 검토해 v1.1.1_KSM과 v1.1.2_LHJ로 저장한다.', 'Two coauthors then review v1.1 in parallel with Track Changes, saving v1.1.1_KSM and v1.1.2_LHJ.')
+      if (time < T_DONE) return L('1저자가 두 사람의 피드백을 한 파일로 통합하고 이니셜을 떼어 깨끗한 v1.2를 올리며 구버전을 old 폴더에 정리한다.', 'The first author merges both reviews into a single clean v1.2 without initials and archives all prior versions in old/.')
+      return L('이니셜 없는 파일 하나만 공식 최신본으로 남고, 모든 검토 이력은 old 폴더에 차곡차곡 쌓인다.', 'One clean file without initials stays as the official latest draft while every past copy is archived in old/.')
+    },
+    alt: ({ L }) =>
+      L(
+        'Dropbox 논문 폴더의 v1.0 원고를 지도교수 JYA가 Track Changes로 수정해 v1.0.1_JYA로 저장하고, 1저자가 반영해 v1.1을 올리며 구버전을 old 폴더로 옮긴다. 이어 공동저자 KSM과 LHJ의 병렬 검토본을 하나로 통합해 깨끗한 v1.2를 완성하고 5개 구버전을 old 폴더에 보관하는 과정.',
+        'Manuscript v1.0 in a Dropbox folder is reviewed by JYA with Track Changes as v1.0.1_JYA, merged into official v1.1 with old copies moved to old/, then reviewed in parallel by KSM and LHJ and consolidated into clean v1.2 with all five earlier versions archived in old/.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

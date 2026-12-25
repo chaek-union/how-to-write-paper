@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results 문장 분리, 문단 재배치와 Figure 번호 동기화</title>
+</head>
+<body>
+<noscript><img src="ch04-results-separation-sync.png" alt="초안에서 과정 서술이 Methods로 분리되고 Results 문단이 Topic Sentence 흐름에 따라 재배치되며 연결된 Fig. 1~4 번호가 함께 정렬된 모습" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 4장. Results에서 Methods 분리 -> Topic Sentence 점검 및 문단 재배치 -> Figure 번호 자동 동기화.
+ *
+ * Song et al. 2024 NSCLC multiomics subtypes 사례를 바탕으로, 분석 순서대로 섞인 초안에서
+ * 과정 서술(we performed NMF..., we processed...)이 왼쪽 Methods 시트로 분리된다.
+ * 이어 노란 형광 스캐너가 Results 각 문단 카드의 첫 문장(Topic Sentence)만 훑어 논리적 도약을
+ * 찾아내고, 문단 카드를 Subtypes 중심 흐름(1. 다섯 서브타입 -> 2. Subtype 4 예후 -> 3. 세포·WGD ->
+ * 4. 면역 환경)으로 재배치한다. 문단 순서가 바뀌는 즉시 오른쪽 연결 Figure 카드와 본문 (Fig. N)
+ * 번호가 1:1 순서로 동기화된다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const PURPLE = [150, 112, 168]
+  const GREY = [112, 126, 130]
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const blend = (a, b, t) => a.map((v, i) => mix(v, b[i], t))
+
+  // 시각(초)
+  const T_SEP1 = 3.2   // 1번 과정 문장 Methods로 분리
+  const T_SEP2 = 6.2   // 2번 과정 문장 Methods로 분리
+  const T_SCAN = 10.6  // Topic Sentence 스캔 (4개 문단 훑기)
+  const T_MOVE = 17.8  // 문단 재배치 + Figure 카드 이동
+  const T_RENUM = 22.8 // Fig 번호 1:1 재정렬
+  const T_DONE = 27.0
+  const END = 31.5
+
+  let P
+
+  function setup(view) {
+    const { narrow, L } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 656 : 470
+
+    const meth = narrow ? { x: 10, y: 26, w: 330, h: 112 } : { x: 16, y: 34, w: 184, h: 420 }
+    const res = narrow ? { x: 10, y: 162, w: 214, h: 482 } : { x: 214, y: 34, w: 286, h: 420 }
+    const figs = narrow ? { x: 232, y: 162, w: 108, h: 482 } : { x: 514, y: 34, w: 192, h: 420 }
+
+    const slotY0 = res.y + (narrow ? 34 : 38)
+    const slotH = narrow ? 102 : 84
+    const slotGap = narrow ? 9 : 10
+    const slotY = [0, 1, 2, 3].map((i) => slotY0 + i * (slotH + slotGap))
+
+    // 4개 문단 카드: 초기 순서 [0, 3, 1, 2] -> 최종 순서 [0, 1, 2, 3]
+    const cards = [
+      {
+        id: 0,
+        initSlot: 0,
+        finalSlot: 0,
+        initFig: 1,
+        finalFig: 1,
+        color: TEAL,
+        plot: 'cluster',
+        topic: L('5개 multiomics 서브타입을 규명했다.', 'We identified five multiomics subtypes.'),
+        figTitle: L('5개 서브타입 군집', 'Five subtypes'),
+        proc: {
+          at: T_SEP1,
+          text: L('NMF 군집 분석을 수행했다 (performed)', 'We performed NMF clustering...'),
+          short: L('NMF 군집 분석 수행 (performed)', 'We performed NMF clustering'),
+        },
+      },
+      {
+        id: 1,
+        initSlot: 2,
+        finalSlot: 1,
+        initFig: 3,
+        finalFig: 2,
+        color: CORAL,
+        plot: 'survival',
+        topic: L('Subtype 4는 예후 불량과 전이가 잦다.', 'Subtype 4 shows poor prognosis and metastasis.'),
+        figTitle: L('Subtype 4 생존율', 'Subtype 4 survival'),
+        proc: null,
+      },
+      {
+        id: 2,
+        initSlot: 3,
+        finalSlot: 2,
+        initFig: 4,
+        finalFig: 3,
+        color: BLUE,
+        plot: 'cells',
+        topic: L('다섯 서브타입의 세포 구성과 WGD가 달랐다.', 'Cell landscape and WGD differed by subtype.'),
+        figTitle: L('세포 구성과 WGD', 'Cells & WGD'),
+        proc: null,
+      },
+      {
+        id: 3,
+        initSlot: 1,
+        finalSlot: 3,
+        initFig: 2,
+        finalFig: 4,
+        color: PURPLE,
+        plot: 'immune',
+        topic: L('서브타입별 면역 환경과 신항원이 분화했다.', 'Immune clusters and neoantigens diverged.'),
+        figTitle: L('면역 환경 히트맵', 'Immune heatmap'),
+        proc: {
+          at: T_SEP2,
+          text: L('인산화와 아세틸화 데이터를 통합 처리했다', 'We integrated phosphoproteomic data...'),
+          short: L('인산화와 아세틸화 데이터 처리', 'We processed proteomic data'),
+        },
+      },
+    ]
+
+    // Methods 착지 슬롯
+    const methSlots = narrow
+      ? [
+          { x: meth.x + 10, y: meth.y + 34, w: 310, h: 32 },
+          { x: meth.x + 10, y: meth.y + 72, w: 310, h: 32 },
+        ]
+      : [
+          { x: meth.x + 10, y: meth.y + 72, w: 164, h: 66 },
+          { x: meth.x + 10, y: meth.y + 150, w: 164, h: 66 },
+        ]
+
+    P = { W, H, narrow, meth, res, figs, slotY, slotH, cards, methSlots, font: view.font }
+  }
+
+  /* ---- 그리는 도구 ---- */
+
+  function label(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function sheet(pen, { x, y, w, h }, r = 3, blur = 12) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.17)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function wrap(pen, str, maxW, fontSpec) {
+    pen.font = fontSpec
+    const words = str.split(' ')
+    const lines = ['']
+    for (const w of words) {
+      const next = lines.at(-1) ? lines.at(-1) + ' ' + w : w
+      if (pen.measureText(next).width > maxW && lines.at(-1)) lines.push(w)
+      else lines[lines.length - 1] = next
+    }
+    return lines
+  }
+
+  const lit = (time, a, b) => phase(time, a, a + 0.25) * (1 - phase(time, b, b + 0.35))
+
+  /** 미니 Figure 시각화 (서브타입 군집 / 생존곡선 / 세포 막대 / 면역 히트맵) */
+  function drawMiniPlot(pen, x, y, w, h, kind, color) {
+    pen.fillStyle = '#f4f7f7'
+    pen.fillRect(x, y, w, h)
+    pen.strokeStyle = rgba(INK, 0.45)
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.moveTo(x + 4, y + 3)
+    pen.lineTo(x + 4, y + h - 4)
+    pen.lineTo(x + w - 3, y + h - 4)
+    pen.stroke()
+
+    if (kind === 'cluster') {
+      const pts = [[0.22, 0.3, TEAL], [0.28, 0.4, TEAL], [0.55, 0.72, CORAL], [0.64, 0.65, CORAL], [0.78, 0.32, BLUE], [0.42, 0.25, PURPLE]]
+      pts.forEach(([px, py, c]) => {
+        pen.fillStyle = rgba(c, 0.85)
+        pen.beginPath()
+        pen.arc(x + 6 + px * (w - 12), y + h - 6 - py * (h - 10), 2.5, 0, Math.PI * 2)
+        pen.fill()
+      })
+    } else if (kind === 'survival') {
+      const drawCurve = (vals, col) => {
+        pen.strokeStyle = rgba(col, 0.9)
+        pen.lineWidth = 1.4
+        pen.beginPath()
+        vals.forEach((v, i) => {
+          const sx = x + 6 + (i / (vals.length - 1)) * (w - 12)
+          const sy = y + 6 + (1 - v) * (h - 12)
+          pen[i ? 'lineTo' : 'moveTo'](sx, sy)
+        })
+        pen.stroke()
+      }
+      drawCurve([1, 0.96, 0.9, 0.86, 0.82], TEAL)
+      drawCurve([1, 0.8, 0.56, 0.36, 0.22], CORAL)
+    } else if (kind === 'cells') {
+      const cols = [TEAL, CORAL, BLUE, PURPLE]
+      for (let i = 0; i < 4; i++) {
+        const bx = x + 8 + i * ((w - 16) / 4)
+        const bw = (w - 24) / 4
+        const h1 = (0.3 + 0.12 * i) * (h - 10)
+        const h2 = (0.5 - 0.08 * i) * (h - 10)
+        pen.fillStyle = rgba(cols[i % 2], 0.8)
+        pen.fillRect(bx, y + h - 5 - h1, bw, h1)
+        pen.fillStyle = rgba(cols[(i + 2) % 4], 0.72)
+        pen.fillRect(bx, y + h - 5 - h1 - h2, bw, h2)
+      }
+    } else {
+      const rows = 3
+      const cols = 5
+      const cw = (w - 12) / cols
+      const ch = (h - 10) / rows
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const v = ((r * 3 + c * 2) % 5) / 4
+          pen.fillStyle = rgba(v > 0.5 ? CORAL : BLUE, 0.25 + 0.65 * v)
+          pen.fillRect(x + 7 + c * cw, y + 4 + r * ch, cw - 1.5, ch - 1.5)
+        }
+      }
+    }
+  }
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, meth, res, figs, slotY, slotH, cards, methSlots } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const come = phase(time, 0, 0.7)
+    const moveE = phase(time, T_MOVE, T_MOVE + 2.6)
+    const renumE = phase(time, T_RENUM, T_RENUM + 1.2)
+
+    // ---- 1. Methods A4 시트 ----
+    pen.save()
+    pen.globalAlpha = come
+    sheet(pen, meth, 3)
+    label(pen, meth.x + 10, meth.y + 20, 'Methods', 1, { size: 13, weight: 700, font: SERIF })
+    label(pen, meth.x + meth.w - 10, meth.y + 19, view.L('과정 서술', 'Process'), 0.78, { size: 11, weight: 600, align: 'right', color: GREY })
+    if (!narrow) {
+      // 기존 방법 줄(배경)
+      for (let i = 0; i < 6; i++) {
+        pen.fillStyle = rgba(INK, 0.16)
+        pen.fillRect(meth.x + 12, meth.y + 240 + i * 16, (meth.w - 24) * (i === 5 ? 0.55 : 0.92), 3)
+      }
+    }
+    pen.restore()
+    label(pen, meth.x + 1, meth.y - 8, view.L('Methods 원고', 'Methods sheet'), come, { size: 12, weight: 600 })
+
+    // ---- 2. Results A4 프레임 ----
+    pen.save()
+    pen.globalAlpha = come
+    sheet(pen, res, 3)
+    label(pen, res.x + 12, res.y + 22, 'Results', 1, { size: 13, weight: 700, font: SERIF })
+    const resTag = time >= T_MOVE + 2.2 ? view.L('논리 순서 정렬', 'Logical flow') : view.L('발견 중심', 'Findings')
+    label(pen, res.x + res.w - 12, res.y + 21, resTag, 0.9, { size: 11, weight: 600, align: 'right', color: TEAL })
+    pen.restore()
+    label(pen, res.x + 1, res.y - 8, view.L('Results 원고', 'Results draft'), come, { size: 12, weight: 600 })
+
+    // ---- 3. Figure 보관 랙 상단 이름 ----
+    const doneA = phase(time, T_DONE, T_DONE + 0.6)
+    const figLblA = narrow ? come * (1 - doneA) : come
+    label(pen, figs.x + 1, figs.y - 8, view.L('연결 Figure', 'Linked Figures'), figLblA, { size: 12, weight: 600 })
+
+    // 카드 y 위치 계산
+    const cardY = (c) => mix(slotY[c.initSlot], slotY[c.finalSlot], moveE)
+    // 초기에는 Figure도 초기 순서대로 배치하되, 문단이 바뀔 때 Figure 카드도 함께 이동하고 번호를 재정렬
+    const figY = (c) => mix(slotY[c.initSlot], slotY[c.finalSlot], phase(time, T_MOVE + 0.5, T_MOVE + 3.0))
+
+    // ---- 4. 문단 <-> Figure 연결선 ----
+    cards.forEach((c) => {
+      const cy = cardY(c) + slotH / 2
+      const fy = figY(c) + slotH / 2
+      const ax = res.x + res.w - 4
+      const bx = figs.x + 2
+      const hot = lit(time, T_RENUM - 0.3, T_RENUM + 2.4)
+      pen.strokeStyle = hot > 0 ? rgba(DEEP, 0.85) : rgba(c.color, 0.5 * come)
+      pen.lineWidth = hot > 0 ? 2 : 1.3
+      pen.beginPath()
+      pen.moveTo(ax, cy)
+      pen.bezierCurveTo((ax + bx) / 2, cy, (ax + bx) / 2, fy, bx, fy)
+      pen.stroke()
+    })
+
+    // ---- 5. 4개 문단 카드 (Topic Sentence + 본문 + 인용 배지) ----
+    const cardX = res.x + 10
+    const cardW = res.w - 20
+    const fSize = narrow ? 11 : 11.5
+    const fSpec = `600 ${fSize}px ${P.font}`
+
+    // 스캔 순서: 초기 슬롯 0 -> 1 -> 2 -> 3
+    const scanOrder = [0, 3, 1, 2]
+    cards.forEach((c) => {
+      const y = cardY(c)
+      const sIdx = scanOrder.indexOf(c.id)
+      const scanAt = T_SCAN + sIdx * 1.45
+      const scanning = lit(time, scanAt, scanAt + 1.25)
+      const jumpWarn = c.id === 3 && lit(time, T_SCAN + 1.5, T_MOVE + 0.4)
+      const moved = c.initSlot !== c.finalSlot && lit(time, T_MOVE, T_MOVE + 2.6)
+
+      pen.save()
+      pen.globalAlpha = come
+      if (moved > 0) {
+        pen.fillStyle = rgba(MARK, 0.55 * moved)
+        pen.beginPath()
+        pen.roundRect(cardX - 3, y - 3, cardW + 6, slotH + 6, 6)
+        pen.fill()
+      }
+      sheet(pen, { x: cardX, y, w: cardW, h: slotH }, 4, moved > 0 ? 14 : 6)
+
+      // 좌측 역할 색 막대
+      pen.fillStyle = rgba(c.color, 0.9)
+      pen.beginPath()
+      pen.roundRect(cardX, y, 4, slotH, [4, 0, 0, 4])
+      pen.fill()
+
+      // 1번째 줄: Topic Sentence (형광 스캔)
+      const tx = cardX + 10
+      const tw = cardW - 18
+      const lines = wrap(pen, c.topic, tw, fSpec)
+      if (scanning > 0) {
+        const sw = phase(time, scanAt, scanAt + 0.5)
+        pen.fillStyle = rgba(MARK, 0.72 * scanning)
+        pen.fillRect(tx - 2, y + 6, (tw + 4) * sw, lines.length * 15 + 4)
+      }
+      lines.slice(0, 2).forEach((ln, li) => {
+        label(pen, tx, y + 19 + li * 15, ln, 1, { size: fSize, weight: 600, color: INK })
+      })
+
+      // 논리 도약 경고 배지 (좌하단에 두어 우하단 (Fig. 2)와 절대 겹치지 않게 함)
+      if (jumpWarn > 0) {
+        const warn = view.L('순서 도약!', 'Out of order')
+        pen.font = `600 11px ${P.font}`
+        const ww = pen.measureText(warn).width + 12
+        pen.fillStyle = rgba(CORAL, jumpWarn)
+        pen.beginPath()
+        pen.roundRect(cardX + 10, y + slotH - 22, ww, 17, 8)
+        pen.fill()
+        label(pen, cardX + 10 + ww / 2, y + slotH - 10, warn, jumpWarn, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+      }
+
+      // 중간 줄: 발견 세부 바 (또는 아직 분리 전인 과정 서술 띠)
+      const bodyY = y + (lines.length > 1 ? 45 : 34)
+      const hasProc = c.proc && time < c.proc.at + 0.5
+      if (hasProc) {
+        const pHot = lit(time, c.proc.at - 0.8, c.proc.at + 0.4)
+        pen.fillStyle = pHot > 0 ? rgba(MARK, 0.85) : rgba(CORAL, 0.16)
+        pen.beginPath()
+        pen.roundRect(tx - 2, bodyY - 2, tw + 2, 18, 3)
+        pen.fill()
+        label(pen, tx + 2, bodyY + 11, narrow ? c.proc.short : c.proc.text, 0.95, { size: 11, weight: 600, color: CORAL })
+      } else {
+        pen.fillStyle = rgba(INK, 0.24)
+        pen.fillRect(tx, bodyY + 2, tw * 0.88, 2.5)
+        pen.fillRect(tx, bodyY + 10, tw * 0.62, 2.5)
+      }
+
+      // 우하단 본문 인용 배지 (Fig. N)
+      const figNum = time >= T_RENUM + 0.5 ? c.finalFig : c.initFig
+      const numFlash = c.initFig !== c.finalFig ? lit(time, T_RENUM, T_RENUM + 2.2) : 0
+      const citeTxt = `(Fig. ${figNum})`
+      pen.font = `600 11px ${MONO}`
+      const cw = pen.measureText(citeTxt).width + 10
+      const cx = cardX + cardW - cw - 8
+      const cy = y + slotH - 22
+      pen.fillStyle = numFlash > 0 ? rgba(MARK, 0.9) : rgba(c.color, 0.14)
+      pen.beginPath()
+      pen.roundRect(cx, cy, cw, 17, 8)
+      pen.fill()
+      label(pen, cx + cw / 2, cy + 12, citeTxt, 1, { size: 11, weight: 600, align: 'center', font: MONO, color: numFlash > 0 ? INK : c.color })
+      pen.restore()
+    })
+
+    // ---- 6. 분리되어 Methods로 날아가는 과정 문장 카드 2개 ----
+    const procs = [cards[0], cards[3]]
+    procs.forEach((c, idx) => {
+      const t = clamp((time - c.proc.at) / 1.1)
+      if (t <= 0) return
+      const e = phase(t, 0, 1)
+      const dst = methSlots[idx]
+      const sx = cardX + 8
+      const sy = slotY[c.initSlot] + 38
+      const x = mix(sx, dst.x, e)
+      const y = mix(sy, dst.y, e) - (narrow ? 12 : 16) * Math.sin(Math.PI * e)
+      const w = mix(cardW - 16, dst.w, e)
+      const h = mix(22, dst.h, e)
+      const fresh = 1 - phase(time, c.proc.at + 1.5, c.proc.at + 2.6)
+      pen.save()
+      pen.fillStyle = fresh > 0 ? '#fff7d4' : '#f4f8f8'
+      pen.strokeStyle = fresh > 0 ? rgba(DEEP, 0.9) : rgba(TEAL, 0.45)
+      pen.lineWidth = 1.1
+      pen.beginPath()
+      pen.roundRect(x, y, w, h, 4)
+      pen.fill()
+      pen.stroke()
+      if (narrow || e < 0.7) {
+        label(pen, x + 8, y + (h > 28 ? 20 : 15), c.proc.text, 0.95, { size: 11, weight: 600, color: fresh > 0 ? INK : TEAL })
+      } else {
+        const lines = wrap(pen, c.proc.text, w - 14, `600 11px ${P.font}`)
+        lines.slice(0, 3).forEach((ln, li) => label(pen, x + 7, y + 20 + li * 16, ln, 0.95, { size: 11, weight: 600, color: fresh > 0 ? INK : TEAL }))
+      }
+      pen.restore()
+    })
+
+    // ---- 7. 오른쪽 멀티패널 Figure 카드 4장 ----
+    cards.forEach((c) => {
+      const y = figY(c)
+      const numFlash = c.initFig !== c.finalFig ? lit(time, T_RENUM, T_RENUM + 2.2) : 0
+      const figNum = time >= T_RENUM + 0.5 ? c.finalFig : c.initFig
+      pen.save()
+      pen.globalAlpha = come
+      if (numFlash > 0) {
+        pen.fillStyle = rgba(MARK, 0.68 * numFlash)
+        pen.beginPath()
+        pen.roundRect(figs.x - 3, y - 3, figs.w + 6, slotH + 6, 6)
+        pen.fill()
+      }
+      sheet(pen, { x: figs.x, y, w: figs.w, h: slotH }, 4, 8)
+      // 번호 배지
+      const badge = `Fig. ${figNum}`
+      pen.fillStyle = numFlash > 0 ? rgba(DEEP, 1) : rgba(c.color, 0.92)
+      pen.beginPath()
+      pen.roundRect(figs.x + 6, y + 6, 48, 18, 4)
+      pen.fill()
+      label(pen, figs.x + 30, y + 19, badge, 1, { size: 11, weight: 700, align: 'center', font: MONO, color: [255, 255, 255] })
+      if (!narrow) {
+        label(pen, figs.x + 60, y + 19, c.figTitle, 0.9, { size: 11, weight: 600, color: INK })
+      }
+      drawMiniPlot(pen, figs.x + 6, y + 28, figs.w - 12, slotH - 34, c.plot, c.color)
+      pen.restore()
+    })
+
+    // 최종 1:1 일치 배지
+    if (doneA > 0) {
+      const txt = view.L('1:1 순서 일치', '1:1 synced')
+      pen.font = `600 11px ${P.font}`
+      const bw = pen.measureText(txt).width + 12
+      const bx = narrow ? figs.x : figs.x + figs.w - bw
+      pen.fillStyle = rgba(TEAL, doneA)
+      pen.beginPath()
+      pen.roundRect(bx, figs.y - 23, bw, 18, 9)
+      pen.fill()
+      label(pen, bx + bw / 2, figs.y - 10, txt, doneA, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 656] : [722, 470]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_SEP1) return L('분석 순서대로 적은 Results 초안에는 과정 서술 문장이 섞여 있고, 문단과 Figure 순서도 논리 흐름과 어긋나 있다.', 'A draft written in analysis order mixes process sentences into Results and leaves paragraphs out of logical sequence.')
+      if (time < T_SCAN) return L('먼저 분석 과정을 설명하는 문장(performed, processed)을 뽑아 Methods 시트로 옮기고, Results에는 발견만 남긴다.', 'Process sentences move out to Methods so that Results keeps only the findings.')
+      if (time < T_MOVE) return L('각 문단의 첫 문장(Topic Sentence)만 차례로 훑어 보면, 2번 자리에 면역 분석이 뜬금없이 끼어든 논리 도약이 드러난다.', 'Scanning only each paragraph topic sentence reveals an abrupt jump where immune analysis interrupts the subtype narrative.')
+      if (time < T_RENUM) return L('문단 카드를 서브타입 중심 흐름(규명, Subtype 4 예후, 세포와 WGD, 면역 환경)으로 재배치하면 연결된 Figure도 함께 움직인다.', 'Reordering paragraphs around the central subtype arc moves the linked Figure cards right alongside them.')
+      return L('재배치 직후 본문 인용과 Figure 카드 번호를 Fig. 1부터 Fig. 4까지 순서대로 맞추어 1:1 일치를 완성한다.', 'Right after reordering, in-text citations and Figure cards renumber from Fig. 1 to Fig. 4 in strict 1:1 sync.')
+    },
+    alt: ({ L }) =>
+      L(
+        '뒤섞인 Results 초안에서 과정 서술 문장이 왼쪽 Methods 시트로 분리되고, 각 문단의 첫 문장(Topic Sentence)을 훑어 논리 도약을 찾은 뒤 문단 카드를 서브타입 흐름으로 재배치하자 오른쪽 연결된 Fig. 1부터 Fig. 4까지 번호가 1:1로 자동 동기화되는 과정.',
+        'Process sentences move from a mixed Results draft to Methods, a topic-sentence scan catches an out-of-order paragraph, and reordering the paragraphs moves and renumbers the linked Fig. 1 to Fig. 4 cards in 1:1 sync.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

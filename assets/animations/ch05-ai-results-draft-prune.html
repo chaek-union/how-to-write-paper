@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 초안 작성에서 과장 삭제와 Discussion 분리까지</title>
+</head>
+<body>
+<noscript><img src="ch05-ai-results-draft-prune.png" alt="연구자의 정량 메모로 AI 에이전트가 작성한 Results 초안에서 과장 부사를 지우고 해석과 총론을 Discussion으로 옮긴 뒤 정량 수치 배지로 최종본을 완성한 모습" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 5장. 연구자 정량 메모 -> AI 에이전트(robot) 영문 초안 생성 -> 과장 부사 삭제 & 해석/총론 Discussion 이관 -> 정량 수치 확정.
+ *
+ * 연구자가 4개 핵심 포인트 메모(Lineage 1, NEUROD6, FOXP2, Wnt FDR=4.79e-2)를 넘기면
+ * AI 에이전트(karpathy-wiki.html의 robot())가 영문 Results 초안을 작성한다. 초안 위에서
+ * 과장 부사(Notably, Surprisingly)는 취소선으로 지워지고, AI가 덧붙인 해석 절(suggesting...)과
+ * 상투적 요약 문단(Collectively, these results...)은 오른쪽 Discussion 시트로 옮겨진다.
+ * 간결해진 Results 최종본에 정량 수치 배지(FDR, RR, n, Fig. 2C)가 채워지며 마무리된다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const PURPLE = [150, 112, 168]
+  const GREY = [112, 126, 130]
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const MONO = 'ui-monospace, Menlo, Consolas, monospace'
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+
+  // 시각(초)
+  const T_READ = 2.6   // robot()이 연구자 메모를 읽고 초안 작성
+  const T_DRAFT = 6.2  // Results 초안 생성 완료
+  const T_FLAG = 10.6  // 3가지 AI 문제 패턴 표시
+  const T_CUT = 14.4   // 과장 부사(Notably, Surprisingly) 삭제
+  const T_MOVE = 17.8  // 해석 절 + 총론 문단 -> Discussion 이관
+  const T_NUM = 23.0   // 정량 수치 배지(FDR, RR, n) 확정
+  const T_DONE = 27.2
+  const END = 31.5
+
+  let P
+
+  function setup(view) {
+    const { narrow, L } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 656 : 470
+
+    const memo = narrow ? { x: 10, y: 26, w: 224, h: 152 } : { x: 16, y: 34, w: 184, h: 224 }
+    const agent = narrow ? [290, 96] : [108, 358]
+    const res = narrow ? { x: 10, y: 204, w: 330, h: 256 } : { x: 218, y: 34, w: 274, h: 420 }
+    const disc = narrow ? { x: 10, y: 482, w: 330, h: 162 } : { x: 510, y: 34, w: 196, h: 420 }
+
+    const bullets = [
+      L('1. Lineage 1: RG → ExN', '1. Lineage 1: RG → ExN'),
+      L('2. NEUROD6 일시 발현', '2. NEUROD6 transient'),
+      L('3. FOXP2 출생 후 발현', '3. FOXP2 postnatal'),
+      L('4. Wnt 경로 FDR=4.79×10⁻²', '4. Wnt FDR = 4.79×10⁻²'),
+    ]
+
+    const chips = [
+      'FDR = 4.79×10⁻²',
+      'RR = 2.0 (p=0.11)',
+      'n = 696 cases',
+      'Fig. 2C',
+    ]
+
+    P = { W, H, narrow, memo, agent, res, disc, bullets, chips, font: view.font }
+  }
+
+  /* ---- 그리는 도구 ---- */
+
+  function label(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function sheet(pen, { x, y, w, h }, r = 3, blur = 13) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.22)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function dotAt(pen, x, y, r, color) {
+    pen.fillStyle = rgba(color, 1)
+    pen.beginPath()
+    pen.arc(x, y, r, 0, Math.PI * 2)
+    pen.fill()
+  }
+
+  /** karpathy-wiki.html과 동일한 AI 에이전트 robot() 모양 */
+  function robot(pen, time, busy, view) {
+    const [x, y] = P.agent
+    const come = phase(time, 1.0, 1.8)
+    if (come <= 0) return
+    const sc = P.narrow ? 0.84 : 1
+    pen.save()
+    pen.globalAlpha = come
+    pen.translate(x, y + 1.5 * Math.sin(1.7 * time))
+    pen.scale(sc * (0.75 + 0.25 * come), sc * (0.75 + 0.25 * come))
+    if (busy > 0) {
+      pen.fillStyle = rgba(MARK, 0.42 * busy)
+      pen.beginPath()
+      pen.arc(0, 0, 39 + 2 * Math.sin(5 * time), 0, Math.PI * 2)
+      pen.fill()
+    }
+    pen.strokeStyle = rgba(TEAL, 1)
+    pen.lineWidth = 2
+    pen.beginPath()
+    pen.moveTo(0, -20)
+    pen.lineTo(0, -27)
+    pen.stroke()
+    dotAt(pen, 0, -29, 3, TEAL)
+    pen.fillStyle = rgba(TEAL, 1)
+    pen.beginPath()
+    pen.roundRect(-25, -20, 50, 38, 10)
+    pen.fill()
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(-19, -13, 38, 22, 7)
+    pen.fill()
+    const blink = Math.sin(time * 1.9) > 0.985 ? 0.15 : 1
+    pen.fillStyle = rgba(INK, 1)
+    for (const ex of [-8, 8]) {
+      pen.beginPath()
+      pen.ellipse(ex, -2, 2.7, 3.6 * blink, 0, 0, Math.PI * 2)
+      pen.fill()
+    }
+    pen.restore()
+    label(pen, x, y + (P.narrow ? 31 : 36), view.L('AI 에이전트', 'AI agent'), 0.92 * come, { size: 11.5, weight: 600, align: 'center' })
+  }
+
+  const lit = (time, a, b) => phase(time, a, a + 0.25) * (1 - phase(time, b, b + 0.4))
+
+  function paint(pen, time, view) {
+    const { W, H, narrow, memo, agent, res, disc, bullets, chips } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    const come = phase(time, 0, 0.7)
+    const draftIn = phase(time, T_DRAFT - 1.6, T_DRAFT + 0.8)
+    const flagOn = phase(time, T_FLAG, T_FLAG + 0.8)
+    const cutE = phase(time, T_CUT, T_CUT + 1.2)
+    const moveInterp = phase(time, T_MOVE, T_MOVE + 1.6)
+    const moveSumm = phase(time, T_MOVE + 1.6, T_MOVE + 3.2)
+    const numOn = phase(time, T_NUM, T_NUM + 2.2)
+
+    // ---- 1. 연구자 정량 메모 카드 ----
+    pen.save()
+    pen.globalAlpha = come
+    sheet(pen, memo, 3)
+    pen.fillStyle = rgba(TEAL, 0.12)
+    pen.beginPath()
+    pen.roundRect(memo.x, memo.y, memo.w, 24, [3, 3, 0, 0])
+    pen.fill()
+    label(pen, memo.x + 10, memo.y + 16, view.L('연구자 정량 메모', 'Quantitative notes'), 1, { size: 11.5, weight: 600, color: TEAL })
+
+    const bStep = narrow ? 29 : 44
+    bullets.forEach((b, i) => {
+      const by = memo.y + (narrow ? 42 : 48) + i * bStep
+      const scan = lit(time, T_READ + i * 0.7, T_READ + i * 0.7 + 0.9)
+      if (scan > 0) {
+        pen.fillStyle = rgba(MARK, 0.72 * scan)
+        pen.fillRect(memo.x + 6, by - 13, memo.w - 12, 20)
+      }
+      label(pen, memo.x + 10, by, b, 0.95, { size: 11.5, weight: 600, color: INK })
+    })
+    pen.restore()
+    label(pen, memo.x + 1, memo.y - 8, view.L('1단계: 메모 입력', 'Step 1: Bullet input'), come, { size: 12, weight: 600 })
+
+    // ---- 2. AI 에이전트 + 읽고 쓰는 노란 빔 ----
+    const busy = lit(time, T_READ - 0.2, T_DRAFT + 0.8)
+    if (busy > 0) {
+      pen.strokeStyle = rgba(MARK, 0.9 * busy)
+      pen.lineWidth = 3.5
+      pen.beginPath()
+      pen.moveTo(memo.x + (narrow ? memo.w : memo.w / 2), memo.y + (narrow ? memo.h / 2 : memo.h))
+      pen.lineTo(agent[0], agent[1])
+      pen.lineTo(res.x + (narrow ? res.w / 2 : 0), res.y + (narrow ? 0 : 210))
+      pen.stroke()
+    }
+    robot(pen, time, busy, view)
+
+    // ---- 3. 가운데 Results A4 시트 ----
+    pen.save()
+    pen.globalAlpha = phase(time, T_READ + 1.0, T_READ + 2.0)
+    sheet(pen, res, 3)
+    label(pen, res.x + 12, res.y + 22, 'Results', 1, { size: 13.5, weight: 700, font: SERIF })
+    const resState = time >= T_NUM + 1.0 ? view.L('최종본 (정량 중심)', 'Final (quantitative)') : view.L('AI 생성 초안', 'AI draft')
+    label(pen, res.x + res.w - 12, res.y + 21, resState, 0.95, { size: 11, weight: 600, align: 'right', color: time >= T_NUM + 1.0 ? TEAL : GREY })
+
+    const rx = res.x + 12
+    const rw = res.w - 24
+    const p1Y = res.y + (narrow ? 44 : 52)
+    const lGap = narrow ? 17 : 21
+
+    if (draftIn > 0) {
+      pen.save()
+      pen.globalAlpha *= draftIn
+
+      // 문단 1: 과장 부사(Notably, / Surprisingly,) 취소선 -> 소거 -> 문장 왼쪽 정렬 (겹침 없음)
+      const strikeE = phase(time, T_CUT, T_CUT + 0.6)
+      const fillerFade = 1 - phase(time, T_CUT + 0.65, T_CUT + 1.05)
+      const slideLeft = phase(time, T_CUT + 1.1, T_CUT + 1.65)
+      pen.font = `600 11.5px ${P.font}`
+      const advW = pen.measureText('Notably,').width
+      if (fillerFade > 0.01) {
+        if (flagOn > 0) {
+          pen.fillStyle = rgba(CORAL, 0.16 * flagOn * fillerFade)
+          pen.fillRect(rx - 2, p1Y - 12, advW + 4, 15)
+        }
+        label(pen, rx, p1Y, 'Notably,', 0.95 * fillerFade, { size: 11.5, weight: 600, color: flagOn > 0 ? CORAL : INK })
+        if (strikeE > 0) {
+          pen.strokeStyle = rgba(CORAL, 0.95 * fillerFade)
+          pen.lineWidth = 1.8
+          pen.beginPath()
+          pen.moveTo(rx - 2, p1Y - 4)
+          pen.lineTo(rx - 2 + (advW + 4) * strikeE, p1Y - 4)
+          pen.stroke()
+        }
+      }
+      const shiftX = mix(advW + 5, 0, slideLeft)
+      label(pen, rx + shiftX, p1Y, 'Lineage 1 differentiated from RG to ExN.', 0.95, { size: 11.5, color: INK })
+
+      const adv2Y = p1Y + lGap
+      pen.font = `600 11.5px ${P.font}`
+      const adv2W = pen.measureText('Surprisingly,').width
+      if (fillerFade > 0.01) {
+        if (flagOn > 0) {
+          pen.fillStyle = rgba(CORAL, 0.16 * flagOn * fillerFade)
+          pen.fillRect(rx - 2, adv2Y - 12, adv2W + 4, 15)
+        }
+        label(pen, rx, adv2Y, 'Surprisingly,', 0.95 * fillerFade, { size: 11.5, weight: 600, color: flagOn > 0 ? CORAL : INK })
+        if (strikeE > 0) {
+          pen.strokeStyle = rgba(CORAL, 0.95 * fillerFade)
+          pen.lineWidth = 1.8
+          pen.beginPath()
+          pen.moveTo(rx - 2, adv2Y - 4)
+          pen.lineTo(rx - 2 + (adv2W + 4) * strikeE, adv2Y - 4)
+          pen.stroke()
+        }
+      }
+      const shift2 = mix(adv2W + 5, 0, slideLeft)
+      label(pen, rx + shift2, adv2Y, 'NEUROD6 peaked in neuroblasts.', 0.95, { size: 11.5, color: INK })
+
+      // 삭제 안내 칩 (잠깐 표시)
+      const cutNotice = lit(time, T_CUT + 0.1, T_CUT + 2.2)
+      if (cutNotice > 0) {
+        label(pen, res.x + res.w - 12, p1Y + lGap + 16, view.L('과장 부사 삭제', 'Filler removed'), cutNotice, { size: 11, weight: 600, align: 'right', color: CORAL })
+      }
+
+      // 문단 2: 사실 문장 (FOXP2...)
+      const p2Y = p1Y + (narrow ? 44 : 62)
+      label(pen, rx, p2Y, 'FOXP2 was highly expressed in the', 0.95, { size: 11.5, color: INK })
+      label(pen, rx, p2Y + lGap, 'postnatal stage of Lineage 1.', 0.95, { size: 11.5, color: INK })
+
+      // 원래 해석 절 자리 (이관 전 표시)
+      const interpGone = phase(time, T_MOVE, T_MOVE + 0.25)
+      if (interpGone < 1) {
+        const iy = p2Y + lGap * 2 + 4
+        pen.save()
+        pen.globalAlpha *= 1 - interpGone
+        pen.fillStyle = rgba(BLUE, 0.13 * flagOn)
+        pen.beginPath()
+        pen.roundRect(rx - 3, iy - 12, rw + 6, narrow ? 32 : 40, 4)
+        pen.fill()
+        label(pen, rx, iy, 'suggesting its critical role in', 0.95, { size: 11.5, weight: flagOn > 0.3 ? 600 : 400, color: flagOn > 0.3 ? BLUE : INK })
+        label(pen, rx, iy + 15, 'autism pathogenesis...', 0.95, { size: 11.5, weight: flagOn > 0.3 ? 600 : 400, color: flagOn > 0.3 ? BLUE : INK })
+        pen.restore()
+      }
+
+      // 원래 GPT 상투적 총론 문단 자리 (이관 전 표시)
+      const summGone = phase(time, T_MOVE + 1.6, T_MOVE + 1.85)
+      if (summGone < 1) {
+        const sy = res.y + res.h - (narrow ? 56 : 96)
+        pen.save()
+        pen.globalAlpha *= 1 - summGone
+        pen.fillStyle = rgba(PURPLE, 0.13 * flagOn)
+        pen.beginPath()
+        pen.roundRect(rx - 3, sy - 12, rw + 6, narrow ? 42 : 52, 4)
+        pen.fill()
+        label(pen, rx, sy, 'Collectively, these results', 0.95, { size: 11.5, weight: flagOn > 0.3 ? 600 : 400, color: flagOn > 0.3 ? PURPLE : INK })
+        label(pen, rx, sy + 15, 'demonstrate dynamic regulation', 0.95, { size: 11.5, weight: flagOn > 0.3 ? 600 : 400, color: flagOn > 0.3 ? PURPLE : INK })
+        if (!narrow) label(pen, rx, sy + 30, 'throughout neurodevelopment.', 0.95, { size: 11.5, weight: flagOn > 0.3 ? 600 : 400, color: flagOn > 0.3 ? PURPLE : INK })
+        pen.restore()
+      }
+
+      // 정량 수치 배지 블록 (해석/총론 빠진 자리에 채워짐)
+      if (numOn > 0) {
+        const boxY = narrow ? res.y + 156 : res.y + 218
+        if (!narrow) {
+          label(pen, rx, boxY - 36, 'Wnt pathway was enriched in Lineage 1.', numOn, { size: 11.5, color: INK })
+          pen.fillStyle = rgba(INK, 0.12 * numOn)
+          pen.fillRect(rx, boxY - 24, rw, 0.8)
+        }
+        label(pen, rx, boxY - 8, view.L('정량 근거 확정', 'Quantitative metrics verified'), numOn, { size: 11.5, weight: 600, color: TEAL })
+        const cols = 2
+        const cw = (rw - 8) / 2
+        const ch = narrow ? 30 : 38
+        chips.forEach((chip, i) => {
+          const go = phase(time, T_NUM + i * 0.45, T_NUM + 0.55 + i * 0.45)
+          if (go <= 0) return
+          const cx = rx + (i % cols) * (cw + 8)
+          const cy = boxY + Math.floor(i / cols) * (ch + 8)
+          const glow = lit(time, T_NUM + i * 0.45, T_NUM + 1.1 + i * 0.45)
+          pen.save()
+          pen.globalAlpha *= go
+          pen.fillStyle = glow > 0 ? rgba(MARK, 0.72) : rgba(TEAL, 0.12)
+          pen.strokeStyle = rgba(TEAL, 0.55)
+          pen.lineWidth = 1
+          pen.beginPath()
+          pen.roundRect(cx, cy, cw, ch, 5)
+          pen.fill()
+          pen.stroke()
+          label(pen, cx + cw / 2, cy + ch / 2 + 4, chip, 1, { size: 11, weight: 600, align: 'center', font: MONO, color: TEAL })
+          pen.restore()
+        })
+      }
+
+      pen.restore()
+    }
+    pen.restore()
+    label(pen, res.x + 1, res.y - 8, time >= T_NUM ? view.L('Results 최종본', 'Final Results') : view.L('Results 초안', 'Results draft'), phase(time, T_READ + 1.0, T_READ + 2.0), { size: 12, weight: 600 })
+
+    // ---- 4. 오른쪽 Discussion 시트 ----
+    const discIn = phase(time, T_MOVE - 0.8, T_MOVE)
+    if (discIn > 0) {
+      pen.save()
+      pen.globalAlpha = discIn
+      sheet(pen, disc, 3)
+      label(pen, disc.x + 10, disc.y + 22, 'Discussion', 1, { size: 13.5, weight: 700, font: SERIF })
+      label(pen, disc.x + disc.w - 10, disc.y + 21, view.L('해석과 총론', 'Meaning'), 0.85, { size: 11, weight: 600, align: 'right', color: BLUE })
+      pen.restore()
+      label(pen, disc.x + 1, disc.y - 8, view.L('Discussion 이관', 'Moved to Discussion'), discIn, { size: 12, weight: 600 })
+    }
+
+    // ---- 5. 해석 절 + 총론 문단 비행 -> Discussion 착지 ----
+    const flyBlocks = [
+      {
+        e: moveInterp,
+        color: BLUE,
+        tag: view.L('해석 절', 'Interpretation'),
+        l1: 'suggesting its critical role',
+        l2: 'in autism pathogenesis',
+        src: { x: res.x + 10, y: res.y + (narrow ? 124 : 152), w: res.w - 20, h: narrow ? 44 : 52 },
+        dst: narrow
+          ? { x: disc.x + 10, y: disc.y + 34, w: 150, h: 114 }
+          : { x: disc.x + 10, y: disc.y + 44, w: disc.w - 20, h: 112 },
+      },
+      {
+        e: moveSumm,
+        color: PURPLE,
+        tag: view.L('총론 요약', 'Closing summary'),
+        l1: 'Collectively, these results',
+        l2: 'demonstrate regulation...',
+        src: { x: res.x + 10, y: res.y + res.h - (narrow ? 66 : 104), w: res.w - 20, h: narrow ? 48 : 58 },
+        dst: narrow
+          ? { x: disc.x + 170, y: disc.y + 34, w: 150, h: 114 }
+          : { x: disc.x + 10, y: disc.y + 174, w: disc.w - 20, h: 112 },
+      },
+    ]
+
+    flyBlocks.forEach((b) => {
+      if (b.e <= 0) return
+      const x = mix(b.src.x, b.dst.x, b.e)
+      const y = mix(b.src.y, b.dst.y, b.e) - 18 * Math.sin(Math.PI * b.e)
+      const w = mix(b.src.w, b.dst.w, b.e)
+      const h = mix(b.src.h, b.dst.h, b.e)
+      const hot = Math.sin(Math.PI * b.e)
+      pen.save()
+      pen.fillStyle = hot > 0.15 ? '#fff7d4' : rgba(b.color, 0.1)
+      pen.strokeStyle = hot > 0.15 ? rgba(DEEP, 0.9) : rgba(b.color, 0.65)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.roundRect(x, y, w, h, 5)
+      pen.fill()
+      pen.stroke()
+
+      pen.font = `600 11px ${P.font}`
+      const tagW = Math.min(w - 16, pen.measureText(b.tag).width + 18)
+      pen.fillStyle = rgba(b.color, 0.95)
+      pen.beginPath()
+      pen.roundRect(x + 8, y + 8, tagW, 18, 9)
+      pen.fill()
+      label(pen, x + 8 + tagW / 2, y + 21, b.tag, 1, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+      if (h > 64) {
+        label(pen, x + 8, y + 48, b.l1, 0.95, { size: 11, color: INK })
+        label(pen, x + 8, y + 66, b.l2, 0.95, { size: 11, color: INK })
+      }
+      pen.restore()
+    })
+
+    // 최종 정리 완료 배지
+    const doneA = phase(time, T_DONE, T_DONE + 0.6)
+    if (doneA > 0 && !narrow) {
+      label(pen, disc.x + 12, disc.y + disc.h - 24, view.L('해석은 Discussion에 분리', 'Interpretation stays here'), doneA, { size: 11, weight: 600, color: TEAL })
+    }
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 656] : [722, 470]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_READ) return L('연구자가 문단의 핵심 발견과 정량 수치를 4개 메모 항목으로 정리한다.', 'The researcher prepares four concrete quantitative bullet points for one Results paragraph.')
+      if (time < T_FLAG) return L('AI 에이전트가 메모를 읽어 영문 Results 초안을 빠르게 작성한다.', 'An AI agent reads the notes and generates a draft English Results paragraph.')
+      if (time < T_CUT) return L('초안을 검수하면 과장 부사(Notably, Surprisingly), 해석 절(suggesting...), 상투적 요약 문단(Collectively...)이 눈에 띈다.', 'Reviewing the draft surfaces three AI habits: hype adverbs, an interpretive clause, and a generic closing summary.')
+      if (time < T_MOVE) return L('먼저 의미 없는 과장 부사를 지워 문장을 간결하게 만든다.', 'Empty hype adverbs are cut first so each finding carries its own weight.')
+      if (time < T_NUM) return L('AI가 덧붙인 해석 절과 총론 요약 문단은 Results에서 떼어 Discussion 시트로 옮긴다.', 'The interpretive clause and generic closing summary peel off from Results and move into Discussion.')
+      return L('수사와 해석을 덜어낸 Results 최종본에 FDR, RR, 표본 수(n) 같은 정량 수치를 채워 완성한다.', 'Exact quantitative values including FDR, RR, sample size, and figure links complete the lean Results paragraph.')
+    },
+    alt: ({ L }) =>
+      L(
+        '연구자의 4개 정량 메모를 AI 에이전트가 읽어 영문 Results 초안을 만든 뒤, 과장 부사를 삭제하고 해석 절과 총론 문단을 오른쪽 Discussion 시트로 옮겨 간결한 Results 최종본에 FDR, RR, n 정량 수치 배지를 채우는 과정.',
+        'An AI agent turns four quantitative bullet notes into a Results draft; hype adverbs are deleted, the interpretive clause and generic closing summary move to Discussion, and quantitative metric chips complete the lean Results paragraph.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>

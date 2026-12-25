@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 연구가 Abstract와 Introduction 마지막 문단으로 분화하는 과정</title>
+</head>
+<body>
+<noscript><img src="ch08-abstract-vs-intro-closing.png" alt="동일한 2,000가족 자폐 유전체 연구가 왼쪽 독립 완결형 Abstract와 오른쪽 공백 계승형 Introduction 마지막 문단으로 다르게 작성되며 복사 붙여넣기가 차단되는 대비" style="width:100%"></noscript>
+<script src="player.js"></script>
+<script>
+/*
+ * 8장. Introduction 마지막 문단 vs Abstract.
+ *
+ * 동일한 2,000가족 ASD WGS/CWAS 연구 자료가 두 문서로 다르게 변한다. 왼쪽 Abstract 카드는
+ * 논문 밖 독자를 위해 배경, 목적, 방법, 정량 수치(45 loci, FDR < 0.1, β = 0.42, P = 3.2×10⁻⁵),
+ * 결론을 200-250단어 안에 독립 완결한다. 오른쪽 Introduction 마지막 문단은 위의 공백 문단을
+ * 이어받아("To address these gaps", "Unlike previous GWAS") 생물학적 의미를 강조하고 Results로 넘긴다.
+ * 두 섹션 사이의 복사-붙여넣기는 차단된다.
+ */
+(() => {
+  const { clamp, mix, phase } = motion
+  const INK = [38, 56, 58]
+  const TEAL = [45, 106, 106]
+  const MARK = [255, 205, 72]
+  const DEEP = [214, 150, 20]
+  const GREY = [112, 126, 130]
+  const CORAL = [214, 106, 84]
+  const BLUE = [92, 126, 178]
+  const GREEN = [58, 142, 128]
+  const MONO = "ui-monospace, Menlo, Consolas, 'PyeojinGothic', 'Apple SD Gothic Neo', monospace"
+  const SERIF = "Georgia, 'Times New Roman', serif"
+  const rgba = ([r, g, b], a) => `rgba(${r},${g},${b},${a})`
+  const lit = (t, a, b) => phase(t, a, a + 0.3) * (1 - phase(t, b, b + 0.45))
+
+  // 시각(초)
+  const T_SRC = 0.4       // 공통 연구 카드 등장
+  const T_ABS = 3.4       // 왼쪽 Abstract 작성 시작
+  const T_ABS_NUM = 7.4   // 정량 수치 배지 투입
+  const T_INTRO = 11.4    // 오른쪽 Introduction 공백 계승 시작
+  const T_HANDOFF = 16.4  // Results 연결 다리
+  const T_CP_TRY = 19.8   // 복사-붙여넣기 시도
+  const T_CP_BLOCK = 22.0 // 차단 판정
+  const T_VERDICT = 24.8  // 역할 대비 배지 확정
+  const END = 30.0
+
+  let P
+
+  function setup(view) {
+    const { narrow } = view
+    const W = narrow ? 350 : 722
+    const H = narrow ? 678 : 472
+    if (!narrow) {
+      const src = { x: 14, y: 12, w: 694, h: 48 }
+      const abs = { x: 14, y: 92, w: 318, h: 364 }
+      const intro = { x: 390, y: 92, w: 318, h: 306 }
+      const resEdge = { x: 390, y: 414, w: 318, h: 42 }
+      P = { W, H, narrow, src, abs, intro, resEdge, font: view.font }
+    } else {
+      const src = { x: 10, y: 10, w: 330, h: 48 }
+      const abs = { x: 10, y: 84, w: 330, h: 244 }
+      const intro = { x: 10, y: 392, w: 330, h: 236 }
+      const resEdge = { x: 10, y: 636, w: 330, h: 32 }
+      P = { W, H, narrow, src, abs, intro, resEdge, font: view.font }
+    }
+  }
+
+  function txt(pen, x, y, str, alpha, { size = 12, weight = 400, align = 'left', color = INK, font = P.font } = {}) {
+    if (alpha <= 0) return 0
+    pen.font = `${weight} ${size}px ${font}`
+    pen.textAlign = align
+    pen.fillStyle = rgba(color, alpha)
+    pen.fillText(str, x, y)
+    return pen.measureText(str).width
+  }
+
+  function paper(pen, x, y, w, h, r = 3, blur = 12) {
+    pen.save()
+    pen.shadowColor = 'rgba(28,52,56,0.2)'
+    pen.shadowBlur = blur
+    pen.shadowOffsetY = 3
+    pen.fillStyle = '#fff'
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.fill()
+    pen.restore()
+    pen.strokeStyle = 'rgba(38,56,58,0.18)'
+    pen.lineWidth = 0.8
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, r)
+    pen.stroke()
+  }
+
+  function marker(pen, x, y, w, h, go, alpha) {
+    if (go <= 0 || alpha <= 0) return
+    pen.fillStyle = rgba(MARK, alpha)
+    pen.fillRect(x, y, w * go, h)
+  }
+
+  function chip(pen, x, y, str, bg, fg, alpha, size = 11) {
+    if (alpha <= 0) return 0
+    pen.save()
+    pen.globalAlpha = alpha
+    pen.font = `600 ${size}px ${P.font}`
+    const w = pen.measureText(str).width + 12
+    const h = size + 9
+    pen.fillStyle = rgba(bg, 1)
+    pen.beginPath()
+    pen.roundRect(x, y, w, h, 4)
+    pen.fill()
+    pen.fillStyle = rgba(fg, 1)
+    pen.textAlign = 'left'
+    pen.fillText(str, x + 6, y + h - 5.5)
+    pen.restore()
+    return w
+  }
+
+  function drawSource(pen, time, view) {
+    const s = P.src
+    const come = phase(time, T_SRC, T_SRC + 0.6)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+    paper(pen, s.x, s.y, s.w, s.h, 5, 10)
+    pen.fillStyle = rgba(TEAL, 0.92)
+    pen.beginPath()
+    pen.roundRect(s.x, s.y, 6, s.h, [5, 0, 0, 5])
+    pen.fill()
+    if (!P.narrow) {
+      txt(pen, s.x + 16, s.y + 20, view.L('동일 연구 자료', 'Same study'), 0.85, { size: 11.5, weight: 600, color: TEAL })
+      txt(pen, s.x + 16, s.y + 38, view.L('2,000가족 ASD 전장유전체(WGS)와 CWAS 분석', '2,000 ASD families, WGS + CWAS'), 1, { size: 12.5, weight: 600 })
+      const badges = [
+        { str: '45 loci', bg: [233, 242, 242], fg: TEAL, hot: lit(time, T_ABS_NUM, T_ABS_NUM + 2.4) },
+        { str: 'FDR < 0.1', bg: [233, 242, 242], fg: TEAL, hot: lit(time, T_ABS_NUM + 0.4, T_ABS_NUM + 2.6) },
+        { str: '8-24 PCW', bg: [235, 240, 248], fg: BLUE, hot: lit(time, T_INTRO + 1.2, T_INTRO + 3.4) },
+        { str: 'CWAS', bg: [235, 240, 248], fg: BLUE, hot: lit(time, T_INTRO + 2.0, T_INTRO + 4.0) },
+      ]
+      let bx = s.x + 380
+      for (const b of badges) {
+        if (b.hot > 0) {
+          pen.fillStyle = rgba(MARK, 0.8 * b.hot)
+          pen.font = `600 11px ${P.font}`
+          const bw = pen.measureText(b.str).width + 16
+          pen.beginPath()
+          pen.roundRect(bx - 2, s.y + 12, bw, 24, 5)
+          pen.fill()
+        }
+        bx += chip(pen, bx, s.y + 14, b.str, b.bg, b.fg, 1, 11) + 7
+      }
+    } else {
+      txt(pen, s.x + 14, s.y + 19, view.L('동일 연구: 2,000가족 ASD WGS + CWAS', 'Same study: 2,000 ASD families WGS + CWAS'), 1, { size: 11.5, weight: 600, color: TEAL })
+      let bx = s.x + 14
+      for (const str of ['45 loci', 'FDR < 0.1', '8-24 PCW', 'β = 0.42']) {
+        bx += chip(pen, bx, s.y + 24, str, [233, 238, 238], INK, 0.95, 11) + 6
+      }
+    }
+    pen.restore()
+  }
+
+  function drawAbstract(pen, time, view) {
+    const a = P.abs
+    const come = phase(time, T_ABS - 0.8, T_ABS - 0.1)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+
+    // 문서 이름표
+    txt(pen, a.x + 2, a.y - 9, 'Abstract', 1, { size: 13, weight: 700, font: SERIF, color: TEAL })
+    txt(pen, a.x + a.w - 2, a.y - 9, view.L('PubMed 검색 화면 (독립)', 'PubMed card (standalone)'), 0.85, { size: 11, weight: 600, align: 'right', color: GREY })
+
+    paper(pen, a.x, a.y, a.w, a.h, 4, 14)
+
+    // 상단 PubMed 카드 헤더 바
+    const hh = P.narrow ? 28 : 34
+    pen.fillStyle = rgba(TEAL, 0.1)
+    pen.beginPath()
+    pen.roundRect(a.x, a.y, a.w, hh, [4, 4, 0, 0])
+    pen.fill()
+    txt(pen, a.x + 12, a.y + hh / 2 + 4, 'PubMed', 0.95, { size: 11.5, weight: 700, font: MONO, color: TEAL })
+
+    // 단어 수 진행 막대 (200-250 words)
+    const wordsFill = phase(time, T_ABS, T_ABS_NUM + 3.0)
+    const barW = P.narrow ? 96 : 112
+    const barX = a.x + a.w - barW - 12
+    const barY = a.y + hh / 2 - 4
+    pen.fillStyle = rgba(INK, 0.12)
+    pen.beginPath()
+    pen.roundRect(barX, barY, barW, 8, 4)
+    pen.fill()
+    pen.fillStyle = rgba(TEAL, 0.85)
+    pen.beginPath()
+    pen.roundRect(barX, barY, barW * wordsFill, 8, 4)
+    pen.fill()
+    const wCount = Math.round(220 * wordsFill)
+    txt(pen, barX - 8, a.y + hh / 2 + 4, `${wCount}/250 w`, 0.8, { size: 11, weight: 600, align: 'right', font: MONO, color: GREY })
+
+    // 5개 독립 완결 블록
+    const pad = 12
+    const items = [
+      { tag: view.L('배경', 'Background'), text: view.L('ASD 유전적 조성은 미완성 상태다.', 'ASD genetics remains incomplete.'), at: T_ABS + 0.2, bars: [0.92] },
+      { tag: view.L('목적', 'Objective'), text: view.L('2,000가족 WGS로 비부호화 변이 평가', 'WGS of 2,000 ASD families'), at: T_ABS + 1.3, bars: [0.85] },
+      { tag: view.L('방법', 'Method'), text: view.L('뇌 염색질 데이터 + CWAS 적용', 'Brain chromatin + CWAS'), at: T_ABS + 2.4, bars: [0.78] },
+      { tag: view.L('결과', 'Results'), text: view.L('정량 수치 완결 보고', 'Exact quantitative numbers'), at: T_ABS_NUM, stats: ['45 loci', 'FDR < 0.1', 'β = 0.42', 'P = 3.2×10⁻⁵'] },
+      { tag: view.L('결론', 'Conclusion'), text: view.L('세포 특이 조절 변이의 기여 입증', 'Cell-type regulatory impact shown'), at: T_ABS_NUM + 2.4, bars: [0.88] },
+    ]
+    let y = a.y + hh + (P.narrow ? 12 : 18)
+    for (const it of items) {
+      const g = phase(time, it.at, it.at + 0.6)
+      const hot = lit(time, it.at, it.at + 1.4)
+      const rowH = it.stats ? (P.narrow ? 56 : 74) : (P.narrow ? 34 : 46)
+      if (g > 0) {
+        pen.save()
+        pen.globalAlpha = g
+        if (hot > 0) marker(pen, a.x + pad - 3, y - 4, a.w - 2 * pad + 6, rowH - 4, g, 0.55 * hot)
+        const tw = chip(pen, a.x + pad, y, it.tag, [233, 242, 242], TEAL, 1, 11)
+        txt(pen, a.x + pad + tw + 8, y + 14.5, it.text, 0.95, { size: P.narrow ? 11 : 11.5, weight: 600 })
+        if (it.stats) {
+          let sx = a.x + pad
+          let sy = y + 25
+          for (let i = 0; i < it.stats.length; i++) {
+            const sg = phase(time, it.at + 0.35 + 0.35 * i, it.at + 0.8 + 0.35 * i)
+            if (sg <= 0) continue
+            const sHot = lit(time, it.at + 0.3 + 0.35 * i, it.at + 1.1 + 0.35 * i)
+            pen.font = `600 11px ${MONO}`
+            const sw = pen.measureText(it.stats[i]).width + 12
+            if (sx + sw > a.x + a.w - pad) {
+              sx = a.x + pad
+              sy += 23
+            }
+            if (sHot > 0) {
+              pen.fillStyle = rgba(MARK, 0.8 * sHot)
+              pen.beginPath()
+              pen.roundRect(sx - 2, sy - 2, sw + 4, 22, 5)
+              pen.fill()
+            }
+            pen.fillStyle = rgba(TEAL, 0.92 * sg)
+            pen.beginPath()
+            pen.roundRect(sx, sy, sw, 19, 4)
+            pen.fill()
+            txt(pen, sx + 6, sy + 13.5, it.stats[i], sg, { size: 11, weight: 600, font: MONO, color: [255, 255, 255] })
+            sx += sw + 6
+          }
+        } else if (!P.narrow) {
+          pen.fillStyle = rgba(INK, 0.22)
+          pen.fillRect(a.x + pad, y + 26, (a.w - 2 * pad) * it.bars[0] * g, 2.8)
+        }
+        pen.restore()
+      }
+      y += rowH
+    }
+
+    // 최종 역할 배지
+    const verd = phase(time, T_VERDICT, T_VERDICT + 0.6)
+    if (verd > 0) {
+      const by = a.y + a.h - (P.narrow ? 28 : 34)
+      pen.save()
+      pen.globalAlpha = verd
+      pen.fillStyle = rgba(TEAL, 0.14)
+      pen.beginPath()
+      pen.roundRect(a.x + pad, by, a.w - 2 * pad, P.narrow ? 22 : 26, 4)
+      pen.fill()
+      txt(pen, a.x + a.w / 2, by + (P.narrow ? 15 : 17.5), view.L('독립 완결 요약 (구체적 수치 중심)', 'Standalone summary (key numbers)'), 1, { size: 11.5, weight: 600, align: 'center', color: TEAL })
+      pen.restore()
+    }
+    pen.restore()
+  }
+
+  function drawIntro(pen, time, view) {
+    const b = P.intro
+    const come = phase(time, T_ABS - 0.8, T_ABS - 0.1)
+    if (come <= 0) return
+    pen.save()
+    pen.globalAlpha = come
+
+    txt(pen, b.x + 2, b.y - 9, 'Introduction', 1, { size: 13, weight: 700, font: SERIF, color: BLUE })
+    txt(pen, b.x + b.w - 2, b.y - 9, view.L('본문 원고 (맥락 의존)', 'Manuscript (context-linked)'), 0.85, { size: 11, weight: 600, align: 'right', color: GREY })
+
+    paper(pen, b.x, b.y, b.w, b.h, 4, 14)
+
+    const pad = 12
+    // 1문단: 넓은 배경 (이미 작성됨)
+    const p1Y = b.y + 12
+    const p1H = P.narrow ? 28 : 36
+    pen.fillStyle = rgba(INK, 0.05)
+    pen.beginPath()
+    pen.roundRect(b.x + pad, p1Y, b.w - 2 * pad, p1H, 4)
+    pen.fill()
+    txt(pen, b.x + pad + 8, p1Y + 15, view.L('1문단  넓은 배경 (이미 읽음)', 'Para 1  Broad context (already read)'), 0.65, { size: 11, weight: 600, color: GREY })
+    pen.fillStyle = rgba(INK, 0.18)
+    pen.fillRect(b.x + pad + 8, p1Y + 21, (b.w - 2 * pad - 16) * 0.86, 2.5)
+    if (!P.narrow) pen.fillRect(b.x + pad + 8, p1Y + 27, (b.w - 2 * pad - 16) * 0.64, 2.5)
+
+    // 2문단: 연구 공백 (Gap) — 마지막 문단으로 직접 이어짐!
+    const p2Y = p1Y + p1H + 7
+    const p2H = P.narrow ? 34 : 46
+    const gapGlow = lit(time, T_INTRO - 0.2, T_INTRO + 2.0)
+    if (gapGlow > 0) {
+      pen.fillStyle = rgba(MARK, 0.6 * gapGlow)
+      pen.beginPath()
+      pen.roundRect(b.x + pad - 3, p2Y - 3, b.w - 2 * pad + 6, p2H + 6, 5)
+      pen.fill()
+    }
+    pen.fillStyle = rgba(BLUE, 0.1)
+    pen.strokeStyle = rgba(BLUE, 0.35)
+    pen.lineWidth = 1
+    pen.beginPath()
+    pen.roundRect(b.x + pad, p2Y, b.w - 2 * pad, p2H, 4)
+    pen.fill()
+    pen.stroke()
+    txt(pen, b.x + pad + 8, p2Y + 15, view.L('2문단  공백: 비부호화 희귀 변이 미탐색', 'Para 2  Gap: rare noncoding untested'), 0.95, { size: 11, weight: 600, color: BLUE })
+    pen.fillStyle = rgba(BLUE, 0.3)
+    pen.fillRect(b.x + pad + 8, p2Y + 22, (b.w - 2 * pad - 16) * 0.9, 2.5)
+    if (!P.narrow) pen.fillRect(b.x + pad + 8, p2Y + 29, (b.w - 2 * pad - 16) * 0.72, 2.5)
+
+    // 공백 -> 마지막 문단 계승 화살표
+    const p3Y = p2Y + p2H + (P.narrow ? 14 : 20)
+    const inherit = phase(time, T_INTRO, T_INTRO + 0.7)
+    if (inherit > 0) {
+      const ax = b.x + pad + 26
+      const y0 = p2Y + p2H + 1
+      const y1 = p3Y - 2
+      pen.strokeStyle = rgba(BLUE, 0.9)
+      pen.lineWidth = 2.2
+      pen.beginPath()
+      pen.moveTo(ax, y0)
+      pen.lineTo(ax, mix(y0, y1, inherit))
+      pen.stroke()
+      if (inherit > 0.8) {
+        pen.fillStyle = rgba(BLUE, 0.9)
+        pen.beginPath()
+        pen.moveTo(ax, y1)
+        pen.lineTo(ax - 4.5, y1 - 6)
+        pen.lineTo(ax + 4.5, y1 - 6)
+        pen.closePath()
+        pen.fill()
+      }
+      txt(pen, ax + 10, (y0 + y1) / 2 + 4, view.L('공백 계승', 'Inherits gap'), inherit, { size: 11, weight: 600, color: BLUE })
+    }
+
+    // 마지막 문단 박스
+    const p3H = b.y + b.h - p3Y - (P.narrow ? 34 : 42)
+    const p3Come = phase(time, T_INTRO + 0.3, T_INTRO + 0.9)
+    if (p3Come > 0) {
+      pen.save()
+      pen.globalAlpha = p3Come
+      pen.fillStyle = rgba(BLUE, 0.04)
+      pen.strokeStyle = rgba(BLUE, 0.45)
+      pen.lineWidth = 1.2
+      pen.beginPath()
+      pen.roundRect(b.x + pad, p3Y, b.w - 2 * pad, p3H, 5)
+      pen.fill()
+      pen.stroke()
+
+      const rows = [
+        { k: '"To address these gaps..."', sub: view.L('앞 공백 직접 연결', 'Answers stated gap'), at: T_INTRO + 0.6 },
+        { k: '2,000 simplex (8-24 PCW)', sub: view.L('데이터의 독창성', 'Unique cohort & stage'), at: T_INTRO + 1.8 },
+        { k: '"Unlike previous GWAS..."', sub: view.L('기존 방법과 차별', 'Method contrast'), at: T_INTRO + 3.0 },
+        { k: view.L('피질 뉴런 인핸서와 중증도', 'Cortical enhancer meaning'), sub: view.L('수치 대신 의미 강조', 'Meaning over raw stats'), at: T_INTRO + 4.1 },
+      ]
+      const step = (p3H - 12) / rows.length
+      rows.forEach((r, i) => {
+        const g = phase(time, r.at, r.at + 0.65)
+        if (g <= 0) return
+        const ry = p3Y + 18 + i * step
+        const hot = lit(time, r.at, r.at + 1.2)
+        if (hot > 0) marker(pen, b.x + pad + 4, ry - 12, b.w - 2 * pad - 8, step - 2, g, 0.55 * hot)
+        txt(pen, b.x + pad + 8, ry, r.k, g, { size: P.narrow ? 11 : 11.5, weight: 600, color: BLUE })
+        if (!P.narrow) {
+          txt(pen, b.x + b.w - pad - 8, ry, r.sub, g * 0.85, { size: 11, align: 'right', color: GREY })
+        }
+      })
+      pen.restore()
+    }
+
+    // 최종 역할 배지
+    const verd = phase(time, T_VERDICT, T_VERDICT + 0.6)
+    if (verd > 0) {
+      const by = b.y + b.h - (P.narrow ? 28 : 34)
+      pen.save()
+      pen.globalAlpha = verd
+      pen.fillStyle = rgba(BLUE, 0.14)
+      pen.beginPath()
+      pen.roundRect(b.x + pad, by, b.w - 2 * pad, P.narrow ? 22 : 26, 4)
+      pen.fill()
+      txt(pen, b.x + b.w / 2, by + (P.narrow ? 15 : 17.5), view.L('공백 계승 및 Results 연결 (의미 중심)', 'Context bridge to Results (meaning)'), 1, { size: 11.5, weight: 600, align: 'center', color: BLUE })
+      pen.restore()
+    }
+    pen.restore()
+
+    // 하단 Results 페이지 상단 가장자리 + 연결 브리지
+    const hand = phase(time, T_HANDOFF, T_HANDOFF + 0.9)
+    if (hand > 0) {
+      const r = P.resEdge
+      pen.save()
+      pen.globalAlpha = hand
+      paper(pen, r.x, r.y, r.w, r.h, 4, 9)
+      txt(pen, r.x + 12, r.y + (P.narrow ? 21 : 25), 'Results', 1, { size: 12.5, weight: 700, font: SERIF, color: GREEN })
+      txt(pen, r.x + 76, r.y + (P.narrow ? 21 : 25), view.L('Figure 1에서 세부 수치 전개', 'Detailed stats unfold in Fig. 1'), 0.85, { size: 11, color: GREY })
+
+      // Intro -> Results 수직 다리
+      const cx = r.x + r.w / 2
+      const y0 = b.y + b.h
+      const y1 = r.y
+      const hot = lit(time, T_HANDOFF, T_HANDOFF + 1.8)
+      if (hot > 0) {
+        pen.strokeStyle = rgba(MARK, 0.75 * hot)
+        pen.lineWidth = 7
+        pen.beginPath()
+        pen.moveTo(cx, y0)
+        pen.lineTo(cx, y1)
+        pen.stroke()
+      }
+      pen.strokeStyle = rgba(GREEN, 0.9)
+      pen.lineWidth = 2.2
+      pen.beginPath()
+      pen.moveTo(cx, y0)
+      pen.lineTo(cx, mix(y0, y1, hand))
+      pen.stroke()
+      if (hand > 0.8) {
+        pen.fillStyle = rgba(GREEN, 0.9)
+        pen.beginPath()
+        pen.moveTo(cx, y1)
+        pen.lineTo(cx - 5, y1 - 6)
+        pen.lineTo(cx + 5, y1 - 6)
+        pen.closePath()
+        pen.fill()
+      }
+      pen.restore()
+    }
+  }
+
+  function drawCopyPasteBlock(pen, time, view) {
+    const tryOn = phase(time, T_CP_TRY, T_CP_TRY + 0.6)
+    if (tryOn <= 0) return
+    const blocked = phase(time, T_CP_BLOCK, T_CP_BLOCK + 0.55)
+
+    const { abs, intro, narrow } = P
+    const midX = narrow ? P.W / 2 : (abs.x + abs.w + intro.x) / 2
+    const midY = narrow ? abs.y + abs.h + 21 : abs.y + 186
+
+    // 점선 복사 경로
+    pen.save()
+    pen.globalAlpha = tryOn
+    pen.strokeStyle = rgba(blocked > 0.3 ? CORAL : DEEP, 0.85)
+    pen.lineWidth = 2
+    pen.setLineDash([4, 4])
+    pen.beginPath()
+    if (!narrow) {
+      pen.moveTo(intro.x + 10, midY)
+      pen.lineTo(mix(intro.x + 10, abs.x + abs.w - 10, tryOn), midY)
+    } else {
+      pen.moveTo(midX, intro.y - 20)
+      pen.lineTo(midX, mix(intro.y - 20, abs.y + abs.h + 2, tryOn))
+    }
+    pen.stroke()
+    pen.setLineDash([])
+
+    // 복사 시도 중인 문장 조각 (차단되면 튕겨 돌아감)
+    const slipF = phase(time, T_CP_TRY + 0.3, T_CP_BLOCK - 0.1) * (1 - phase(time, T_CP_BLOCK + 0.15, T_CP_BLOCK + 0.85))
+    if (slipF > 0.02) {
+      const sx = narrow ? midX : mix(intro.x + 40, midX, slipF)
+      const sy = narrow ? mix(intro.y + 10, midY, slipF) : midY
+      pen.save()
+      pen.globalAlpha = slipF
+      paper(pen, sx - 52, sy - 13, 104, 26, 4, 8)
+      pen.fillStyle = rgba(MARK, 0.5)
+      pen.fillRect(sx - 48, sy - 9, 96, 18)
+      txt(pen, sx, sy + 4, 'Ctrl+C / V', 1, { size: 11, weight: 600, align: 'center', font: MONO, color: INK })
+      pen.restore()
+    }
+
+    // 차단 X 배지
+    if (blocked > 0) {
+      const r = narrow ? 12 : 15
+      const pulse = 1 + 0.12 * lit(time, T_CP_BLOCK, T_CP_BLOCK + 1.0)
+      const cx = narrow ? midX - 46 : midX
+      pen.save()
+      pen.translate(cx, midY)
+      pen.scale(blocked * pulse, blocked * pulse)
+      pen.fillStyle = rgba(CORAL, 1)
+      pen.beginPath()
+      pen.arc(0, 0, r, 0, Math.PI * 2)
+      pen.fill()
+      pen.strokeStyle = '#fff'
+      pen.lineWidth = 2.6
+      pen.lineCap = 'round'
+      const d = r * 0.42
+      pen.beginPath()
+      pen.moveTo(-d, -d)
+      pen.lineTo(d, d)
+      pen.moveTo(d, -d)
+      pen.lineTo(-d, d)
+      pen.stroke()
+      pen.restore()
+
+      // 차단 라벨
+      const label = narrow ? view.L('복사-붙여넣기 금지', 'No copy-paste') : view.L('복붙 금지', 'No copy')
+      pen.font = `600 11px ${P.font}`
+      const lw = pen.measureText(label).width + 12
+      const lx = narrow ? cx + 18 : midX - lw / 2
+      const ly = narrow ? midY - 10 : midY + 21
+      pen.fillStyle = rgba(CORAL, 0.95 * blocked)
+      pen.beginPath()
+      pen.roundRect(lx, ly, lw, 20, 10)
+      pen.fill()
+      txt(pen, lx + lw / 2, ly + 14, label, blocked, { size: 11, weight: 600, align: 'center', color: [255, 255, 255] })
+    }
+    pen.restore()
+  }
+
+  function paint(pen, time, view) {
+    const { W, H } = P
+    pen.globalAlpha = 1
+    pen.globalCompositeOperation = 'source-over'
+    pen.fillStyle = '#e9eeee'
+    pen.fillRect(0, 0, W, H)
+
+    drawSource(pen, time, view)
+    drawAbstract(pen, time, view)
+    drawIntro(pen, time, view)
+    drawCopyPasteBlock(pen, time, view)
+  }
+
+  conceptAnimation({
+    seconds: END,
+    size: ({ narrow }) => (narrow ? [350, 678] : [722, 472]),
+    setup,
+    paint,
+    caption(time, { L }) {
+      if (time < T_ABS) return L('같은 2,000가족 자폐 유전체 연구라도 Abstract와 Introduction 마지막 문단은 독자와 역할이 다르다.', 'The same 2,000-family ASD study takes two different forms for Abstract and the Introduction closing.')
+      if (time < T_ABS_NUM) return L('왼쪽 Abstract는 논문을 처음 보는 독자를 위해 200~250단어 안에 배경, 목적, 방법을 독립적으로 압축한다.', 'On the left, the standalone Abstract compresses background, aim and method into 200–250 words.')
+      if (time < T_INTRO) return L('Abstract의 결과에는 45 loci, FDR < 0.1, β = 0.42 같은 구체적 수치를 넣어 이 카드만으로 완결되게 만든다.', 'Its Results pack concrete numbers (45 loci, FDR < 0.1, β = 0.42) so the card stands on its own.')
+      if (time < T_HANDOFF) return L('오른쪽 Introduction 마지막 문단은 앞의 공백 문단을 이어받아 데이터의 독창성과 기존 GWAS와의 차이를 강조한다.', 'On the right, the Introduction closing inherits the gap above, highlighting data uniqueness and contrast with GWAS.')
+      if (time < T_CP_TRY) return L('수치를 나열하는 대신 발견의 생물학적 의미를 짚고 독자를 자연스럽게 Results 섹션으로 넘긴다.', 'Instead of repeating raw stats, it emphasizes biological meaning and hands off smoothly into Results.')
+      if (time < T_VERDICT) return L('두 섹션은 목적이 다르므로 같은 문장을 복사해 붙여넣지 않고 의도적으로 다른 어휘로 다시 써야 한다.', 'Because their roles differ, copy-paste is blocked and each section is written anew for its reader.')
+      return L('Abstract는 수치로 완결하는 독립 요약이고, Introduction 마지막 문단은 공백에서 Results로 이어지는 입구다.', 'Abstract is a self-contained numeric summary; the Introduction closing is the context bridge into Results.')
+    },
+    alt: ({ L }) =>
+      L(
+        '동일한 2,000가족 ASD 연구가 왼쪽 독립 완결형 PubMed Abstract 카드(정량 수치 포함)와 오른쪽 공백 계승형 Introduction 마지막 문단(Results로 연결)으로 분화하며, 두 문서 사이의 복사 붙여넣기가 차단되는 대비 장면.',
+        'The same 2,000-family ASD study diverges into a standalone PubMed Abstract card with concrete numbers on the left and a gap-inheriting Introduction closing bridging to Results on the right, with copy-paste explicitly blocked between them.'
+      ),
+  })
+})()
+</script>
+</body>
+</html>
