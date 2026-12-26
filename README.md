@@ -2,7 +2,7 @@
 
 저자: [안준용 (Joon-Yong An), 고려대학교](https://joonanlab.github.io/team/)
 
-*마지막 수정: 2026년 12월 25일*
+*마지막 수정: 2026년 12월 27일*
 
 ![나의 첫 논문 쓰기 표지](assets/front-cover.png)
 
@@ -27,23 +27,6 @@
 ## 주의사항
 
 이 책의 내용은 우리 연구실에서 유전체 연구 논문을 작성하는 맥락에서 쓰였다. 실제 학생들과 논문을 작성하며 남겼던 원고 코멘트와 당시의 기억을 바탕으로 정리했다. 지극히 개인적인 관점과 노하우를 담고 있어 다른 분야의 논문 작성 방식과는 다를 수 있고 다른 연구자는 다른 접근법을 선호할 수 있다. 이 책의 내용을 하나의 참고자료로 활용하며 각자의 분야와 지도교수의 스타일에 맞게 조정하기를 권한다. 그리고 필자가 MBTI에 과몰입한 부분은 알아서 걸러 읽기 바란다.
-
----
-
-## 목차
-
-- [1장. 나의 연구 이야기](chapters/chapter1.md)
-- [2장. 논문 작성의 시작과 폴더 관리](chapters/chapter2.md)
-- [3장. Figure 작성과 구성](chapters/chapter3.md)
-- [4장. Results의 구조 설계](chapters/chapter4.md)
-- [5장. Results 문장 작성과 정량 보고](chapters/chapter5.md)
-- [6장. Methods 작성의 기본 구조](chapters/chapter6.md)
-- [7장. 참고문헌 조사와 서지 관리](chapters/chapter7.md)
-- [8장. Introduction의 구성과 질문 설계](chapters/chapter8.md)
-- [9장. Discussion과 Conclusion의 구성](chapters/chapter9.md)
-- [10장. 첫 논문 완성과 투고](chapters/chapter10.md)
-- [부록 1. 매일 논문 요약 프로그램(Daily Paper Summary Program)](chapters/appendix1.md)
-- [부록 2. 논문을 처음 읽는 학생을 위한 가이드](chapters/appendix2.md)
 
 ---
 
