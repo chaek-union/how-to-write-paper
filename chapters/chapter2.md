@@ -19,9 +19,9 @@
 
 분석 결과를 Figure로 만드는 작업은 상대적으로 간단하다. Figure는 지도교수와 미팅하던 자료(주로 슬라이드)에서 가져와 만들 수 있다. Figure를 바탕으로 각 Results 섹션을 쓰다 보면 몇 개의 섹션을 거치면서 자신이 발견한 내용을 명확히 정리할 수 있다. 그 다음에 Introduction과 Discussion을 동시에 작성하면서 "왜 이 질문이 중요한가"를 설명하기가 훨씬 수월해진다. Figure가 먼저 완성되어야 Results를 쓸 수 있고 Results가 명확해야 Discussion을 논리적으로 전개할 수 있다. 이 순서와 병렬 작업의 관계는 그림 2-1에 정리했다.
 
-![드롭박스 논문 폴더 세팅에서 Main Figure와 Table S1 초안, 전체 Figure와 Results 및 Methods 병렬 작성, Introduction과 Discussion 동시 작성으로 이어지는 4단계 논문 작성 순서](../assets/figures/ch02_fig01_writing_order_roadmap_v2.png)
+![논문 폴더에서 시작해 방마다 그래프가 걸린 집이 한 층씩 올라가고 마지막에 Introduction과 Discussion 지붕이 얹히는 그림](../assets/figures/ch02_fig01_building_the_paper.png)
 
-**그림 2-1. 4단계 논문 작성 순서와 병렬 작업 구조.** 논문 폴더 세팅으로 시작해 Main Figure 2개 이상이 모이면 Results 초안과 Table S1을 동시에 열고 전체 Figure와 1:1 Results 서브섹션을 완성하며 Methods를 병렬로 기록한 뒤, 마지막 단계에서 Introduction과 Discussion을 수미상관으로 함께 집필하는 순서를 보여준다.
+**그림 2-1. 네 단계로 짓는 논문.** 황색 폴더에서 시작해 집을 한 채 짓는다. 방 하나는 Figure 하나와 그 Figure를 설명하는 Results 한 절이다. Main Figure 2개가 모이면 글을 쓰기 시작하고 집 옆의 작은 표 Table S1도 이때 만든다. 청록색 사다리는 나머지 Figure와 함께 쓰는 Methods다. 남색 지붕의 양쪽은 마지막에 함께 쓰는 Introduction과 Discussion이다. 방의 수는 예다.
 
 ---
 
@@ -72,9 +72,9 @@ paper_프로젝트명/
   └── (나중에 만들 폴더: Data/)
 ```
 
-![작업 폴더의 대용량 원시 데이터와 논문 폴더의 경량 요약 데이터 경계 및 논문 프로젝트 내부 폴더와 Scripts 재현성 연결 구조](../assets/figures/ch02_fig02_working_vs_paper_folder_v2.png)
+![냄비가 쌓인 주방 옆의 시험 그래프 열 개 가운데 하나만 식탁의 접시에 오르고 아래 찬장에는 원고와 그림, 표, 코드가 칸마다 들어 있는 그림](../assets/figures/ch02_fig02_kitchen_and_table.png)
 
-**그림 2-2. 작업 폴더와 논문 폴더의 분리 및 논문 폴더 내부 구조.** (a) 로컬 서버의 대용량 원시 데이터와 시행착오 그래프를 두는 작업 폴더에서 경량 요약 데이터와 최종 산출물만 드롭박스 논문 폴더로 옮기고 원시 데이터는 GEO나 SRA에 업로드해 accession number로 연결하는 경계. (b) `paper_프로젝트명/` 내부의 분리된 원고 파일 3종, EndNote 라이브러리(공유할 때는 압축본), `Scripts/`에서 재현 생성되는 `Figures/`, `Supplementary_Figures/`, `Supplementary_Tables/`와 구버전 보관용 `old/` 아카이브 구조.
+**그림 2-2. 주방과 식탁으로 나눈 두 폴더.** (a) 주방인 작업 폴더에는 raw data와 시험 삼아 그린 그래프가 다 있다. 황색 그래프 하나를 골라 작은 요약 데이터와 함께 식탁인 논문 폴더로 옮긴다. 큰 raw data는 GEO나 SRA에 올리고 논문에는 accession number를 적는다. 그래프 10개는 예다. (b) 논문 폴더를 찬장으로 그렸다. 위 칸에는 원고 파일 3종과 황색으로 칠한 EndNote 압축본(`.enlx`)이 있다. 남색 화살표는 `Scripts/`의 코드로 다시 그리는 그림과 표다. 맨 아래 `Data/`는 나중에 만들 폴더라 비어 있다.
 
 ### Figures 폴더
 
@@ -489,4 +489,8 @@ paper_ASD_WGS_2024/
 
 ### Main Figure와 Supplementary Figure 구분 기준
 
-처음에는 Main Figure를 염두에 두고 Figure를 준비한다. 그렇게 그리다 보면 스토리 전개상 우선순위가 높은 Figure들이 선별된다. 그렇게 주전과 후보 선수를 선별해 가며 논문의 핵심 메시지를 전달하는 데 꼭 필요한 Figure는 Main Figure로, 추가 검증이나 세부 사항을 보여주는 Figure는 Supplementary Figure로 분류한다.
+처음에는 Main Figure를 염두에 두고 Figure를 준비한다. 그렇게 그리다 보면 스토리 전개상 우선순위가 높은 Figure들이 선별된다. 그렇게 주전과 후보 선수를 선별해 가며 논문의 핵심 메시지를 전달하는 데 꼭 필요한 Figure는 Main Figure로, 추가 검증이나 세부 사항을 보여주는 Figure는 Supplementary Figure로 분류한다(그림 2-3).
+
+![축구장에 Main Figure 다섯 개가 서 있고 경기장 밖 벤치에 Supplementary Figure 여섯 개가 앉아 있는 그림](../assets/figures/ch02_fig03_starters_and_bench.png)
+
+**그림 2-3. 주전과 후보로 나눈 Figure.** 경기장의 그래프 다섯 개는 핵심 메시지를 전하는 Main Figure이고 벤치의 여섯 개는 추가 검증이나 세부 사항을 보여주는 Supplementary Figure다. 그래프의 수와 모양은 예다.

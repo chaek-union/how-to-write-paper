@@ -115,9 +115,9 @@ to target not only cancer cells but also the surrounding microenvironment.
 
 두 번째 절은 첫 번째 절에서 규명한 다섯 개 서브타입을 외부 462명 코호트에서 재현하겠다고 명확히 밝히며 시작한다. 세 번째 절은 종양 미세환경을 보아야 하는 생물학적 이유를 제시하며 세포 구성 분석으로 넘어간다. 논문을 다 쓴 뒤에는 각 섹션의 제목만 순서대로 뽑아 독자의 시선으로 읽어 본다. "1. Multiomics subtype identification → 2. Kinase activity analysis → 3. Cell type analysis → 4. Survival analysis"처럼 나열하면 독자는 1절에서 서브타입을 이야기하다가 왜 갑자기 kinase로 넘어갔는지 이해하지 못한다. 반면 그림 4-1처럼 [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 여섯 개 절을 나란히 놓고 보면, 1절의 다섯 개 서브타입 소개에서 2절의 불량 예후 서브타입 집중 분석, 3절의 세포 특성, 4절의 증식성 서브타입 WGD 특징, 5~6절의 면역 환경과 신항원 분석까지 한 줄기로 이어지면서 각 절이 Fig. 1부터 Fig. 6까지 순서대로 대응한다.
 
-![논문 제목을 축으로 한 Results 6개 절과 Figure 1에서 6까지의 일대일 연결 구조와 단절된 구성의 대비](../assets/figures/ch04_fig01_results_architecture_spine_v2.png)
+![종양 한 무리에서 나온 다섯 가닥이 Results 여섯 절을 끝까지 지나는 구성과 첫 절 뒤에서 가닥이 끊기는 구성을 비교한 그림](../assets/figures/ch04_fig01_five_strands.png)
 
-**그림 4-1. 논문 제목과 Results 섹션의 주제 축 연결.** (a) [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4) 논문에서 'NSCLC subtypes'라는 중심 주제가 1절부터 6절까지 이어지며 각 절의 발견이 Fig. 1a–e부터 Fig. 6a–g까지 순서대로 대응하는 구조. (b) 앞 절과 단절된 일반 분석을 끼워 넣은 구성과 첫 문장으로 이전 발견을 이어받아 논리를 연결하는 구성의 대비.
+**그림 4-1. 여섯 절을 지나는 다섯 유형.** (a) [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 Results다. 왼쪽의 점은 환자의 종양이고 색은 1절에서 나눈 Subtype 1~5다. 다섯 가닥이 6절까지 이어지며 절마다 Figure 하나가 대응한다. 산호색 Subtype 4는 2절에서 굵어진다. 이 절은 예후가 나쁜 유형을 집중해서 다룬다. 위쪽 그림은 분석의 종류를 나타낸 약도다. (b) 1절의 다섯 유형이 다음 분석에 나오지 않는 예다. 회색 그래프는 유형과 관계없는 일반적인 분석이다.
 
 ---
 
@@ -187,7 +187,11 @@ Paragraph 5: We evaluated the clinical significance of Subtype 4 according to th
 
 ## 용어 사용의 정확성과 일관성
 
-영어로 글을 쓸 때 같은 단어를 반복하지 말라고 배운 학생들이 있다. 같은 문장에서 같은 단어가 두 번 나오면 신경이 쓰이니 두 번째 단어를 비슷한 뜻의 단어로 바꿔 놓는다. 그래서 첫 문장에 sample이라고 썼다가 두 번째 문장에 patient라고 썼다고 하자. 환자 한 명에게서 암 조직과 정상 조직을 하나씩 얻었으면 sample은 두 개고 patient는 한 명이다. 동의어 사전을 아무리 뒤져 봐야 이 둘이 같아지지는 않는다.
+영어로 글을 쓸 때 같은 단어를 반복하지 말라고 배운 학생들이 있다. 같은 문장에서 같은 단어가 두 번 나오면 신경이 쓰이니 두 번째 단어를 비슷한 뜻의 단어로 바꿔 놓는다. 그래서 첫 문장에 sample이라고 썼다가 두 번째 문장에 patient라고 썼다고 하자. 환자 한 명에게서 암 조직과 정상 조직을 하나씩 얻었으면 sample은 두 개고 patient는 한 명이다(그림 4-2). 동의어 사전을 아무리 뒤져 봐야 이 둘이 같아지지는 않는다.
+
+![환자 한 명의 폐에서 암 조직과 정상 조직을 하나씩 얻어 튜브 두 개에 나눠 담는 그림](../assets/figures/ch04_fig02_sample_or_patient.png)
+
+**그림 4-2. 환자 한 명에게서 얻은 시료 두 개.** 폐의 산호색 부위에서 암 조직을, 흰 원 부위에서 정상 조직을 하나씩 얻었다. 이때 patient는 1명이고 sample은 2개다. 폐는 예로 골랐다.
 
 ### 유사 개념의 명확한 구분
 
@@ -219,11 +223,11 @@ We identified five multiomics subtypes: metabolic (Subtype 1), alveolar-like
 and molecular pathways.
 ```
 
-반대로 첫 절에서는 "multiomics subtypes", 중간 절에서는 "molecular clusters", 마지막 절에서는 "patient groups"처럼 같은 대상을 다르게 부르면 독자는 "이게 같은 그룹인가, 다른 그룹인가?"를 확인하려고 계속 앞 페이지로 되돌아가야 한다. 그림 4-2처럼 용어가 일관되면 논문 전체가 하나의 색인으로 묶이지만 명칭이 흔들리는 순간 독자의 인지적 부담이 커진다. 원고를 마친 뒤에는 핵심 개념의 명칭이 본문 전체에서 동일한지, 한 번 정의한 약어를 끝까지 유지했는지, Figure legend와 Supplementary Material에도 똑같은 용어를 썼는지를 함께 점검한다.
+반대로 첫 절에서는 "multiomics subtypes", 중간 절에서는 "molecular clusters", 마지막 절에서는 "patient groups"처럼 같은 대상을 다르게 부르면 독자는 "이게 같은 그룹인가, 다른 그룹인가?"를 확인하려고 계속 앞 페이지로 되돌아가야 한다. 그림 4-3처럼 용어가 일관되면 논문 전체가 하나의 색인으로 묶이지만 명칭이 흔들리는 순간 독자의 인지적 부담이 커진다. 원고를 마친 뒤에는 핵심 개념의 명칭이 본문 전체에서 동일한지, 한 번 정의한 약어를 끝까지 유지했는지, Figure legend와 Supplementary Material에도 똑같은 용어를 썼는지를 함께 점검한다.
 
-![논문 전체에서 핵심 용어를 통일해 인지적 색인을 형성하는 구조와 용어 혼용 시 발생하는 인지 단절의 비교](../assets/figures/ch04_fig02_cognitive_index_terms_v2.png)
+![초록부터 부록까지 같은 높이에 황색 찾아보기 탭이 붙은 원고와 절마다 탭의 색과 높이가 다른 원고를 비교한 그림](../assets/figures/ch04_fig03_index_tabs.png)
 
-**그림 4-2. 용어 일관성에 따른 독자의 인지적 색인 형성.** (a) Results 1절에서 정의한 다섯 유형을 가리킬 때 초록부터 토의까지 subtypes를 반복하고 그림 설명과 부록에서도 같은 용어를 쓰는 예. (b) 같은 대상을 multiomics subtypes, molecular clusters, patient groups로 바꿔 부르면 독자는 앞 절로 돌아간다. 반면 신항원 후보와 cryptic MAP, HTE와 CTE는 뜻이 다르니 구분해서 쓴다.
+**그림 4-3. 같은 용어로 붙인 찾아보기 탭.** (a) 초록부터 Supplementary Material까지 subtypes라는 이름의 황색 탭이 같은 높이에 있다. 독자는 탭만 보고 다섯 그룹을 떠올린다. (b) 같은 대상을 절마다 다르게 부르면 탭의 색과 높이가 달라진다. 산호색 점선 화살표는 같은 그룹인지 확인하려고 앞 절로 돌아가는 독자의 시선이다.
 
 ### 논문 전체의 용어 통일
 
