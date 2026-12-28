@@ -2,7 +2,7 @@
 
 저자: [안준용 (Joon-Yong An), 고려대학교](https://joonanlab.github.io/team/)
 
-*마지막 수정: 2026년 12월 28일*
+*마지막 수정: 2026년 12월 29일*
 
 ![나의 첫 논문 쓰기 표지](assets/front-cover.png)
 
