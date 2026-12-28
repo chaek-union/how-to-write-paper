@@ -8,7 +8,7 @@
 
 학술 논문은 크게 연구 논문(research article)과 리뷰 논문(review article)으로 나뉘며 각 유형의 성격에 따라 읽는 방식도 달라진다. 연구 논문은 가설을 세우고 실험이나 분석을 수행한 뒤 그 결과를 해석해 발표하는 글로, 길이와 범위에 따라 일반적인 Full-length article과 간단한 결과를 빠르게 보고하는 Short communication이나 Brief report로 구분되며 학술지마다 명칭이 조금씩 다르다. 대부분의 연구 논문은 Abstract, Introduction, Materials & Methods, Results, Discussion, References의 여섯 부분으로 구성된다(그림 A2-1(a)). Abstract(초록)는 넷플릭스나 영화 소개문처럼 짧은 글에 연구의 줄거리를 담는다. 다만 논문 초록에는 저자가 무엇을 발견했고 어떤 결론을 내렸는지까지 써 있다. Introduction(서론)은 연구 주제와 배경 지식을 정리하고 문제의식과 연구의 필요성, 경우에 따라 연구진의 사전 연구를 소개한 뒤 "우리는 이러한 연구를 수행하였다"라는 식으로 끝맺는다. Materials & Methods(방법)는 실험과 분석 절차를 상세히 기록하며 학술지에 따라 본문 중간이나 참고문헌 뒤에 배치되고 분량이 길면 Supplementary Material(보충자료)로 분리된다. Results(결과)는 관찰한 결과를 간략한 해석과 함께 제시하는 곳으로 "데이터가 연구자에게 말하고자 하는 것"에 해당한다. Discussion(토의와 결론)은 "연구자가 데이터를 해석하는 방식"을 보여 주며 연구자의 견해와 기존 연구와의 비교, 심층 해석을 담는다. References(참고문헌)에는 논문 작성 과정에서 인용한 선행 연구 목록이 정리된다.
 
-![연구 논문의 IMRAD 구조와 초보자 및 중급자 읽기 깊이 비교](../assets/figures/app02_fig01_paper_anatomy_and_depth.png)
+![연구 논문의 IMRAD 구조와 초보자 및 중급자 읽기 깊이 비교](../assets/figures/app02_fig01_paper_anatomy_and_depth_v2.png)
 
 **그림 A2-1. 연구 논문의 구성과 단계별 읽기 깊이.** (a) 연구 논문(Full-length article과 Short communication/Brief report)의 Abstract, Introduction, Materials & Methods(Supplementary 분리 포함), Results, Discussion, References 6개 구획과 역할. (b) 제목, 초록, Results 소제목, Figure와 Table에 집중하는 초보자 읽기 우선순위와 Introduction 구조 필사, Methods 세부 비교, Discussion 비판적 평가로 확장하는 중급자 읽기 깊이 비교.
 
@@ -56,7 +56,7 @@
 
 리뷰 논문은 보통 100편에 가까운 연구를 소개하므로 한 번에 통째로 읽으면 부담이 크다. 그래서 3~4개 문단으로 이루어진 섹션 하나를 골라 그 안에서 언급된 연구 논문을 하루에 한두 편씩 뽑아 Abstract와 Figures, Tables 중심으로 읽고 본인의 문장으로 정리한다(그림 A2-2(a)). 정리 문장이 완벽하지 않아도 괜찮으며 한글과 영어를 섞어 써도 무방하다. 매일 조금씩 몇 개월간 꾸준히 쌓아 가면 특정 주제의 연구들이 서로 어떻게 연결되고 어떤 공통점과 차이점을 갖는지 드러난다. 리뷰 논문에는 저자의 관점과 의도가 반영되므로 같은 주제의 리뷰 논문 2~3편을 골라 비슷한 섹션을 나란히 비교하며 읽는다(그림 A2-2(b)). 각 저자가 어떤 연구를 강조하고 어떤 시각을 취하는지 대조해 보면 같은 저자가 쓴 여러 리뷰에서 구성과 전개가 비슷하게 반복되는 패턴이 보이며 해당 분야의 주요 쟁점이 바로 그 지점에 모여 있다. 이런 공통 패턴을 익히다 보면 특정 주제에 대한 나만의 관점이 생기고 여러 리뷰의 장점을 종합하는 눈이 길러진다. 나 역시 첫 리뷰 논문을 쓸 때 우수한 리뷰 논문 몇 편을 선정해 구조와 주제 배치를 참고하며 초고를 작성했다.
 
-![리뷰 논문의 섹션 단위 분해와 복수 리뷰 비교 읽기 구조](../assets/figures/app02_fig02_review_section_comparison.png)
+![리뷰 논문의 섹션 단위 분해와 복수 리뷰 비교 읽기 구조](../assets/figures/app02_fig02_review_section_comparison_v2.png)
 
 **그림 A2-2. 리뷰 논문의 섹션 분해와 복수 리뷰 비교 전략.** (a) 약 100편의 연구를 인용한 리뷰 논문을 3~4문단 단위의 한 섹션으로 나누어 참고문헌에서 하루 1~2편의 원저 논문을 뽑아 Abstract와 Figure 중심으로 요약하는 계층적 읽기 구조. (b) 같은 주제의 리뷰 논문 2~3편에서 대응 섹션을 나란히 대조해 저자별 강조점과 분야의 공통 쟁점을 추출하는 비교 구조.
 

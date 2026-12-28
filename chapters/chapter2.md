@@ -19,7 +19,7 @@
 
 분석 결과를 Figure로 만드는 작업은 상대적으로 간단하다. Figure는 지도교수와 미팅하던 자료(주로 슬라이드)에서 가져와 만들 수 있다. Figure를 바탕으로 각 Results 섹션을 쓰다 보면 몇 개의 섹션을 거치면서 자신이 발견한 내용을 명확히 정리할 수 있다. 그 다음에 Introduction과 Discussion을 동시에 작성하면서 "왜 이 질문이 중요한가"를 설명하기가 훨씬 수월해진다. Figure가 먼저 완성되어야 Results를 쓸 수 있고 Results가 명확해야 Discussion을 논리적으로 전개할 수 있다. 이 순서와 병렬 작업의 관계는 그림 2-1에 정리했다.
 
-![드롭박스 논문 폴더 세팅에서 Main Figure와 Table S1 초안, 전체 Figure와 Results 및 Methods 병렬 작성, Introduction과 Discussion 동시 작성으로 이어지는 4단계 논문 작성 순서](../assets/figures/ch02_fig01_writing_order_roadmap.png)
+![드롭박스 논문 폴더 세팅에서 Main Figure와 Table S1 초안, 전체 Figure와 Results 및 Methods 병렬 작성, Introduction과 Discussion 동시 작성으로 이어지는 4단계 논문 작성 순서](../assets/figures/ch02_fig01_writing_order_roadmap_v2.png)
 
 **그림 2-1. 4단계 논문 작성 순서와 병렬 작업 구조.** 논문 폴더 세팅으로 시작해 Main Figure 2개 이상이 모이면 Results 초안과 Table S1을 동시에 열고 전체 Figure와 1:1 Results 서브섹션을 완성하며 Methods를 병렬로 기록한 뒤, 마지막 단계에서 Introduction과 Discussion을 수미상관으로 함께 집필하는 순서를 보여준다.
 
@@ -72,7 +72,7 @@ paper_프로젝트명/
   └── (나중에 만들 폴더: Data/)
 ```
 
-![작업 폴더의 대용량 원시 데이터와 논문 폴더의 경량 요약 데이터 경계 및 논문 프로젝트 내부 폴더와 Scripts 재현성 연결 구조](../assets/figures/ch02_fig02_working_vs_paper_folder.png)
+![작업 폴더의 대용량 원시 데이터와 논문 폴더의 경량 요약 데이터 경계 및 논문 프로젝트 내부 폴더와 Scripts 재현성 연결 구조](../assets/figures/ch02_fig02_working_vs_paper_folder_v2.png)
 
 **그림 2-2. 작업 폴더와 논문 폴더의 분리 및 논문 폴더 내부 구조.** (a) 로컬 서버의 대용량 원시 데이터와 시행착오 그래프를 두는 작업 폴더에서 경량 요약 데이터와 최종 산출물만 드롭박스 논문 폴더로 옮기고 원시 데이터는 GEO나 SRA에 업로드해 accession number로 연결하는 경계. (b) `paper_프로젝트명/` 내부의 분리된 원고 파일 3종, EndNote 라이브러리(공유할 때는 압축본), `Scripts/`에서 재현 생성되는 `Figures/`, `Supplementary_Figures/`, `Supplementary_Tables/`와 구버전 보관용 `old/` 아카이브 구조.
 

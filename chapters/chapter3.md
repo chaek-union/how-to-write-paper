@@ -15,9 +15,9 @@ Figure를 먼저 그리면 논문의 전체 구조가 눈에 보인다. 우리�
 
 이렇게 Figure의 골격을 먼저 세우면 논문의 논리가 명확해지고 각 Figure가 하나의 주장을 담아 순서대로 전체 스토리를 구성한다(그림 3-1).
 
-![Kim et al. 2025 자폐 유전학 논문의 Figure 1에서 Figure 4까지 멀티패널 카드와 각 Figure에 1대1로 대응하는 Results 서브섹션 결론형 소제목의 구조적 매핑](../assets/figures/ch03_fig01_figure_results_blueprint.png)
+![Results 네 절과 Figure 1~4의 대응, Figure 1의 패널 A~D와 첫 절의 소제목을 고친 예](../assets/figures/ch03_fig01_figure_results_blueprint_v2.png)
 
-**그림 3-1. [Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7) 사례로 본 Figure 1–4와 Results 서브섹션의 1:1 구조.** (a) 가족 내 표현형 편차(WFSD) 개념에서 유전자 발굴, 변이 효과 크기, 가족 간 표현형 가변성 유전자까지 단계적으로 이어지는 네 개 Figure의 내부 패널 전개. (b) 각 Figure의 핵심 결론을 그대로 요약한 1:1 Results 서브섹션 제목 구성과 단순 주제 나열형 제목의 대비.
+**그림 3-1. [Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7) 사례로 본 Figure 1–4와 Results 서브섹션의 1:1 구조.** (a) Figure 1의 네 패널에서 가족 내 표현형 편차(WFSD)를 어떻게 설명하는지, Figure 1~4가 Results의 어느 절에 대응하는지 보여준다. (b) Results 첫 절의 소제목에 연구 주제만 나열한 예와 그림에서 읽은 결론을 쓴 예.
 
 ---
 
@@ -222,7 +222,7 @@ Figure를 매일 수정하면서 논문의 논리가 점점 명확해진다. 처
 
 R 스크립트로 Figure의 기본 구조를 완성했다면 최종 단계는 **Adobe Illustrator**를 사용한 세밀한 편집이다. Illustrator는 벡터 기반 편집 도구로 출판용 고품질 Figure를 만드는 데 필수적이며 손 스케치부터 스크립트 출력, Illustrator 편집, 용도별 파일 내보내기까지의 전체 제작 절차는 그림 3-6에 정리했다.
 
-![손 스케치에서 R 스크립트 cairo PDF 출력과 단일세포 UMAP 래스터화, Illustrator 폰트 및 색상 정밀 편집, Word 원고용 고해상도 PNG와 저널 제출용 PDF 및 TIFF 분기로 이어지는 Figure 제작 파이프라인](../assets/figures/ch03_fig06_figure_production_pipeline.png)
+![손 스케치에서 R 스크립트 cairo PDF 출력과 단일세포 UMAP 래스터화, Illustrator 폰트 및 색상 정밀 편집, Word 원고용 고해상도 PNG와 저널 제출용 PDF 및 TIFF 분기로 이어지는 Figure 제작 파이프라인](../assets/figures/ch03_fig06_figure_production_pipeline_v2.png)
 
 **그림 3-6. 손 스케치에서 출판 파일 출력까지의 Figure 제작 파이프라인.** (a) 손 스케치, 공통 theme 기반 스크립트 출력(`cairo_pdf`와 UMAP 래스터화 예외), Illustrator 정밀 편집으로 이어지는 제작 단계. (b) 원고 삽입용 `3000+ px PNG`와 저널 제출용 `300–600 dpi PDF/TIFF`로 나뉘는 최종 출력 규격 분기.
 

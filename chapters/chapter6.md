@@ -132,7 +132,7 @@ summarized in Table S1.
 
 Methods의 일곱 단계 모듈이 어떤 필수 기록 슬롯으로 이어지고 표준 파이프라인 문장 틀에서 파라미터만 어떻게 치환하는지 그림 6-1에서 한눈에 확인할 수 있다.
 
-![연구 설계와 IRB에서 시퀀싱, QC, 정렬, 통계 모형, functional enrichment, 재현성 아카이브까지 이어지는 Methods 7단계 모듈과 표준 파이프라인 파라미터 치환 구조](../assets/figures/ch06_fig01_methods_reproducibility_blueprint.png)
+![연구 설계와 IRB에서 시퀀싱, QC, 정렬, 통계 모형, functional enrichment, 재현성 아카이브까지 이어지는 Methods 7단계 모듈과 표준 파이프라인 파라미터 치환 구조](../assets/figures/ch06_fig01_methods_reproducibility_blueprint_v2.png)
 
 **그림 6-1. Methods 7단계 재현성 모듈과 표준 문장 틀의 파라미터 치환 구조.** (a) 연구 설계와 윤리 승인, 시료 수집과 시퀀싱, 품질관리(QC), 정렬과 variant calling, 통계 분석과 모델링, Gene Set Enrichment, 코드와 데이터 가용성까지 일곱 단계에 걸쳐 기록하는 핵심 항목. (b) GATK Best Practices나 nf-core 같은 표준 파이프라인의 문장 구조를 유지하면서 실제 분석 로그의 버전, 임계값, 기탁 번호 슬롯만 정확히 채워 넣는 작성 방식.
 

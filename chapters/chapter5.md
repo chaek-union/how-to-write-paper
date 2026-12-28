@@ -46,9 +46,9 @@ neurons...
 
 이 절은 세 단계의 논리적 흐름으로 좁혀 들어간다. 첫째, 큰 그림에서 어떤 cell type에서 risk genes가 enriched되는지를 보여 준다. 둘째, 중간 그림에서 이 cell type들이 어떤 lineage를 따라 분화하는지를 확인한다. 셋째, 세부 그림에서 각 lineage마다 어느 시점에 어떤 유전자가 어떤 pathway와 함께 발현되는지를 밝힌다. 각 문단의 첫 문장("We prioritized 14 sets of genes..." → "We **further** investigated the cellular lineages..." → "Lineage 1 **represents**..." → "**Like lineage 1**, lineages 2 and 3 presented...")을 이어 읽어 보면, "Further"나 "Like" 같은 연결어에 기대지 않아도 앞 문단이 열어 둔 질문에 다음 문단이 더 깊은 분석으로 답하는 구조임을 알 수 있다(그림 5-1).
 
-![뇌발달 싱글셀 논문에서 세포 유형 enrichment, 분화 궤적, 세부 계통 분석으로 좁혀 들어가는 3단계 문단 전개와 문단 첫 문장 연결 구조](../assets/figures/ch05_fig01_paragraph_zoom_progression.png)
+![뇌발달 싱글셀 논문에서 세포 유형 enrichment, 분화 궤적, 세부 계통 분석으로 좁혀 들어가는 3단계 문단 전개와 문단 첫 문장 연결 구조](../assets/figures/ch05_fig01_paragraph_zoom_progression_v2.png)
 
-**그림 5-1. Results 문단의 3단계 심화 전개와 논리적 연결 구조.** (a) [Kim et al. 2024c](https://doi.org/10.1038/s12276-024-01328-6) 뇌발달 싱글셀 논문에서 세포 유형별 위험 유전자 enrichment(문단 1), radial glia에서 성숙 뉴런으로 이어지는 pseudotime 분화 궤적(문단 2), excitatory neuron 계통인 Lineage 1과 inhibitory neuron 계통인 Lineages 2, 3의 시기별 발현과 경로 분석(문단 3–5)으로 좁혀 들어가는 구조. (b) 각 문단 첫 문장의 순차적 연결과 주제를 벗어나는 이탈 전개(NP 유형)의 대비.
+**그림 5-1. Results 문단의 3단계 심화 전개와 논리적 연결 구조.** (a) [Kim et al. 2024c](https://doi.org/10.1038/s12276-024-01328-6) 뇌발달 싱글셀 논문에서 세포 유형별 위험 유전자 enrichment, radial glia에서 성숙 뉴런으로 이어지는 pseudotime 분화 궤적, excitatory neuron 계통인 Lineage 1과 inhibitory neuron 계통인 Lineages 2, 3의 시기별 발현과 경로 분석으로 좁혀 들어가는 구조. (b) 앞 문단의 질문을 이어받는 첫 문장 네 개와, 호기심을 따라가다 안드로메다로 빠지는 별도의 예(NP 유형).
 
 ---
 
@@ -364,9 +364,9 @@ perturbation at the molecular level precedes its clinical onset [6].
 
 문장 수준에서 흔히 나오는 실수를 바로잡았다면 이제 모든 Results 문장이 빠뜨리지 말아야 할 정량 보고 요소를 점검한다. 그림 5-2는 완성된 Results 한 문장에 들어가는 다섯 가지 정량 요소와 대표적인 문장 교정 패턴을 정리한 구조다.
 
-![완성된 Results 문장의 다섯 개 정량 보고 요소 해부도와 도구 주어, 순환 구조, 과장 부사 교정 전후 비교](../assets/figures/ch05_fig02_results_sentence_anatomy.png)
+![완성된 Results 문장의 다섯 개 정량 보고 요소 해부도와 도구 주어, 순환 구조, 과장 부사 교정 전후 비교](../assets/figures/ch05_fig02_results_sentence_anatomy_v2.png)
 
-**그림 5-2. 완성된 Results 문장의 정량 보고 요소와 문장 교정 구조.** (a) [Kim et al. 2024a](https://doi.org/10.1186/s13073-024-01385-6) 자폐 유전체 논문의 실제 Results 문장을 비교 대상과 방향, 효과 크기(RR), 통계 유의성(P), 표본 수와 검정 방법, Figure 인용의 다섯 요소로 해부한 구조. (b) 분석 도구를 주어로 세운 문장, 목적과 수행과 결과를 되풀이하는 순환 구조 문장, 과장 부사만 앞세운 문장을 직접적 발견과 정량 수치로 교정하는 전후 대비.
+**그림 5-2. 완성된 Results 문장의 정량 보고 요소와 문장 교정 구조.** (a) [Kim et al. 2024a](https://doi.org/10.1186/s13073-024-01385-6) 논문의 Results 문장에서 비교 대상과 방향, 효과 크기(RR), 유의확률(P), 인용한 Figure를 찾았다. 각 분석에 쓴 표본 수와 검정 방법은 본문에서 따로 확인한다. (b) 분석 도구를 주어로 세운 문장, 목적과 수행과 결과를 되풀이하는 순환 구조 문장, 과장 부사만 앞세운 문장을 직접적 발견과 정량 수치로 교정하는 전후 대비.
 
 ### 구체적 통계값 제시
 

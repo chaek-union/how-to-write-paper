@@ -83,9 +83,9 @@ PTEN이 중요하다고 선언하는 데 그치지 않고 어떤 도메인의 �
 
 WFSD가 더 정밀한 추정치를 주지만 표본 수가 줄어든다는 양면을 구체적 수치로 드러낸 뒤 향후 연구에서 가족별 표현형 데이터를 더 폭넓게 수집하자는 건설적 제안으로 마무리한다.
 
-![결과 위계에 따른 주제별 Discussion 전개와 발전적 Limitation 변증법 및 표본 수 변화](../assets/figures/ch09_fig01_discussion_limitation_dialectic.png)
+![결과 위계에 따른 주제별 Discussion 전개와 발전적 Limitation 변증법 및 표본 수 변화](../assets/figures/ch09_fig01_discussion_limitation_dialectic_v2.png)
 
-**그림 9-1. Discussion의 주제별 전개와 발전적 Limitation 변증법.** (a) Results의 주요 발견, 부차적 발견, 유의한 차이가 없었던 결과를 선별해 [Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7)의 4단계 주제별 전개(WFSD 방법 검증과 SFARI 비교, PTEN 도메인 기전, 한계와 대응, 임상 함의)로 엮는 구조. (b) 한계 제기, 검증 분석, 결론 유지와 학계 방향 제시로 이어지는 Limitation 변증법 구조와 가족 기반 분석의 정밀도 대비 표본 수 변화(SRS: 원점수 2,907명 대 WFSD 2,715명; VABS: 원점수 10,232명 대 WFSD 1,955명).
+**그림 9-1. Discussion의 주제별 전개와 발전적 Limitation 변증법.** (a) Results의 주요 발견, 부차적 발견, 유의한 차이가 없었던 결과를 선별해 [Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7)의 4단계 주제별 전개(WFSD 방법 검증과 SFARI 비교, PTEN 도메인 기전, 한계와 대응, 임상 함의)로 엮는 구조. (b) 왼쪽은 SPARK에 SRS 자료가 없다는 한계와 공변량을 보정해도 집단 간 차이가 유지됐다는 결과다. 오른쪽은 가족 내 표현형 편차(WFSD)를 구할 때 표본 수가 얼마나 줄어드는지 보여준다. SRS는 2,907명에서 2,715명으로, VABS는 10,232명에서 1,955명으로 줄었다. 이 때문에 후속 연구에서 가족의 표현형 자료를 더 모으자고 제안했다.
 
 ---
 
