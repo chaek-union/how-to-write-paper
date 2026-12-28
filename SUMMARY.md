@@ -11,5 +11,6 @@
 * [8장. Introduction의 구성과 질문 설계](chapters/chapter8.md)
 * [9장. Discussion과 Conclusion의 구성](chapters/chapter9.md)
 * [10장. 첫 논문 완성과 투고](chapters/chapter10.md)
+* [11장. AI로 논문 쓰기, 그리고 인간의 과학은 사라지는가?](chapters/chapter11.md)
 * [부록 1. 매일 논문 요약 프로그램(Daily Paper Summary Program)](chapters/appendix1.md)
 * [부록 2. 논문을 처음 읽는 학생을 위한 가이드](chapters/appendix2.md)
