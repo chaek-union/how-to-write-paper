@@ -1,6 +1,6 @@
 # 10장. 첫 논문 완성과 투고
 
-이 교재를 쓰기 전 학생들이 여러 가지 질문과 피드백을 주었다. 대부분을 앞선 장에 넣었는데 몇 가지 질문이 남았다. 이 장에 그 답을 정리한다.
+이 교재를 쓰기 전 학생들이 여러 가지 질문과 피드백을 주었다. 그중 답하기 제일 곤란한 질문이 논문을 쓰는 데 시간이 얼마나 걸리느냐는 질문이다. 논문을 다 썼다고 학생이 내게 보내 주는 날을 기준으로 할 것인가? 내가 다 읽고 학생에게 돌려주는 날을 기준으로 할 것인가? 후자라면 일단 내 스케줄부터 확인해 봐야 한다.
 
 ---
 
@@ -26,11 +26,145 @@
 
 논문 작성에는 리듬이 있다. 연구를 처음 시작할 때는 막막하지만 데이터를 만지고 분석하다 보면 어느 순간 "이야기가 보이는" 때가 온다. 나는 학생들에게 피겨 2개가 나올 때까지 분석에 집중하라고 조언한다(그림 10-1(b)). 피겨 2개라는 기준은 자의적이지만 실용적이다. 보통 첫 번째 피겨에는 메인 결과를 담고 두 번째 피겨에는 그 결과를 뒷받침하거나 확장하는 내용을 넣는다. 이 두 개가 완성되면 연구의 뼈대가 선다. 그때 비로소 "작성을 시작하지요"라고 말할 수 있다. 이 시점에 이르면 어떤 추가 분석이 필요하고 어떤 레퍼런스를 더 찾아야 하는지 자연스럽게 감이 온다.
 
-분석 단계에서는 지도교수나 공동연구자와 가능한 한 주기적으로 미팅한다. 매주 혹은 격주로 만나 진행 상황을 공유하고 방향을 조율한다. 혼자 분석하다 보면 터널에 갇히기 쉬운데 정기 미팅이 그런 시야 협착을 막아 준다. 중반 단계에서는 논문의 완성도를 높이는 데 집중한다. 공동연구자가 맡은 파트를 원고에 녹이는 일정도 넉넉히 잡아야 한다. 특히 우리 연구실에서 직접 수행하기 어려운 실험이나 추가 데이터 분석을 포함할지 판단해 일정을 조율한다. 후반 단계는 다듬기의 시간으로 글을 정리하고 피겨를 다시 살피며 레퍼런스를 점검한다. 이 마무리 과정에서 연구실 동료들의 피드백을 받으며 구체적인 방법은 마지막 절에서 다룬다.
+분석 단계에서는 지도교수나 공동연구자와 가능한 한 주기적으로 미팅한다. 매주 혹은 격주로 만나 진행 상황을 공유하고 방향을 조율한다. 혼자 분석하다 보면 터널에 갇히기 쉬운데 정기 미팅이 그런 시야 협착을 막아 준다. 중반 단계에서는 논문의 완성도를 높이는 데 집중한다. 공동연구자가 맡은 파트를 원고에 녹이는 일정도 넉넉히 잡아야 한다. 특히 우리 연구실에서 직접 수행하기 어려운 실험이나 추가 데이터 분석을 포함할지 판단해 일정을 조율한다. 후반 단계는 다듬기의 시간으로 글을 정리하고 피겨를 다시 살피며 레퍼런스를 점검한다. 이때 연구실 동료들에게도 원고를 읽어 달라고 부탁한다.
 
 ![학위 과정별 연구 타임라인과 피겨 2개 기준의 논문 작성 단계](../assets/figures/ch10_fig01_degree_timeline_milestone.png)
 
 **그림 10-1. 학위 과정별 논문 타임라인과 피겨 2개 기준의 작성 전환점.** (a) 석사과정(18개월, 입학 전 주제 선정)과 박사과정(3년, 정부 연구과제 연동) 및 석박사 통합과정(5년, 최소 2편)의 학위 연구 타임라인 비교. (b) 분석과 정기 미팅에서 메인 결과와 확장 결과를 담은 피겨 2개 완성 시점을 기점으로 중반 공동연구자 조율과 후반 다듬기, 동료 피드백으로 이어지는 단일 논문 작성 단계.
+
+학생들에게 "원고 섭밋과 원고 완료는 완전히 다른 개념입니다"라는 이야기를 한 적이 있다. 예를 들어 12월 31일에 논문을 투고하기로 했다고 하자. 12월 31일 저녁에 내게 완성된 원고를 보내면 나는 그날 저녁에 무엇을 해야 할까? 나도 송년회가 있다. 설령 내가 그날 저녁에 원고를 다 읽고 수정했다고 치자. 우리랑 같이 논문을 쓰는 다른 교수님들은 도대체 언제 읽어 보시라는 얘기인가? 학생들이 세운 데드라인보다 적어도 2~3주는 앞당겨서 원고를 완성하라고 하는 이유다.
+
+---
+
+## 영문 초록의 목적과 기본 구조
+
+넷플릭스에서 추리영화를 한 편 골랐다. 볼까 말까 망설이다 영화 소개를 읽었는데 마지막 줄에 범인이 누구인지 친절하게 적어 놓았다. 아니, 이걸 여기다 써 놓으면 어떡하나... 그런데 여러분이 논문의 초록(Abstract)을 쓸 때는 이 정도로 친절해야 한다. 여러분이 논문을 검색하다가 제목이 마음에 들어서 초록을 읽었다고 하자. 열심히 읽었더니 저자들이 아주 중요한 연구를 수행했고 그 결과가 무척 흥미로우며 그 의의에 대해서는 본문에서 논의하겠단다. 그래서 뭘 발견했다는 말인가? 내가 지금 이 논문을 내려받아 읽을지 말지 결정하려고 초록을 읽는 거 아닌가?
+
+연구 배경(Background)은 어쩌다가 이 연구를 하게 되었는지를 설명한다. 그래서 무엇이 궁금했는지가 연구 목적(Objective)이고 그 궁금증을 어떻게 풀었는지가 연구 방법(Methods)이다. 결과(Results)에는 답을 쓰고 결론(Conclusions)에는 그 답을 어떻게 해석했는지를 쓴다. 소제목을 붙여 쓰는 초록을 structured abstract라고 한다. 저널에 따라 목적을 배경에 붙여 쓰기도 하고 소제목 없이 한 문단으로 쓰기도 한다. 투고할 저널의 저자 가이드라인에서 요구하는 소제목과 단어 수를 먼저 확인한다.
+
+나는 학생들에게 Abstract는 제일 나중에 쓰라고 해 놓고 원고를 쓰기 시작한 지 얼마 안 된 학생에게 Abstract와 Introduction, Figure 1을 달라고 한다. 학생 입장에서는 참 일관성 없는 교수다. 피겨를 두 개쯤 그렸으면 이 논문에서 무슨 이야기를 할 것인지는 대충 정해졌을 것이다. 그 이야기를 몇 줄 적어 보라는 얘기다. 초록에는 A가 궁금하다고 써 놓고 Figure 1을 아무리 뜯어봐도 B에 대한 이야기밖에 없다면 어쩌겠는가? 기왕이면 피겨를 두 개 그렸을 때 논의하는 게 낫지 여섯 개를 다 그리고 나서야 논의할 일인가 싶다. 투고 직전에 Results를 펴 놓고 숫자 하나하나를 대조하면서 초록을 완성하는 일은 물론 맨 나중에 한다.
+
+### 연구 배경과 목적
+
+여러분이 병원 한 곳에서 발달지연이 있는 아이 100명의 엑솜 시퀀싱(exome sequencing) 데이터를 분석했다고 하자. 이 중 40명에서 유전적 원인을 찾았다. 2년 뒤 나머지 60명의 데이터를 다시 분석했더니 6명에서 원인을 더 찾았다. 영문 초록을 같이 써 보려고 내가 지어낸 얘기다. 숫자도 계산하기 편하게 정했다. 그런데 무슨 할 일이 없어서 2년 전에 분석한 데이터를 또 분석했을까?
+
+> Developmental delay is an important public health issue.
+
+틀린 말인가? 그렇지는 않다. 그런데 내가 궁금한 건 왜 같은 데이터를 두 번 분석했느냐는 거다. 그사이 질환과 관련이 있다고 새로 보고된 유전자들이 있다고 해 보자. 2년 전에 이미 찾아 놓은 변이라도 그 당시에는 질환과의 관련성을 몰랐을 수 있다. 그러면 그 이야기를 쓰면 된다.
+
+> New links between genes and diseases can change how we interpret existing exome data.
+>
+> We asked what proportion of previously undiagnosed children received a molecular diagnosis on reanalysis.
+
+첫 문장을 쓰고 나니 몇 명이나 진단할 수 있었는지가 궁금해진다. 연구 목적이라고 하면 얼른 The purpose of this study was to가 떠오르겠지만 나는 We asked로 시작해 봤다. 재분석하면 한 명이라도 더 진단할 수 있는지가 궁금하면 We asked whether로, 그 비율이 궁금하면 We asked what proportion으로 쓴다. 질문을 한글로 먼저 해 보자. "한 명이라도 더 찾았어요?"라고 물어봤는데 "네"라고 하면 답이 된다. "몇 퍼센트나 더 찾았어요?"라고 물어봤는데 "네"라고 하면 좀 곤란하다.
+
+### 연구 대상과 방법
+
+내가 이 연구를 한 학생이라면 Methods에 어떤 프로그램을 썼고 버전이 몇이었는지 쓰고 싶을 것 같다. 2년 동안 프로그램이 얼마나 많이 바뀌었겠는가? 그런데 일단은 이것부터 물어보자. 아이들한테 다시 피를 뽑았는가? 엑솜 시퀀싱을 한 번 더 했는가? 100명 모두의 데이터를 다시 분석했는가?
+
+> At one center, 100 children with developmental delay underwent exome sequencing. Two years later, we reanalyzed the original data from all 60 children who remained undiagnosed.
+
+여기서 내가 굳이 original을 넣은 이유는 무엇일까? 전에 생산한 데이터를 그대로 썼다는 얘기를 하고 싶었다. 그럼 all은 빼도 되지 않을까? 그럴 수도 있다. 그런데 진단을 못 받은 아이 중에서 재분석하면 진단이 나올 법한 아이만 골랐다면 얘기가 달라진다. 60명 중 누구의 데이터를 다시 분석할지 내가 골랐는지 전부 다 분석했는지에 따라 독자는 결과를 다르게 받아들인다. 정작 내가 애써 고른 프로그램의 이름과 버전은 본문의 Methods에 가 있다. 분석 프로그램 두 개의 성능을 비교하는 논문이라면? 그때는 프로그램 이름부터 쓰자.
+
+### 결과의 분모와 결론의 범위
+
+이제 6명을 가지고 Results를 써 보자. 6명밖에 안 되는데 뭘 더 쓸 게 있을까 싶겠지만 이 6명을 가지고 적어도 두 문장을 쓸 수 있다.
+
+> Reanalysis yielded a molecular diagnosis for 6 of the 60 children (10%). In the full cohort, the diagnostic yield rose from 40% (40/100) to 46% (46/100).
+
+"교수님, 재분석을 했더니 진단받은 아이의 비율이 10% 올라갔습니다." 그러면 나는 처음에 40명이었으니 이제 50명을 진단했느냐고 되물을 것 같다. 아니란다. 46명이란다. 10%는 어디서 나온 숫자인가? 진단을 못 받았던 60명 가운데 6명이 진단을 받았으니 10%다. 처음 검사한 100명 중 유전적 원인을 찾은 아이의 비율(diagnostic yield)은 40%에서 46%로 6%포인트 올랐다. 영어로는 increased to 46%와 increased by 6 percentage points다. 그렇다면 increased by 6%라고 적으면 될까? 40%에 1.06을 곱해 보라. 42.4%다. 100명을 놓고 얘기하고 있으니 42.4명을 진단한 셈이다. 0.4명은 어쩌자는 건가... 40명을 기준으로 6명이 늘어난 상대 증가율을 굳이 쓰겠다면 6을 40으로 나눈 15%다.
+
+> Exome data should be reanalyzed every two years.
+
+결론을 이렇게 쓰면 논문을 읽다 말고 질문을 하나 하고 싶어진다. "1년 뒤에 해 보셨어요?" 1년 뒤에 다시 분석했더라도 6명 중 5명을 진단할 수 있었다면 그 아이들은 1년을 더 기다릴 이유가 있었을까? 우리는 2년 뒤에 딱 한 번 더 분석했다. 매 2년마다 재분석해 본 적도 없고 1년과 2년을 비교해 본 적도 없다. 결론에서 정작 내세울 만한 것은 아이들을 다시 불러 검사하지 않고도 기존 데이터에서 답을 더 찾았다는 점이다.
+
+> Reanalysis of existing data provided additional diagnoses without further sequencing.
+
+---
+
+## 학술 영어 표현과 흔한 오류
+
+영어를 잘하는 친구에게 초록을 보여 주기 전에 한글로 한번 읽어 보자. 우리말로 옮길 때는 자꾸 주어를 생략하게 되는데 이번만큼은 누가 무엇을 했는지 일일이 짚어 가면서 읽어 보라.
+
+> After reanalyzing the exome data, six children received a molecular diagnosis.
+
+엑솜 데이터를 재분석한 후 여섯 명의 아이가 진단을 받았다. 한글로 읽으니 별문제가 없어 보인다. 자, 그럼 누가 재분석을 했나? 영어 문장을 그대로 따라가면 이 아이들이다. 우리 연구실 학부연구생들도 처음 와서 엑솜 데이터를 분석하려면 한참 걸리는데... 문장 앞에 있는 reanalyzing의 주체를 주절의 주어 자리에 앉혀 주자.
+
+> After reanalyzing the exome data, we identified the genetic cause of developmental delay in six children.
+
+아예 Reanalysis yielded로 시작해도 된다. 이렇게 쓰면 수동태가 좋으냐 능동태가 좋으냐를 놓고 지도교수와 옥신각신할 일도 하나 줄어든다. 그런데 문장 앞부분을 잘라 내고 Six children received a molecular diagnosis라고 쓰면 어떨까? 직전 문장에서 이미 누구의 데이터를 언제 재분석했는지 적어 놓았다면 나는 이게 제일 좋다.
+
+관사 하나 때문에 문장의 뜻이 달라지기도 한다. 다음 두 문장을 소리 내어 읽어 보라.
+
+> We reanalyzed exome data from 60 children.
+>
+> We reanalyzed the exome data from the 60 children who remained undiagnosed.
+
+위 문장에서는 60명분의 데이터를 재분석했다는 얘기밖에 없다. 두 번째 문장의 the 60 children은 앞에서 얘기한 아이들 중 진단을 받지 못한 바로 그 60명을 가리킨다. 그러면 Six of the 60 children was diagnosed라고 할까, were diagnosed라고 할까? 여섯 명이니 were다. 이번에는 The number of children who received a diagnosis로 시작해 보자. 중간에 children이 보인다고 덥석 were를 쓰면 안 된다. 내가 세고 있는 것은 사람 수이므로 The number of children who received a diagnosis was six라고 쓴다. 이렇게 써 놓고 보니 참 길다. 그냥 Six children received a diagnosis라고 쓰자.
+
+### 비교 대상과 동사의 선택
+
+영문 교정을 받고도 남아 있는 실수 중 하나가 비교 대상을 잘못 짝지어 놓는 것이다. 예를 들어 다음 문장을 읽어 보자.
+
+> The diagnostic yield in children was higher than adults.
+
+아이들에서 얻은 수치와 어른들을 비교했다. 아이들에서 얻은 수치를 어른들에서 얻은 수치와 비교하려면 higher than that in adults라고 쓴다. 여기서 that이 가리키는 것은 the diagnostic yield다. The diagnostic yield was higher in children than in adults라고 쓰면 in children과 in adults가 나란히 놓인다. 그런데 재분석한 아이 60명에 관해 쓰던 초록에 이 문장을 넣으면 안 된다. 영어를 아무리 잘 고쳐 놓았어도 어른을 한 명도 모집하지 않았으니 말이다.
+
+우리 연구실 논문에서는 A와 B가 관련이 있다는 이야기를 자주 한다. A was associated with B라고 쓰면 될 것을 A caused B라고 쓰면 문장은 짧아진다. 대신 할 일이 많아진다. A가 B의 원인이라는 것을 어떻게 알았는지 설명해야 한다. A may have caused B로 쓰면 괜찮을까? 원인일 가능성을 얘기했다는 점은 여전하다. 반대로 우리가 세어 본 6명을 두고 Our results suggest that six children may have received a diagnosis라고 쓸 이유도 없다. 여섯 명이 진단을 받았다는 사실에 대해선 저자 본인이 제일 잘 알지 않는가?
+
+### 한 문단으로 쓴 초록
+
+자, 이제 한 문단으로 붙여 보니 공백으로 나누어 세었을 때 90단어다. 연구 목적까지만 읽고 종이로 나머지를 가려 보라. Results에서 여러분이 찾을 숫자는 40인가, 46인가, 10인가?
+
+> New links between genes and diseases can change how we interpret existing exome data. We asked what proportion of previously undiagnosed children received a molecular diagnosis on reanalysis. At one center, 100 children with developmental delay underwent exome sequencing. Two years later, we reanalyzed the original data from all 60 children who remained undiagnosed. Reanalysis yielded a molecular diagnosis for 6 of the 60 children (10%). In the full cohort, the diagnostic yield rose from 40% (40/100) to 46% (46/100). Reanalysis of existing data provided additional diagnoses without further sequencing.
+
+10%다. 맨 앞에서 처음 검사한 아이들 전체에서 진단받은 비율이 얼마나 올라갔는지를 물었다면 40%에서 46%가 됐다는 문장을 먼저 썼을 것이다. 영어 문법을 하나도 손보지 않고도 연구 목적에 따라 Results의 순서가 달라진다. 배경의 can change는 지금도 성립하는 얘기고 asked와 reanalyzed는 우리가 이미 한 일이다. 결론도 이 아이들에게서 얻은 결과까지만 쓰기로 했으므로 과거형을 썼다. Abstract는 도대체 무슨 시제로 써야 하냐고 묻는 학생들이 있는데 한 문단 안에서도 쓰고자 하는 내용에 따라 시제가 달라진다.
+
+저널에서 70단어로 줄이라고 했다고 치자. 그냥 20단어만 지우면 되지 않느냐고? 워드 화면에 90단어를 띄워 놓고 한번 해 보라. 나는 남의 논문을 읽을 때는 지울 게 그렇게 잘 보이는데 내 논문은 죄다 중요한 얘기다...
+
+> New links between genes and diseases can change how we interpret exome data. We estimated the diagnostic yield of reanalysis in children with developmental delay. Of 100 children who underwent exome sequencing at one center, 60 remained undiagnosed. Two years later, reanalysis of the original exome data from all 60 yielded six diagnoses (10%), increasing the diagnostic yield from 40% to 46%. These six additional diagnoses required no further sequencing.
+
+딱 70단어다. 6명이 진단받았다는 문장과 40%에서 46%로 올랐다는 문장을 합쳤다. 바로 앞에 100명이 나왔으니 40/100과 46/100도 뺐다. 그러면서 all과 original은 못 버렸다. 한 단어 아끼겠다고 original을 빼서 독자가 이 아이들을 다시 시퀀싱했는지 궁금해하면 그게 무슨 소용인가. 자, 이제 여러분 논문 초록을 20단어만 줄여 보자. 남의 논문이라서 말은 쉽게 한다.
+
+---
+
+## 두 논문의 영문 초록 분석
+
+자기 논문 초록을 아무리 읽어 봐야 웬만하면 다 이해가 간다. 본인이 썼는데 당연하지 않은가? 남이 쓴 초록을 가지고 연습해 보자. 한 편은 우리 연구실에서 골랐고 다른 한 편은 내가 1저자다. 남이 쓴 논문을 읽어 보자더니... 여러분 입장에서는 남이 쓴 논문이 맞다. 저자 이름을 클릭해 초록을 열고 연구 목적에 밑줄을 긋는다. 그 문장에 대한 답을 찾아 같은 색으로 밑줄을 그어 보자.
+
+### 소제목이 네 개인 초록
+
+[Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7)의 초록에는 Background, Methods, Results, Conclusions가 있다. Objective가 없다. 연구 목적을 안 썼을까? Background의 두 문장은 자폐 스펙트럼 장애에서 신생 변이(de novo variant, DNV)가 표현형에 미치는 영향이 다양하다는 얘기와 그 영향을 추정할 때 가족의 표현형을 충분히 고려하지 못했다는 얘기다. 여기까지 읽고 연구 목적에 밑줄을 긋고 싶겠지만 한 줄만 더 읽어 보자. Methods가 "To evaluate DNV effects in a family-relative context"로 시작한다. 여기까지가 목적이다. 쉼표를 찍고 나면 우리가 무엇을 했는지 나온다.
+
+예를 들어 두 아이의 검사 점수가 똑같이 70점이라고 하자. 한 아이의 가족들은 75점이고 다른 아이의 가족들은 100점이면 가족들과 비교해서도 두 아이의 점수가 비슷하다고 할 수 있을까? 이해를 돕기 위해 내가 임의로 붙인 점수다. 논문에서는 자폐 스펙트럼 장애가 없는 가족들의 점수를 기준으로 차이를 구하고 그 차이를 표준화했다. 초록에서 이 값을 within-family standardized deviations(WFSD)라고 불렀다. 독자가 알고 싶은 건 거창한 이름까지 붙인 이 값을 쓰면 원래 점수(raw score)를 썼을 때와 무엇이 달라지느냐는 거다. Methods의 세 번째 문장에서 무엇을 비교했는지 읽고 Results에서 "Compared to raw phenotype scores"로 시작하는 문장을 찾아보라. 두 문장을 붙여서 읽으면 WFSD를 썼을 때 DNV와 표현형의 관련성이 더 뚜렷하게 나타났다는 답이 나온다.
+
+이 논문을 랩미팅에서 소개하는 학생이 "자폐 스펙트럼 장애가 있는 78,685명을 분석했습니다"라고 한다면 나는 그 자리에서 질문을 할 것 같다. 그러면 가족들 데이터는 어디서 구했어요? 78,685명은 21,735가족에서 이 연구에 참여한 사람을 다 합친 수다. 본문의 Methods를 보면 이 중 24,050명이 자폐 스펙트럼 장애가 있고 나머지는 형제자매 11,165명과 부모 43,470명이다. Results의 18개와 11개도 한번 보자. 새로 찾은 자폐 스펙트럼 장애 관련 유전자가 18개이고 표현형에 미치는 영향의 편차가 큰 유전자가 11개다. 이걸 더해 29개의 새로운 유전자를 찾았다고 발표하면 곤란하다. 11개가 나온 분석의 목적은 Methods 맨 끝 문장에 따로 적혀 있다.
+
+Conclusions에 와서는 가족의 특성을 감안했을 때 그 변이의 영향을 어떻게 해석할 수 있는지 얘기한다. 다시 Background를 읽어 보라. 표현형의 차이가 큰 게 문제라고 시작한 논문이 유전자 18개를 찾았다는 얘기로 끝났다면 어땠을까? 여러분이 맨 앞에 밑줄을 그은 문장과 맨 뒤에 밑줄을 그은 문장이 서로 남의 논문 얘기를 하고 있으면 이렇게 한번 붙여서 읽어 볼 일이다.
+
+### 한 문단에 여섯 문장으로 쓴 초록
+
+[An et al. 2018](https://doi.org/10.1126/science.aat6576)은 소제목이 없다. 첫 문장에서 전장 유전체 시퀀싱으로 이제 유전체 전체에 걸쳐 비코딩 영역의 신생 변이가 복합질환에 얼마나 기여하는지 살펴볼 수 있게 되었다고 썼다. 무슨 질환인지는 두 번째 문장에 가서야 나온다. 자폐 스펙트럼 장애가 있는 아이를 둔 1,902가족의 시료 7,608개를 분석해 신생 변이 255,106개를 찾았다. 숫자가 세 개나 나오니 이게 주된 연구 결과인가 보다 하고 논문 요약을 여기서 끝내면 내가 좀 섭섭하다. 그 많은 변이가 자폐 스펙트럼 장애와 관련이 있느냐고 물어봐 줘야 한다.
+
+세 번째 문장을 읽으면 유의한 관련성이 없다고 한다. 네 번째 문장을 읽으면 프로모터 영역의 변이가 관련이 있단다. 저자가 도대체 무슨 얘기를 하는 건가? 세 번째 문장에서 쉼표 두 개 사이에 쏙 들어가 있는 "analyzed in isolation"에 동그라미를 쳐 보라. 비코딩 영역의 변이를 기능에 따라 분류한 뒤 각 범주를 따로따로 분석했을 때의 얘기다. 네 번째 문장에서는 "across multiple annotation categories"에 동그라미를 쳐 보라. 여러 범주의 정보를 종합해 점수를 계산했을 때의 얘기다. 두 문장 사이에 however를 넣어 놓은 것만으로는 설명이 안 된다. 무엇을 달리했더니 없던 관련성이 관찰되었는지 적어 놓아야 한다.
+
+다섯 번째 문장에서는 프로모터 중에서도 전사 시작점에서 떨어져 있고 진화적으로 보존된 전사인자 결합 부위에서 그 관련성이 가장 뚜렷했다고 썼다. 마지막 문장에서 쓴 동사는 suggest다. 여기서 재미있는 것은 네 번째 문장에서는 제법 자신 있게 "does demonstrate"라고 썼다는 점이다. 바로 뒤에 association이라는 명사가 붙는다. 분석에서 관련성이 관찰되었다는 얘기를 할 때와 이 변이들이 자폐 스펙트럼 장애에 기여한다고 해석할 때 내가 고른 동사가 다르다. 논문에 demonstrate를 써도 되느냐고 물어본다면 그 뒤에 뭐라고 썼는지부터 봐야겠다.
+
+---
+
+## 투고 직전의 초록 수정
+
+초록까지 다 쓰고 논문을 투고하려는데 공동연구자에게서 연락이 왔다고 하자. 아까 진단을 못 받은 아이 60명 중 실제로는 50명의 데이터만 다시 분석했단다. 진단을 받은 6명은 그대로다. 자, 여러분이 1저자다. 워드에서 찾기와 바꾸기로 60을 전부 50으로 바꾸면 될까?
+
+> Two years later, we reanalyzed the original data from 50 of the 60 children who remained undiagnosed. Six of these 50 children (12%) received a molecular diagnosis on reanalysis.
+
+나는 일단 10명은 왜 빠졌는지 공동연구자에게 물어보겠다. 그리고 답을 듣기 전에 대충 그럴싸한 이유를 지어내서 Methods에 써 놓지는 않겠다. 최초에 진단을 못 받은 아이는 여전히 60명이다. 그러니 60을 지우면 안 된다. 재분석한 아이 중 진단을 받은 비율은 6/50이므로 12%다. 처음 100명 가운데 지금까지 진단을 받은 아이는 여전히 46명이다. 재분석하지 못한 10명도 해 봤으면 몇 명을 더 진단했을지는 모른다. 이제 두 번째 문장으로 돌아가 보자. 진단을 못 받은 모든 아이에 대해 답할 수 있는가? 내가 1저자라면 연구 목적에도 누구를 분모로 삼았는지 적어 놓겠다.
+
+> We estimated the diagnostic yield among previously undiagnosed children whose exome data were reanalyzed.
+
+이제 엑셀에 정리한 명단, Figure 1에서 재분석한 사람을 가리키는 숫자, Table S1의 해당 행과 Results에 적은 숫자를 다시 대조한다. 표의 한 줄이 아이 한 명에 해당하는지 검사 한 건에 해당하는지도 보자.
+
+그런데 워드 파일은 다 고쳤는데 투고 사이트에 복사해 놓은 Abstract에는 여전히 10%라고 적혀 있다면? 나는 이게 제일 억울할 것 같다.
 
 ---
 

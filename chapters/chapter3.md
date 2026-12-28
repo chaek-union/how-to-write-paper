@@ -6,7 +6,7 @@
 
 ## 논문 설계도로서의 Figure
 
-Figure를 먼저 그리면 논문의 전체 구조가 눈에 보인다. 우리는 보통 하나의 Results 섹션에 하나의 Figure를 대응시키며 전체 논문에서 4개에서 7개 사이로 구성한다. 먼저 Figure 1부터 마지막 Figure까지 대략적인 구성을 스케치하고 각 Figure가 어떤 질문에 답하며 어떤 데이터를 보여줄지 정한다. 이 단계에서는 모든 패널이 완성되지 않고 일부가 "아직 분석 중"이어도 괜찮으며 Figure의 전체 구조를 먼저 잡으면 된다. 예를 들어 자폐 스펙트럼 장애(Autism Spectrum Disorder, ASD) 유전학 연구([Kim et al. 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12366145/))에서 핵심 질문이 "de novo variant가 ASD 표현형에 미치는 영향은 가족 내 유전적 배경을 고려했을 때 어떻게 달라지는가?"라면 그림 3-1과 같이 Figure 4개의 골격을 먼저 설계할 수 있다.
+Figure를 먼저 그리면 논문의 전체 구조가 눈에 보인다. 우리는 보통 하나의 Results 섹션에 하나의 Figure를 대응시키며 전체 논문에서 4개에서 7개 사이로 구성한다. 먼저 Figure 1부터 마지막 Figure까지 대략적인 구성을 스케치하고 각 Figure가 어떤 질문에 답하며 어떤 데이터를 보여줄지 정한다. 이 단계에서는 모든 패널이 완성되지 않고 일부가 "아직 분석 중"이어도 괜찮으며 Figure의 전체 구조를 먼저 잡으면 된다. 예를 들어 자폐 스펙트럼 장애(Autism Spectrum Disorder, ASD) 유전학 연구([Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7))에서 핵심 질문이 "de novo variant가 ASD 표현형에 미치는 영향은 가족 내 유전적 배경을 고려했을 때 어떻게 달라지는가?"라면 그림 3-1과 같이 Figure 4개의 골격을 먼저 설계할 수 있다.
 
 - **Figure 1**: 가족 내 표현형 편차(WFSD)의 개념과 측정 방법
 - **Figure 2**: WFSD를 사용한 유전자 발견 및 pathway 분석
@@ -17,7 +17,7 @@ Figure를 먼저 그리면 논문의 전체 구조가 눈에 보인다. 우리�
 
 ![Kim et al. 2025 자폐 유전학 논문의 Figure 1에서 Figure 4까지 멀티패널 카드와 각 Figure에 1대1로 대응하는 Results 서브섹션 결론형 소제목의 구조적 매핑](../assets/figures/ch03_fig01_figure_results_blueprint.png)
 
-**그림 3-1. Kim et al. 2025 사례로 본 Figure 1–4와 Results 서브섹션의 1:1 구조.** (a) 가족 내 표현형 편차(WFSD) 개념에서 유전자 발굴, 변이 효과 크기, 가족 간 표현형 가변성 유전자까지 단계적으로 이어지는 네 개 Figure의 내부 패널 전개. (b) 각 Figure의 핵심 결론을 그대로 요약한 1:1 Results 서브섹션 제목 구성과 단순 주제 나열형 제목의 대비.
+**그림 3-1. [Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7) 사례로 본 Figure 1–4와 Results 서브섹션의 1:1 구조.** (a) 가족 내 표현형 편차(WFSD) 개념에서 유전자 발굴, 변이 효과 크기, 가족 간 표현형 가변성 유전자까지 단계적으로 이어지는 네 개 Figure의 내부 패널 전개. (b) 각 Figure의 핵심 결론을 그대로 요약한 1:1 Results 서브섹션 제목 구성과 단순 주제 나열형 제목의 대비.
 
 ---
 
@@ -36,25 +36,25 @@ pA <- ggplot(family_data, aes(parent_SRS, child_SRS, color = group)) +
   labs(title = "A. Correlation of SRS scores within family")
 
 # Panel B: 완성된 schematic
-pB <- ggplot() + 
+pB <- ggplot() +
   theme_void() +
   annotate("text", x = 0.5, y = 0.5, label = "B. WFSD calculation", size = 5)
 
 # Panel C와 D: Placeholder (아직 분석 중)
 placeholder_C <- ggplot() +
   theme_void() +
-  annotate("text", x = 0.5, y = 0.5, 
-           label = "C. SRS deviation by genetic subgroup\n(분석 진행 중)", 
+  annotate("text", x = 0.5, y = 0.5,
+           label = "C. SRS deviation by genetic subgroup\n(분석 진행 중)",
            size = 4, color = "grey60")
 
 placeholder_D <- ggplot() +
   theme_void() +
-  annotate("text", x = 0.5, y = 0.5, 
-           label = "D. SRS deviation by gene category\n(분석 진행 중)", 
+  annotate("text", x = 0.5, y = 0.5,
+           label = "D. SRS deviation by gene category\n(분석 진행 중)",
            size = 4, color = "grey60")
 
 # 4개 패널을 하나로 조합
-fig1_draft <- plot_grid(pA, pB, placeholder_C, placeholder_D, 
+fig1_draft <- plot_grid(pA, pB, placeholder_C, placeholder_D,
                         ncol = 2, align = "hv")
 
 ggsave("Figure1_draft.pdf", fig1_draft, width = 10, height = 8)
@@ -66,17 +66,17 @@ ggsave("Figure1_draft.pdf", fig1_draft, width = 10, height = 8)
 
 ## Figure의 구성 요소
 
-과학 논문의 Figure는 대부분 **multi-panel 구조**를 가진다. 예를 들어 Figure 1은 Figure 1A, 1B, 1C, 1D처럼 여러 패널로 구성된다. 각 Figure는 결과 섹션과 1:1로 대응하며 섹션 제목은 Figure의 결론을 요약한 문장으로 쓴다. Figure 1은 섹션 1의 결과를 시각화한 구조이고 그 안의 A–D 패널은 스토리를 단계적으로 전개한다. 논문을 쓰기 전 먼저 **4–6개의 Figure를 설계**하고 각 Figure가 어떤 질문에 답하고 어떤 데이터를 보여줄지 정리하면 논문의 전체 구성이 자연스럽게 잡힌다. 실제 사례로 그림 3-2에 실은 Kim et al. 2025 논문의 Figure 1을 살펴보자.
+과학 논문의 Figure는 대부분 **multi-panel 구조**를 가진다. 예를 들어 Figure 1은 Figure 1A, 1B, 1C, 1D처럼 여러 패널로 구성된다. 각 Figure는 결과 섹션과 1:1로 대응하며 섹션 제목은 Figure의 결론을 요약한 문장으로 쓴다. Figure 1은 섹션 1의 결과를 시각화한 구조이고 그 안의 A–D 패널은 스토리를 단계적으로 전개한다. 논문을 쓰기 전 먼저 **4–6개의 Figure를 설계**하고 각 Figure가 어떤 질문에 답하고 어떤 데이터를 보여줄지 정리하면 논문의 전체 구성이 자연스럽게 잡힌다. 실제 사례로 그림 3-2에 실은 [Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7) 논문의 Figure 1을 살펴보자.
 
-![부모와 자녀의 SRS 점수 상관관계, WFSD 계산 도식과 분포, 유전자형 그룹별 및 ASD와 DD 유전자 카테고리별 WFSD 분포를 담은 Kim et al. 2025 Figure 1 원판](../assets/figures/Kim2025-GenomeMed-Fig1.png)
+![부모와 자녀의 SRS 점수 상관관계, WFSD 계산 도식과 분포, 유전형 그룹별 및 ASD와 DD 유전자 카테고리별 WFSD 분포](../assets/figures/Kim2025-GenomeMed-Fig1.png)
 
-**그림 3-2. 가족 내 표현형 편차(WFSD)를 제시한 멀티패널 Figure 사례.** (A) 부모와 자녀의 SRS 점수 상관관계. (B) 부모 평균 대비 자녀 SRS 편차(WFSD) 계산 도식과 분포. (C) 유전자형 그룹별(dnPTV, dnMIS, non-carrier) WFSD 분포 비교. (D) ASD 및 DD 관련 유전자 카테고리별 변이 보유자의 WFSD 분포. Source: [Kim et al. 2025](https://doi.org/10.1186/s13073-025-01532-7). License: CC BY 4.0.
+**그림 3-2. 가족 내 표현형 편차(WFSD)를 제시한 멀티패널 Figure 사례.** (A) 부모와 자녀의 SRS 점수 상관관계. (B) 부모 평균 대비 자녀 SRS 편차(WFSD) 계산 도식과 분포. (C) 유전형 그룹별(dnPTV, dnMIS, non-carrier) WFSD 분포 비교. (D) ASD 및 DD 관련 유전자 카테고리별 변이 보유자의 WFSD 분포. Source: [Kim et al. 2025a](https://doi.org/10.1186/s13073-025-01532-7). License: CC BY 4.0.
 
 그림 3-2는 "가족 내 표현형 편차를 통해 de novo variant의 효과를 더 정확하게 측정할 수 있다"는 하나의 메시지를 네 패널에 걸쳐 A → B → C → D 순서로 전개한다.
 
 - **Panel A**: 부모와 자녀의 SRS 점수 간 상관관계를 보여준다
 - **Panel B**: WFSD(within-family standard deviation) 계산 방법을 도식화한다
-- **Panel C**: 유전자형 subgroup별로 SRS deviation 분포를 비교한다
+- **Panel C**: 유전형 subgroup별로 SRS deviation 분포를 비교한다
 - **Panel D**: ASD/DD 관련 유전자 카테고리별로 효과 크기를 층화한다
 
 섹션 제목도 Figure의 결론과 정확히 일치시켜 독자가 제목만 읽어도 무엇을 보여줄지 예상하게 만든다.
@@ -126,8 +126,8 @@ pA <- ggplot(family_data, aes(parent_SRS, child_SRS, color = dnv_status)) +
   geom_point(alpha = 0.6, size = 1.5) +
   geom_smooth(method = "lm", se = TRUE) +
   scale_color_manual(values = c("green4", "orange2", "purple3")) +
-  labs(title = "A", 
-       x = "SRS of parents", 
+  labs(title = "A",
+       x = "SRS of parents",
        y = "SRS of offsprings") +
   theme_paper()
 
@@ -160,9 +160,9 @@ pD <- ggplot(gene_category, aes(gene_type, WFSD, fill = variant_type)) +
   theme_paper()
 
 # 4개 패널을 2x2 grid로 조합
-fig1 <- plot_grid(pA, pB, pC, pD, 
-                  ncol = 2, nrow = 2, 
-                  align = "hv", 
+fig1 <- plot_grid(pA, pB, pC, pD,
+                  ncol = 2, nrow = 2,
+                  align = "hv",
                   rel_widths = c(1, 1),
                   rel_heights = c(1, 1))
 
@@ -243,6 +243,14 @@ R 스크립트로 Figure의 기본 구조를 완성했다면 최종 단계는 **
 
 ## 원고 내 Figure 삽입과 Figure Legend 작성
 
+학생의 피겨를 보고 이런 메일을 보낸 적이 있다.
+
+> Figure에서 전달하려는 메세지가 무엇인가요? 3줄 요약해서 제게 보내주세요.
+
+> 만약 3줄 요약과 매칭이 안되면 피겨를 다시 수정해주세요.
+
+세 줄로 요약해 보내라면 A 패널은 산점도고 B 패널은 히트맵이고 C 패널은 박스플롯이라고 쓰는 학생도 있을 법하다. 나도 그 정도는 보면 안다... 내가 궁금한 것은 산점도의 어느 점을 보라는 건지, 히트맵에서 어느 줄이 재미있다는 건지, 그래서 박스플롯에서 어느 두 그룹을 비교했느냐다. 학생이 원고를 보낼 때 그 세 줄을 메일에만 써 놓기엔 좀 아깝지 않은가? 첫 줄은 Figure Legend의 제목으로 써 보고 나머지 두 줄을 Results에 넣어 보자. 그다음 워드 파일을 노트북에서 열어 보라. 정작 그 점 옆에 공들여 써 놓은 유전자 이름이 안 읽힌다. 제발 글자 좀 크게 넣어 주기 바란다.
+
 ### Figure 파일 삽입 형식
 
 논문을 Word로 작성할 때 Figure를 본문과 별도로 관리하는 경우도 많지만 우리 연구실에서는 저널 가이드라인에 "Figure를 본문 맨 뒤에 넣거나 별도 파일로 제출해야 한다"는 명시적 요구사항이 없다면 본문의 각 섹션 바로 뒤에 Figure를 삽입한다. Figure는 PNG 또는 PDF 형태로 삽입할 수 있으나 **PDF 파일은 삽입하지 않는다**. PDF 파일은 벡터 정보를 포함해 원고 파일을 매우 느리게 만들고 복잡한 그래프가 여러 개 들어가면 Word 파일 용량이 크게 늘어 편집 속도가 현저히 떨어진다. 따라서 Illustrator에서 **3000 픽셀 이상의 고해상도 PNG 파일**로 내보낸 뒤 원고에 첨부해 출판 품질과 편집 속도를 함께 확보한다(그림 3-6(b)).
@@ -257,15 +265,15 @@ Word 문서에서 Figure legend는 다음과 같은 형식으로 작성한다.
 
 ```
 Figure 1. Intrafamilial deviation of social responsive scale from parents.
-A) Correlation of social responsiveness scale (SRS) T-scores between offspring 
-and parents within families. The effect of de novo variants (DNVs) may be 
-underestimated when the offspring exhibit milder SRS severity but their parents 
-have lower-than-average SRS. B) Calculation of within-family standard deviation 
-(WFSD) for SRS in offspring from parents. WFSD is calculated by subtracting 
-the mean parental SRS T-score from the offspring's score and dividing by the 
-general population SD. C) SRS deviation distributions among genetic subgroups 
-in ASD cases, showing greater deviations in carriers of de novo protein-truncating 
-variant (dnPTV) and missense (dnMIS). D) SRS deviations stratified by gene 
+A) Correlation of social responsiveness scale (SRS) T-scores between offspring
+and parents within families. The effect of de novo variants (DNVs) may be
+underestimated when the offspring exhibit milder SRS severity but their parents
+have lower-than-average SRS. B) Calculation of within-family standard deviation
+(WFSD) for SRS in offspring from parents. WFSD is calculated by subtracting
+the mean parental SRS T-score from the offspring's score and dividing by the
+general population SD. C) SRS deviation distributions among genetic subgroups
+in ASD cases, showing greater deviations in carriers of de novo protein-truncating
+variant (dnPTV) and missense (dnMIS). D) SRS deviations stratified by gene
 category: ASD-/DD-associated genes.
 ```
 
@@ -277,7 +285,7 @@ category: ASD-/DD-associated genes.
    - 현재형 예: "WFSD is calculated by..."
    - 과거형 비권장 예: "WFSD was calculated by..."
 4. **약어는 처음 나올 때 정의**: 본문에서 이미 정의했더라도 Figure Legend에서 처음 등장하면 "Social responsiveness scale (SRS)", "Within-family standard deviation (WFSD)"처럼 다시 정의한다.
-5. **통계 정보 포함(필요시)**: "Error bars represent standard error of the mean.", "P < 0.05, P < 0.01 (Student's t-test)", "\*P < 0.05, \*\*P < 0.01, \*\*\*P < 0.001"처럼 사용된 통계 검정 방법과 유의수준 기호의 의미를 명시한다.
+5. **통계 정보 포함(필요시)**: "Error bars represent standard error of the mean.", "P < 0.05, P < 0.01 (Student's t-test)", "\*P < 0.05, \*\*P < 0.01, \*\*\*P < 0.001"처럼 어떤 통계 검정을 썼고 별표가 몇 개일 때 P값이 얼마보다 작은지를 명시한다.
 6. **샘플 크기 명시(중요한 경우)**: 표본 크기 표기 예("n = 50 per group", "Error bars represent SEM from three independent experiments")처럼 각 조건별 샘플 수(n)를 Figure Legend나 본문에 반드시 명시하고 반복 실험 횟수와 통계 단위(biological replicate와 technical replicate)를 구분해 적는다.
 7. **저널 가이드라인 확인**: 저널마다 Figure Legend의 길이 제한, 약어 표기, 통계 기호 표기와 제출 위치(본문 포함 또는 별도 파일) 규정이 다르므로 투고 전에 반드시 Author Guidelines를 확인한다.
 

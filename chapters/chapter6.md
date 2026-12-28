@@ -136,6 +136,8 @@ Methods의 일곱 단계 모듈이 어떤 필수 기록 슬롯으로 이어지�
 
 **그림 6-1. Methods 7단계 재현성 모듈과 표준 문장 틀의 파라미터 치환 구조.** (a) 연구 설계와 윤리 승인, 시료 수집과 시퀀싱, 품질관리(QC), 정렬과 variant calling, 통계 분석과 모델링, Gene Set Enrichment, 코드와 데이터 가용성까지 일곱 단계에 걸쳐 기록하는 핵심 항목. (b) GATK Best Practices나 nf-core 같은 표준 파이프라인의 문장 구조를 유지하면서 실제 분석 로그의 버전, 임계값, 기탁 번호 슬롯만 정확히 채워 넣는 작성 방식.
 
+영어 논문의 시제 하나 때문에 난감해지는 경우도 있다. The code is publicly available on GitHub이라고 썼다. 리뷰어가 링크를 눌렀는데 페이지가 없단다. "아, 그건 논문이 출판되면 공개할 건데요." 그랬으면 The code will be made publicly available on GitHub upon publication이라고 적었어야지... 물론 심사 단계부터 코드를 공개하라는 저널이라면 그때 공개해야 한다. 나는 학생들에게 링크를 보낼 때 본인 계정에서 로그아웃한 뒤에 한번 열어 보라고 권한다. 본인이 만든 비공개 저장소이니 본인한테는 당연히 보인다.
+
 ---
 
 ## Methods를 쓸 때의 마음가짐

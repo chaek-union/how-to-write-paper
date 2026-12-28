@@ -1,5 +1,11 @@
 # 2장. 논문 작성의 시작과 폴더 관리
 
+학생이 논문을 다 써서 내게 가져왔다고 해 보자. 교수 입장에서 얼마나 기특하겠는가? 그런데 일을 시작한 지 반년 만에 내가 그 학생이 무슨 논문을 쓰고 있는지 처음 알았다면 얘기가 좀 다르다. "아, 그거 하려고 그 분석을 했어요? 그럼 이걸 해 봤어야 하는데..."라는 얘기를 지금 해서 어쩌겠는가. 학생이 그동안 얼마나 고생했을지 눈에 선하다. 언젠가 학생들에게 이런 얘기를 했다.
+
+> 논문은 레포트가 아니거든요.
+
+나는 학생이 논문을 쓰는 도중에 원고를 열어 보는 게 좋다. 학생 입장에서는 지도교수가 시시때때로 자기 워드 파일을 열어 보는 게 그다지 좋을 리가 없다. 나도 안다. 그래서 어디까지 쓰면 같이 볼지부터 정해 둔다.
+
 ---
 
 ## 논문 작성 순서
@@ -43,6 +49,8 @@
 
 ## 논문 폴더의 기본 구조
 
+예를 들어 내가 여러분에게 "Figure 2의 b 패널을 그리는 데 쓴 데이터 좀 줘 보세요"라고 했다고 하자. 그런데 여러분이 오늘부터 휴가다. 휴가지에서 노트북을 켜고 서버에 들어가 이것저것 뒤져서 파일을 찾아 나한테 보내 줘야 한다면 나는 미안하고 여러분은 짜증이 날 거다. 기왕 공유하는 폴더라면 내가 알아서 찾아볼 수 있게 만들어 두자.
+
 ### 폴더 명명 규칙
 
 논문 폴더의 이름은 `paper_프로젝트명` 형식으로 짓는다. 예를 들면 `paper_ASD_WGS_2024`, `paper_SingleCell_Organoid`, `paper_RareVariant_Analysis` 같은 식이다. `paper_`로 시작하면 여러 폴더 중에서 논문 폴더를 바로 찾을 수 있고 프로젝트명을 넣으면 나중에 여러 논문을 쓸 때 구분이 쉽다. 간결하면서도 내용을 알아볼 수 있어야 하며 리뷰 논문의 경우엔 `review_`로 폴더를 만든다.
@@ -66,7 +74,7 @@ paper_프로젝트명/
 
 ![작업 폴더의 대용량 원시 데이터와 논문 폴더의 경량 요약 데이터 경계 및 논문 프로젝트 내부 폴더와 Scripts 재현성 연결 구조](../assets/figures/ch02_fig02_working_vs_paper_folder.png)
 
-**그림 2-2. 작업 폴더와 논문 폴더의 분리 및 논문 폴더 내부 구조.** (a) 로컬 서버의 대용량 원시 데이터와 시행착오 그래프를 두는 작업 폴더에서 경량 요약 데이터와 최종 산출물만 드롭박스 논문 폴더로 옮기고 원시 데이터는 GEO나 SRA에 업로드해 accession number로 연결하는 경계. (b) `paper_프로젝트명/` 내부의 분리된 원고 파일 3종, EndNote 라이브러리, `Scripts/`에서 재현 생성되는 `Figures/`, `Supplementary_Figures/`, `Supplementary_Tables/`와 구버전 보관용 `old/` 아카이브 구조.
+**그림 2-2. 작업 폴더와 논문 폴더의 분리 및 논문 폴더 내부 구조.** (a) 로컬 서버의 대용량 원시 데이터와 시행착오 그래프를 두는 작업 폴더에서 경량 요약 데이터와 최종 산출물만 드롭박스 논문 폴더로 옮기고 원시 데이터는 GEO나 SRA에 업로드해 accession number로 연결하는 경계. (b) `paper_프로젝트명/` 내부의 분리된 원고 파일 3종, EndNote 라이브러리(공유할 때는 압축본), `Scripts/`에서 재현 생성되는 `Figures/`, `Supplementary_Figures/`, `Supplementary_Tables/`와 구버전 보관용 `old/` 아카이브 구조.
 
 ### Figures 폴더
 
@@ -111,7 +119,9 @@ Supplementary_Tables/
       └── TableS2_v1.xlsx
 ```
 
-### Scripts 폴더
+---
+
+## Scripts 폴더
 
 Scripts 폴더는 Figure와 Table을 만드는 코드를 저장해 **논문의 재현성(reproducibility)을 뒷받침하는 핵심 폴더**다. 많은 저널이 재현성을 강조하며 분석 코드 제출을 요구하고 논문 심사에서도 코드 관리 상태를 비중 있게 본다. 원시 데이터를 분석한 코드는 작업 폴더에 그대로 두고 Scripts 폴더에는 Figure를 조합하고 레이아웃을 만드는 코드, Table을 최종 포맷으로 정리해 엑셀로 저장하는 코드, 여러 분석 결과를 모아 하나의 Figure나 Table로 만드는 코드만 모은다.
 
@@ -127,15 +137,15 @@ Scripts/
   └── utils.R            # 공통으로 사용하는 함수들
 ```
 
-#### Scripts 폴더 작성 시점
+### Scripts 폴더 작성 시점
 
 Scripts 폴더의 코드는 **논문 작성 초기부터 작성하고 계속 업데이트**한다. 많은 학생이 "논문이 거의 다 끝나면 코드를 정리해야지"라고 미루다가 큰 어려움을 겪는다. 처음부터 스크립트를 관리하면 Figure를 수정할 때마다 코드만 조금 고치면 되고 리뷰어가 수정을 요구하면 코드를 다시 실행하기만 하면 되며 나중에 "이 Figure를 어떻게 만들었더라?" 하고 헤매지 않는다. 논문을 제출할 때는 Scripts 폴더의 코드를 GitHub에 업로드하거나 Zenodo에 올려 DOI를 받고 논문의 "Data and Code Availability" 섹션에 아래처럼 적는다.
 
-> "All code used to generate figures and tables is available at GitHub (https://github.com/username/project) and archived at Zenodo (DOI: 10.5281/zenodo.1234567)."
+> All code used to generate the figures and tables is available on GitHub (저장소 주소) and archived on Zenodo (보관한 버전의 DOI).
 
-리뷰어들은 재현 가능한 연구를 선호하므로 코드가 잘 정리되어 있으면 논문 심사에서 긍정적인 평가를 받는다.
+괄호 안에는 실제 주소와 DOI를 넣는다. 내가 링크를 눌러 들어갔을 때 최종 Figure를 그린 버전의 코드를 찾을 수 있어야 한다.
 
-#### Multi-panel Figure 생성 스크립트 예시
+### Multi-panel Figure 생성 스크립트 예시
 
 논문의 Figure는 보통 여러 개의 panel을 조합한 multi-panel plot이다. R의 `cowplot` 패키지를 사용하면 이를 쉽게 만들 수 있다. 다음은 `Scripts/Figure1.R`로 Figure 1을 생성하는 예시다.
 
@@ -156,7 +166,7 @@ seq_stats <- read_csv("../Data/sequencing_statistics.csv")
 
 # Panel A: Study design schematic
 # (이 부분은 보통 일러스트레이터로 만들어서 이미지 파일로 불러옴)
-panel_a <- ggdraw() + 
+panel_a <- ggdraw() +
   draw_image("../Data/study_design.png")
 
 # Panel B: Sample distribution by diagnosis
@@ -180,16 +190,16 @@ figure1 <- plot_grid(
 )
 
 # Save
-ggsave("../Figures/Figure1_v1.pdf", 
-       figure1, 
-       width = 12, 
-       height = 4, 
+ggsave("../Figures/Figure1_v1.pdf",
+       figure1,
+       width = 12,
+       height = 4,
        dpi = 300)
 ```
 
 이 코드를 실행하면 `Figures/Figure1_v1.pdf`가 생성되며 나중에 Figure를 수정하고 싶으면 코드를 고치고 다시 실행하면 된다.
 
-#### Table S1 생성 스크립트 예시
+### Table S1 생성 스크립트 예시
 
 Table S1(샘플 메타데이터)은 거의 모든 논문에 필수이며 코드로 자동 생성한다. 다음은 `Scripts/TableS1.R`로 다중 시트 엑셀 파일을 만드는 예시다.
 
@@ -247,9 +257,9 @@ saveWorkbook(wb, "../Supplementary_Tables/TableS1_v1.xlsx", overwrite = TRUE)
 
 ## 원고 MS 워드 파일 구성
 
-### Main Manuscript 파일 분리
+우리 연구실에서는 논문 한 편을 쓰는 데 워드 파일이 세 개나 필요하다. 정작 내가 원고를 읽고 싶은데 Methods만 열었다 닫았다 하지 않도록 파일 이름에 각각의 용도를 적어 둔다.
 
-Main manuscript는 세 개의 분리된 워드 파일로 작성한다.
+### Main Manuscript 파일 분리
 
 1. `Manuscript_[프로젝트명]_Main_v1.0.docx` - Title, Abstract, Introduction, Results, Discussion, References를 포함한다.
 2. `Manuscript_[프로젝트명]_Methods_v1.0.docx` - Methods 섹션만 별도로 작성한다. Methods는 보통 매우 길고 기술적이어서 Main manuscript와 분리하면 관리가 편리하다.
@@ -285,12 +295,14 @@ Manuscript_Main_v2.1.docx (리뷰어 코멘트 반영)
 
 ## EndNote 라이브러리 관리
 
+논문을 쓸 때 reference 관리는 필수적이다. 우리 연구실은 EndNote를 사용한다. 35만 원가량 되는 프로그램을 고려대에서는 무료로 제공한다...
+
 ### EndNote 라이브러리 파일 위치
 
-논문을 쓸 때 reference 관리는 필수적이다. 우리 연구실은 EndNote를 사용한다. 35만원 가량 되는 프로그램을 고려대에서는 무료로 제공한다... EndNote 라이브러리는 `.enl` 파일(라이브러리 파일)과 `.Data` 폴더(PDF 파일들이 저장된 폴더) 두 가지로 구성되며 이 둘은 **반드시 논문 폴더에 함께** 둔다. EndNote 라이브러리를 논문 폴더에 두면 다른 저자들도 같은 reference를 볼 수 있고 드롭박스로 자동 백업되며 논문 제출 시 필요한 모든 파일이 한 곳에 모인다.
+EndNote 라이브러리는 `.enl` 파일(라이브러리 파일)과 `.Data` 폴더(PDF 파일들이 저장된 폴더) 두 가지로 구성되며 이 둘은 같은 폴더에 함께 둔다. 그런데 드롭박스 논문 폴더에 파일이고 뭐고 죄다 넣으라고 해 놓고 이 두 개는 예외다. 동기화 중에 라이브러리가 손상될 수 있어 [UCL 도서관의 EndNote 안내](https://library-guides.ucl.ac.uk/endnote/creating-and-saving-an-endnote-library)에서는 동기화 폴더 밖에서 라이브러리를 열어 쓰라고 한다. 작업할 때는 내 컴퓨터에 이렇게 둔다.
 
 ```
-paper_ASD_WGS_2024/
+local_references/paper_ASD_WGS_2024/
   ├── References_ASD_WGS.enl
   ├── References_ASD_WGS.Data/
   │   ├── PDF/
@@ -300,6 +312,8 @@ paper_ASD_WGS_2024/
   └── ...
 ```
 
+공동저자에게 보낼 때는 EndNote에서 라이브러리를 압축해 `References_ASD_WGS.enlx`를 만들고 그 파일을 드롭박스 논문 폴더에 넣는다. 받는 사람도 파일을 동기화 폴더 밖으로 복사해 연다. 파일 확장자 맨 뒤에 x가 하나 더 있다.
+
 ### EndNote 활용 방법
 
 워드에서 글을 쓸 때는 EndNote의 **Cite While You Write**("Insert Citation") 기능을 사용한다. 이렇게 하면 reference가 자동으로 formatting되고 나중에 저널을 바꿔도 reference style을 쉽게 변경할 수 있다. 논문을 쓰면서 계속 새로운 reference가 늘어나므로 라이브러리를 깔끔하게 유지하려면 각 reference에 Keywords를 추가하고(예: "autism", "WGS", "de novo"), Rating을 매기며(핵심 논문은 5점), Notes에 간단한 메모를 남긴다(예: "이 논문은 우리 Discussion에서 인용").
@@ -307,6 +321,10 @@ paper_ASD_WGS_2024/
 ---
 
 ## 공동저자 원고 공유와 버전 관리
+
+여러분이 쓴 논문에 내가 수정을 잔뜩 해서 돌려주었다고 하자. 워드 파일을 열면 온통 빨갛다. 한꺼번에 까맣게 만드는 아주 간단한 방법이 있다. Accept All Changes를 누르면 된다. 그러면 내가 공들여서 틀리게 고쳐 놓은 문장들까지 고스란히 여러분의 논문에 들어간다.
+
+가령 여러분은 100가족을 분석했다고 썼는데 내가 100명으로 고쳐 놓았다면 어떻게 하겠는가? "교수님, 부모까지 300명입니다"라고 코멘트를 남기고 내가 고친 부분을 Reject하면 된다. 학생이 직접 분석했으니 나보다 정확히 알 수밖에 없다. 그런데 원래 썼던 100가족이라는 표현을 왜 내가 100명으로 이해했을까? 바로 앞 문장에 아이들을 몇 명 모집했다는 얘기를 써 놓고 그다음 문장에 뜬금없이 가족 수가 나왔을 수도 있다. 이럴 때는 내가 고쳐 놓은 100명을 거절하고 아예 100가족 300명이라고 다시 쓰면 되겠다.
 
 ### 원고 공유 시점
 
@@ -318,7 +336,7 @@ paper_ASD_WGS_2024/
 
 ### 1저자의 원고 업데이트 규칙
 
-1저자로서 공동저자의 피드백을 받아 새 버전을 만들 때는 네 가지 규칙을 따른다. 첫째, 수정할 때마다 두 번째 숫자인 minor version을 하나씩 올린다(작은 수정은 `v2.6.1`, `v2.6.2`처럼 세 번째 숫자를 쓸 수도 있다). 둘째, 공동저자가 Track Changes로 수정한 파일을 받으면 각 수정사항을 검토해 Accept(수락) 또는 Reject(거절)한 뒤 **새 버전을 만들 때 Track Changes를 모두 Accept**해 깨끗한 상태에서 다음 회람을 시작한다. 이전 버전의 수정 표시가 그대로 남아 있으면 어떤 것이 새로운 수정인지 구분하기 어렵고 검토자가 혼란스러워한다. 셋째, 원고를 버전 업해 회람할 때 **해결된 코멘트는 반드시 삭제**한다. 예를 들어 다른 저자가 `v2.0`에 "이 문장 불명확함. 다시 써주세요"라는 코멘트를 달았고 그 문장을 수정했다면 `v2.1`을 만들 때 해당 코멘트를 지운다. 아직 해결하지 못한 문제, 논의가 더 필요한 부분, 다음 버전에서 다룰 예정인 사항만 남겨 두어야 검토자가 미처리 항목에만 집중할 수 있다.
+1저자로서 공동저자의 피드백을 받아 새 버전을 만들 때는 네 가지 규칙을 따른다. 첫째, 수정할 때마다 두 번째 숫자인 minor version을 하나씩 올린다(작은 수정은 `v2.6.1`, `v2.6.2`처럼 세 번째 숫자를 쓸 수도 있다). 둘째, 공동저자가 Track Changes로 수정한 파일을 받으면 수정한 부분을 하나씩 읽고 동의하면 Accept(수락), 동의하지 않으면 Reject(거절)하거나 직접 다시 쓴다. 새 버전을 만들 때는 검토를 마친 부분의 수정 표시를 정리한 뒤 다음 회람을 시작한다. 이전 버전의 수정 표시가 그대로 남아 있으면 어떤 것이 새로운 수정인지 구분하기 어렵고 검토자가 혼란스러워한다. 셋째, 원고를 버전 업해 회람할 때 **해결된 코멘트는 반드시 삭제**한다. 예를 들어 다른 저자가 `v2.0`에 "이 문장 불명확함. 다시 써주세요"라는 코멘트를 달았고 그 문장을 수정했다면 `v2.1`을 만들 때 해당 코멘트를 지운다. 아직 해결하지 못한 문제, 논의가 더 필요한 부분, 다음 버전에서 다룰 예정인 사항만 남겨 두어야 검토자가 미처리 항목에만 집중할 수 있다.
 
 ```
 Manuscript_Main_v2.6.docx (공동저자에게 보낸 버전)
@@ -332,7 +350,7 @@ Manuscript_Main_v2.7.docx (새 버전)
 
 ```
 Manuscript_Main_v2.6_JYA.docx (다른 저자가 수정한 버전)
-         
+
          ↓ (수정사항 반영 후)
 
 Manuscript_Main_v2.7.docx (1저자가 정리한 새 버전)
@@ -372,7 +390,7 @@ Manuscript_Main_v2.7.docx (1저자가 정리한 새 버전)
 
 ## 완성된 논문 폴더 구조
 
-지금까지 다룬 원고 파일, EndNote 라이브러리, 그림과 표, 스크립트, 구버전 폴더를 모두 모으면 완성된 논문 폴더는 다음과 같은 형태가 된다.
+지금까지 다룬 원고 파일, EndNote 라이브러리 압축본, 그림과 표, 스크립트, 구버전 폴더를 모두 모으면 완성된 논문 폴더는 다음과 같은 형태가 된다.
 
 ```
 paper_ASD_WGS_2024/
@@ -380,8 +398,7 @@ paper_ASD_WGS_2024/
   ├── Manuscript_ASD_WGS_Main_v2.1.docx (← 현재 작업 중)
   ├── Manuscript_ASD_WGS_Methods_v1.2.docx (← 현재 작업 중)
   ├── Supplementary_Information_v1.0.docx (← 현재 작업 중)
-  ├── References_ASD_WGS.enl
-  ├── References_ASD_WGS.Data/
+  ├── References_ASD_WGS.enlx
   │
   ├── old/
   │   ├── Manuscript_ASD_WGS_Main_v1.0.docx
@@ -430,6 +447,8 @@ paper_ASD_WGS_2024/
 
 ## 파일 관리와 협업에서 잦은 실수
 
+내가 읽고 있는 버전은 `v2.1`인데 학생은 지금 `v2.3`을 고치고 있다. 내가 반나절을 들여 고친 문단을 그 학생이 어제 통째로 지웠다고 하면... 가급적 이런 소식은 일찍 알려 주기 바란다.
+
 ### 파일 관리 실수
 
 논문 폴더에 테스트 코드, 실패한 분석 결과, 중간 산물을 섞어 넣으면 폴더가 금방 지저분해진다. 작업 과정의 모든 파일은 작업 폴더에 두고 최종 결과물만 논문 폴더로 복사해 두 공간을 엄격히 분리한다. 파일 이름을 `Figure1_final.pdf`, `Figure1_final2.pdf`, `Figure1_final_final.pdf`로 짓는 습관도 피한다. 앞서 설명한 버전 체계(Figure와 Table은 `_v1`, `_v2`, 원고는 `_v1.0`, `_v1.1`)로 관리하며 파일명에 "final"이라는 단어는 절대 쓰지 않는다. 논문에서 "final"은 없다. 항상 수정이 필요하니까.
@@ -445,6 +464,8 @@ paper_ASD_WGS_2024/
 ---
 
 ## 학생들이 자주 묻는 질문
+
+논문은커녕 분석도 채 시작하지 않은 학생에게 논문 폴더부터 만들라고 하니 이런 질문이 나올 법도 하다. "교수님, 저도 지금 만들어야 하나요?"
 
 ### 논문 폴더 생성 시점
 

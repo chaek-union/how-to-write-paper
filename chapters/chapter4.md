@@ -6,6 +6,8 @@
 
 ## Results의 역할과 데이터 중심 원칙
 
+랩미팅에서 "그래서 몇 개 나왔어요?"라고 물어봤다고 하자. 학생이 슬라이드를 서너 장 거슬러 올라가 어떤 데이터로 무슨 분석을 했는지 다시 설명한다. 나는 그 분석을 왜 했는지도 알고 어떻게 했는지도 안다. 지난주에 내가 해 보라고 했으니까. 몇 개 나왔는지 궁금할 뿐이다. 논문을 읽는 사람은 지난주 우리 랩미팅에 오지 않았으니 나보다는 설명을 좀 더 해 주어야 한다. 그래도 몇 개 나왔는지는 써 줘야 하지 않겠는가?
+
 ### Results, Methods, Discussion의 역할 구분
 
 Results를 쓰기 전에 Results, Methods, Discussion의 경계를 분명히 나눈다. 표 4-1처럼 세 섹션은 각기 다른 질문에 답하며 Results는 오직 무엇을 발견했는지에 집중한다.
@@ -18,7 +20,7 @@ Results를 쓰기 전에 Results, Methods, Discussion의 경계를 분명히 나
 | Results | 무엇을 발견했는가? | We identified five multiomics subtypes characterized by distinct molecular pathways |
 | Discussion | 무엇을 의미하는가? | These subtypes have important implications for personalized treatment strategies |
 
-한국인 NSCLC 환자의 proteogenomics 연구 논문([Song et al. 2024](https://www.nature.com/articles/s41467-024-54434-4))에서 실제 문장을 비교해 보자. Methods 내용이 섞인 잘못된 Results 문장은 다음과 같다.
+한국인 NSCLC 환자의 proteogenomics 연구 논문([Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4))을 가지고 Results에 들어갈 문장을 만들어 보자. 분석 방법을 설명하는 데 그치면 이렇게 된다.
 
 ```
 To establish comprehensive multiomics subtypes, we integrated proteomic,
@@ -63,9 +65,11 @@ Methods에서 과정을 서술할 때 쓰는 동사:
 
 ## Results 섹션 구성과 연결
 
+We next asked whether로 시작하는 문장을 나는 좋아한다. 앞의 결과를 보고 궁금해진 게 있어서 후속 분석을 했다는 얘기다. 그런데 한참을 읽고 나서도 그 질문에 대한 답이 없고 또 We next asked whether가 나온다. 앞에서 물어본 건 어떻게 됐나? 학생에게 Results를 질문으로 끝내지 말고 예측한 결과가 어땠는지 수치와 함께 적어 달라고 코멘트를 남긴 적이 있다. 여러분이 쓴 Results에서 asked를 한번 검색해 보자. 어느 문장까지 읽어야 답이 나오는가?
+
 ### 발견을 담은 섹션 제목
 
-각 subsection 제목이 분석 이름만 나열하면 독자의 관심을 끌기 어렵다. "Subtype identification", "Immune cell analysis", "Survival analysis" 같은 평범한 제목을 넘겨 읽다 보면 무엇을 찾은 연구인지 제목만으로는 알 수 없다. [Song et al. 2024](https://www.nature.com/articles/s41467-024-54434-4)에서는 각 절의 제목 자체에 핵심 발견을 담았다.
+각 subsection 제목이 분석 이름만 나열하면 독자의 관심을 끌기 어렵다. "Subtype identification", "Immune cell analysis", "Survival analysis" 같은 평범한 제목을 넘겨 읽다 보면 무엇을 찾은 연구인지 제목만으로는 알 수 없다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서는 각 절의 제목 자체에 핵심 발견을 담았다.
 
 - "A NSCLC subtype associated with poor prognosis and frequent metastasis"
 - "Proteogenomic features underlying whole-genome doubling in NSCLC subtypes"
@@ -79,7 +83,7 @@ Methods에서 과정을 서술할 때 쓰는 동사:
 
 > "여기도 마찬가지인데, 논문의 제목도 'NSCLC subtypes'이고, 첫 섹션도 'Identification of subtypes'로 시작했는데요. 갑자기 2번째, 3번째 섹션에서 뜬금없이 일반적인 immune cell 분석을 이야기합니다. 심지어 이 내용은 이미 다른 연구들에서 다 나온 이야기들이고요. 우리가 논문을 투고하면, 에디터가 2번째 혹은 3번째 페이지까지 보고 '이 연구 이미 다 한거네. 왜 또 해?'라고 할거고, 바로 리젝될겁니다. 다른게 없어요. 저라면, 2,3번을 합치고 바로 'Subtype-specific immune landscape'라는 주제로 두번째 섹션을 시작합니다. 그래야 1번째에서 웅장하게 시작한 Subtypes 이야기가 이어지죠."
 
-Song et al. 2024 논문의 제목은 "Proteogenomic analysis reveals non-small cell lung cancer **subtypes** predicting chromosome instability, and tumor microenvironment"이다. 이에 맞추어 Results의 여섯 개 절도 모두 "subtypes"라는 중심 주제를 일관되게 유지한다. 첫 절에서 다섯 개 서브타입을 소개하고 이후 절들이 각 서브타입의 특성을 예후, 세포 구성, WGD, 면역 환경의 관점에서 차례로 풀어낸다.
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4) 논문의 제목은 "Proteogenomic analysis reveals non-small cell lung cancer **subtypes** predicting chromosome instability, and tumor microenvironment"이다. 이에 맞추어 Results의 여섯 개 절도 모두 "subtypes"라는 중심 주제를 일관되게 유지한다. 첫 절에서 다섯 개 서브타입을 소개하고 이후 절들이 각 서브타입의 특성을 예후, 세포 구성, WGD, 면역 환경의 관점에서 차례로 풀어낸다.
 
 1. Identification of **subtypes** in NSCLC patients by multiomics
 2. A NSCLC **subtype** associated with poor prognosis and frequent metastasis
@@ -94,7 +98,7 @@ Song et al. 2024 논문의 제목은 "Proteogenomic analysis reveals non-small c
 
 > "각 섹션명을 적었는데, 이 섹션들을 이어서 읽으면 전혀 내용이 이어지지 않습니다. 첫번째 섹션은 'NSCLC multiomics subtypes'라고 했는데요. 그러고 바로 뒷 섹션은 'Kinase activity in cancer'라고 되었어요. Kinase가 암에서 중요하다는걸 모르는 사람이 있나요? 전혀 연결이 안 돼요. 우리가 발견한 subtypes와 kinase의 관계를 설명해야죠. 저만 이해를 못하는건지요?"
 
-Song et al. 2024의 섹션 2와 섹션 3 첫 문장은 앞선 발견을 어떻게 다음 분석으로 잇는지 잘 보여 준다.
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 섹션 2와 섹션 3 첫 문장은 앞선 발견을 어떻게 다음 분석으로 잇는지 잘 보여 준다.
 
 섹션 2의 첫 문장:
 ```
@@ -109,15 +113,17 @@ underlying cancer progression and for developing effective therapeutic strategie
 to target not only cancer cells but also the surrounding microenvironment.
 ```
 
-두 번째 절은 첫 번째 절에서 규명한 다섯 개 서브타입을 외부 462명 코호트에서 재현하겠다고 명확히 밝히며 시작한다. 세 번째 절은 종양 미세환경을 보아야 하는 생물학적 이유를 제시하며 세포 구성 분석으로 넘어간다. 논문을 다 쓴 뒤에는 각 섹션의 제목만 순서대로 뽑아 독자의 시선으로 읽어 본다. "1. Multiomics subtype identification → 2. Kinase activity analysis → 3. Cell type analysis → 4. Survival analysis"처럼 나열하면 독자는 1절에서 서브타입을 이야기하다가 왜 갑자기 kinase로 넘어갔는지 이해하지 못한다. 반면 그림 4-1처럼 [Song et al. 2024](https://www.nature.com/articles/s41467-024-54434-4)의 여섯 개 절을 나란히 놓고 보면, 1절의 다섯 개 서브타입 소개에서 2절의 불량 예후 서브타입 집중 분석, 3절의 세포 특성, 4절의 증식성 서브타입 WGD 특징, 5~6절의 면역 환경과 신항원 분석까지 한 줄기로 이어지면서 각 절이 Fig. 1부터 Fig. 6까지 순서대로 대응한다.
+두 번째 절은 첫 번째 절에서 규명한 다섯 개 서브타입을 외부 462명 코호트에서 재현하겠다고 명확히 밝히며 시작한다. 세 번째 절은 종양 미세환경을 보아야 하는 생물학적 이유를 제시하며 세포 구성 분석으로 넘어간다. 논문을 다 쓴 뒤에는 각 섹션의 제목만 순서대로 뽑아 독자의 시선으로 읽어 본다. "1. Multiomics subtype identification → 2. Kinase activity analysis → 3. Cell type analysis → 4. Survival analysis"처럼 나열하면 독자는 1절에서 서브타입을 이야기하다가 왜 갑자기 kinase로 넘어갔는지 이해하지 못한다. 반면 그림 4-1처럼 [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 여섯 개 절을 나란히 놓고 보면, 1절의 다섯 개 서브타입 소개에서 2절의 불량 예후 서브타입 집중 분석, 3절의 세포 특성, 4절의 증식성 서브타입 WGD 특징, 5~6절의 면역 환경과 신항원 분석까지 한 줄기로 이어지면서 각 절이 Fig. 1부터 Fig. 6까지 순서대로 대응한다.
 
 ![논문 제목을 축으로 한 Results 6개 절과 Figure 1에서 6까지의 일대일 연결 구조와 단절된 구성의 대비](../assets/figures/ch04_fig01_results_architecture_spine.png)
 
-**그림 4-1. 논문 제목과 Results 섹션의 주제 축 연결.** (a) Song et al. 2024 논문에서 'NSCLC subtypes'라는 중심 주제가 1절부터 6절까지 이어지며 각 절의 발견이 Fig. 1a–e부터 Fig. 6a–g까지 순서대로 대응하는 구조. (b) 앞 절과 단절된 일반 분석을 끼워 넣은 구성과 첫 문장으로 이전 발견을 이어받아 논리를 연결하는 구성의 대비.
+**그림 4-1. 논문 제목과 Results 섹션의 주제 축 연결.** (a) [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4) 논문에서 'NSCLC subtypes'라는 중심 주제가 1절부터 6절까지 이어지며 각 절의 발견이 Fig. 1a–e부터 Fig. 6a–g까지 순서대로 대응하는 구조. (b) 앞 절과 단절된 일반 분석을 끼워 넣은 구성과 첫 문장으로 이전 발견을 이어받아 논리를 연결하는 구성의 대비.
 
 ---
 
 ## 문단 구성의 원칙
+
+한 문장에는 한 가지 얘기만 쓰라고 하고 한 문단에도 한 가지 얘기만 쓰라고 한다. 그러면 한 문장 쓰고 엔터 치고 또 한 문장 쓰고 엔터 치면 되겠구나 싶다. 실은 그 한 가지 얘기를 하기 위해 문장이 몇 개 더 필요하다. 특정 그룹에서만 관찰한 현상을 기술했다고 하자. 다른 그룹과 차이가 얼마나 났는지, 다른 데이터에서도 같은 결과가 나왔는지 묻게 된다. 이 질문들에 답하다 보면 제법 긴 문단이 하나 나온다.
 
 ### 한 문단 한 아이디어 원칙
 
@@ -125,7 +131,7 @@ to target not only cancer cells but also the surrounding microenvironment.
 
 > "한가지 궁금한게 (manuscript 전반적으로), 문단이 짧은데요. 여기도 문장 2개가 한 문단이라... 특별한 이유가 있을지?"
 
-논문의 Results에서 1~2문장으로 끝나는 문단은 논지가 끊어지기 쉽고 보통 하나의 발견이나 개념을 완결되게 설명하려면 3~6문장이 필요하다. Song et al. 2024의 두 인접 문단을 보면 각 문단이 하나의 완결된 발견을 담고 있다. 첫 번째 문단은 Subtype 4의 전반적인 인산화 특징과 kinase 활성을, 두 번째 문단은 특정 마커인 SLK(S347)에 대한 상세 분석과 외부 CPTAC 검증을 다룬다.
+논문의 Results에서 1~2문장으로 끝나는 문단은 논지가 끊어지기 쉽고 보통 하나의 발견이나 개념을 완결되게 설명하려면 3~6문장이 필요하다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 두 인접 문단을 보면 각 문단이 하나의 완결된 발견을 담고 있다. 첫 번째 문단은 Subtype 4의 전반적인 인산화 특징과 kinase 활성을, 두 번째 문단은 특정 마커인 SLK(S347)에 대한 상세 분석과 외부 CPTAC 검증을 다룬다.
 
 ```
 [문단 1: Subtype 4의 인산화 특징 - 6문장]
@@ -159,7 +165,7 @@ tumor progression and could be a key marker specific to Subtype 4.
 
 ### Topic Sentence로 여는 문단 구조
 
-각 문단의 첫 문장(topic sentence)에 그 문단의 핵심을 담아 두면, 독자는 첫 문장만 훑고도 절 전체의 전개 순서를 파악할 수 있다. Song et al. 2024의 "A NSCLC subtype associated with poor prognosis" 절에서 각 문단의 첫 문장만 뽑아 보면, Subtype 4의 분자적 특징 → SLK 마커 → LRRFIP1 마커 → HIF-1 및 PI3K-AKT 신호전달 경로 → 생존율 평가로 분석이 단계적으로 진행되었음이 한눈에 드러난다.
+각 문단의 첫 문장(topic sentence)에 그 문단의 핵심을 담아 두면, 독자는 첫 문장만 훑고도 절 전체의 전개 순서를 파악할 수 있다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 "A NSCLC subtype associated with poor prognosis" 절에서 각 문단의 첫 문장만 뽑아 보면, Subtype 4의 분자적 특징 → SLK 마커 → LRRFIP1 마커 → HIF-1 및 PI3K-AKT 신호전달 경로 → 생존율 평가로 분석이 단계적으로 진행되었음이 한눈에 드러난다.
 
 ```
 Paragraph 1: To examine the molecular characteristics of Subtype 4, we extracted distinct features...
@@ -181,6 +187,8 @@ Paragraph 5: We evaluated the clinical significance of Subtype 4 according to th
 
 ## 용어 사용의 정확성과 일관성
 
+영어로 글을 쓸 때 같은 단어를 반복하지 말라고 배운 학생들이 있다. 같은 문장에서 같은 단어가 두 번 나오면 신경이 쓰이니 두 번째 단어를 비슷한 뜻의 단어로 바꿔 놓는다. 그래서 첫 문장에 sample이라고 썼다가 두 번째 문장에 patient라고 썼다고 하자. 환자 한 명에게서 암 조직과 정상 조직을 하나씩 얻었으면 sample은 두 개고 patient는 한 명이다. 동의어 사전을 아무리 뒤져 봐야 이 둘이 같아지지는 않는다.
+
 ### 유사 개념의 명확한 구분
 
 비슷해 보이는 용어라도 과학적 의미가 다르면 엄격하게 구분해서 쓴다. 학생 원고에서 오믹스 계층과 분석 범위가 뒤섞여 있을 때 다음과 같은 코멘트를 남겼다.
@@ -189,7 +197,7 @@ Paragraph 5: We evaluated the clinical significance of Subtype 4 according to th
 
 > "그리고 나서 global proteome을 보고, 마지막으로 acetylome을 보겠다고 하고, PTM 분석을 들어가면 됩니다. 각각의 역할이 다르니까요."
 
-Song et al. 2024에서도 헷갈리기 쉬운 종양 면역 개념을 분명히 구별한다. Somatic mutation에서 유래한 종양 특이적 항원은 **Neoantigen**으로, 비코딩 혹은 비주석 전사체에서 유래한 MHC class I 결합 펩타이드는 **Cryptic MAP**으로 나누어 정의하고 분석 결과를 보고한다.
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서도 헷갈리기 쉬운 종양 면역 개념을 분명히 구별한다. Somatic mutation에서 유래한 종양 특이적 항원은 **Neoantigen**으로, 비코딩 혹은 비주석 전사체에서 유래한 MHC class I 결합 펩타이드는 **Cryptic MAP**으로 나누어 정의하고 분석 결과를 보고한다.
 
 ```
 We inferred 85,430 neoantigen candidates and 775 cryptic MAPs and annotated
@@ -202,7 +210,7 @@ survival, although the number of cryptic MAPs was notably low across patients.
 
 ### 용어 일관성과 독자의 인지적 색인
 
-논문은 독자의 머릿속에 핵심 개념을 체계적으로 심어 주는 글이다. 논문을 읽는 독자는 마치 제품 브로셔를 보듯 핵심 용어를 따라가며 전체 내용을 이해하고 같은 용어가 나올 때마다 앞에서 읽은 정의와 맥락을 즉시 떠올린다. 이러한 기억 연결 고리를 **인지적 색인(cognitive index)**이라고 부를 수 있다. Song et al. 2024는 Abstract에서 "...reveals five molecular subtypes", Introduction에서 "...to define the molecular subtypes of NSCLC", Results 1~3절에서 각각 "Identification of subtypes", "A NSCLC subtype associated with poor prognosis", "Cellular landscape of the five subtypes", Discussion에서 "...the five NSCLC subtypes enriched for WGD, oncogenes..."로 일관된 명칭을 유지해 독자가 "subtypes"라는 단어만 보아도 다섯 개 그룹을 바로 떠올리게 만든다. 독자의 머릿속 색인을 형성하려면 핵심 용어를 Results 첫 절에서 명확히 정의해야 한다. Song et al. 2024의 첫 Results 절에 나온 아래 문장은 논문 전체의 기준점을 잡아 주며 독자는 이후 "Subtype 3"을 만날 때마다 "proliferative한 그 그룹"을 자연스럽게 연상한다.
+논문은 독자의 머릿속에 핵심 개념을 체계적으로 심어 주는 글이다. 논문을 읽는 독자는 마치 제품 브로셔를 보듯 핵심 용어를 따라가며 전체 내용을 이해하고 같은 용어가 나올 때마다 앞에서 읽은 정의와 맥락을 즉시 떠올린다. 이러한 기억 연결 고리를 **인지적 색인(cognitive index)**이라고 부를 수 있다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)는 Abstract에서 "...reveals five molecular subtypes", Introduction에서 "...to define the molecular subtypes of NSCLC", Results 1~3절에서 각각 "Identification of subtypes", "A NSCLC subtype associated with poor prognosis", "Cellular landscape of the five subtypes", Discussion에서 "...the five NSCLC subtypes enriched for WGD, oncogenes..."로 일관된 명칭을 유지해 독자가 "subtypes"라는 단어만 보아도 다섯 개 그룹을 바로 떠올리게 만든다. 독자의 머릿속 색인을 형성하려면 핵심 용어를 Results 첫 절에서 명확히 정의해야 한다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 첫 Results 절에 나온 아래 문장은 논문 전체의 기준점을 잡아 주며 독자는 이후 "Subtype 3"을 만날 때마다 "proliferative한 그 그룹"을 자연스럽게 연상한다.
 
 ```
 We identified five multiomics subtypes: metabolic (Subtype 1), alveolar-like
@@ -227,15 +235,17 @@ and molecular pathways.
 
 > "저는 molecular subtype은 아닌것 같아요. 왜냐면, RNA, protein expression을 측정한건 아니니까요. 그래서 genomic subtype이라는 표현을 쓰는게 좋을것 같아요."
 
-Song et al. 2024에서는 한 번 정의한 용어와 약어를 논문 끝까지 그대로 유지한다. 다섯 개 군집은 multiomics subtypes(Subtype 1–5), 유전체 배가는 WGD(whole genome doubling), 종양 변이 burden은 TMB(tumor mutational burden), 면역 클러스터는 HTE와 CTE(hot/cold-tumor-enriched)로 고정해 전 구간의 표기를 통일했다.
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서는 한 번 정의한 용어와 약어를 논문 끝까지 그대로 유지한다. 다섯 개 군집은 multiomics subtypes(Subtype 1–5), 유전체 배가는 WGD(whole genome doubling), 종양 변이 burden은 TMB(tumor mutational burden), 면역 클러스터는 HTE와 CTE(hot/cold-tumor-enriched)로 고정해 전 구간의 표기를 통일했다.
 
 ---
 
 ## Figure와 Table의 효과적 배치
 
+학생이 Results를 읽어 주고 나는 피겨를 보면서 듣는다고 해 보자. "이 그룹에서 유의하게 높았습니다." 여기까지는 좋다. "어디요?"라고 물으니 학생이 내 모니터에 손가락을 대고 짚어 준다. 아, 여기... 논문 읽는 사람마다 여러분이 일일이 찾아가서 손가락으로 짚어 줄 수는 없지 않은가? 피겨가 여럿이고 한 피겨에 패널이 대여섯 개씩 붙어 있으면 어디를 보라는 것인지 본문에 적어 주어야 한다.
+
 ### 본문 내 구체적 인용 방식
 
-Figure나 Table을 본문에서 언급할 때는 "Results are shown in Figure 2."처럼 번호만 던지지 않고 핵심 발견과 구체적인 통계 수치를 함께 제시한다. [Song et al. 2024](https://www.nature.com/articles/s41467-024-54434-4)의 아래 문장은 구체적인 숫자와 통계값을 본문에 직접 적고 Figure를 시각적 근거로 연결한다.
+Figure나 Table을 본문에서 언급할 때는 "Results are shown in Figure 2."처럼 번호만 던지지 않고 핵심 발견과 구체적인 통계 수치를 함께 제시한다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 아래 문장은 구체적인 숫자와 통계값을 본문에 직접 적고 Figure를 시각적 근거로 연결한다.
 
 ```
 We found significant enrichment of two kinases, CSNK2A1 (FDR = 2.3 × 10−7)
@@ -246,7 +256,7 @@ subtypes (Fig. 2d, Supplementary Fig. 2d and Supplementary Data 2c).
 
 ### 등장 순서에 맞춘 번호 배치
 
-당연하게도 Figure와 Table은 본문에 등장하는 순서대로 번호를 매긴다. Figure 1A, 1B, 1C 순서로 언급하다가 갑자기 Figure 3을 먼저 부르면 독자가 그림을 찾아 헤맨다. 논문을 쓰다 보면 분석 순서가 자주 바뀌는데 그에 맞추어 그림 번호도 부지런히 고쳐 두어야 한다. 동숲에서 꽃밭에 물을 주듯.. 매일 매일 모닝커피와 함께 부지런히 확인한다. Song et al. 2024의 Figure 배치를 보면 Results 1절부터 6절까지 메인 그림이 한 번도 역전되지 않고 순서대로 배치되어 있다.
+당연하게도 Figure와 Table은 본문에 등장하는 순서대로 번호를 매긴다. Figure 1A, 1B, 1C 순서로 언급하다가 갑자기 Figure 3을 먼저 부르면 독자가 그림을 찾아 헤맨다. 논문을 쓰다 보면 분석 순서가 자주 바뀌는데 그에 맞추어 그림 번호도 부지런히 고쳐 두어야 한다. 동숲에서 꽃밭에 물을 주듯.. 매일 매일 모닝커피와 함께 부지런히 확인한다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 Figure 배치를 보면 Results 1절부터 6절까지 메인 그림이 한 번도 역전되지 않고 순서대로 배치되어 있다.
 
 ```
 Results 섹션 1: Fig. 1a, 1b, 1c, 1d, 1e (Subtype identification)
@@ -267,7 +277,7 @@ Main Figure와 Supplementary Figure의 구분과 표기 역시 투고 저널의 
 
 > "투고하려는 논문 사이트에서 author guideline 확인해주세요. Supplementary Figure 라고 쓰는지 Figure S 라고 쓰는지 확인을 해주세요."
 
-일반적으로 Main Figure에는 논문의 핵심 발견을 배치하고 Supplementary Figure에는 보조 데이터, 검증 실험, 추가 분석 결과를 넣는다. Song et al. 2024에서도 Main Figures(1–6)에 서브타입 정의, 예후 분석, 세포 특성, WGD, 면역 환경, 신항원을 배치했고 Supplementary Figures에는 TMB 분포, 추가 kinase 분석, 검증 코호트 결과를 정리했다.
+일반적으로 Main Figure에는 논문의 핵심 발견을 배치하고 Supplementary Figure에는 보조 데이터, 검증 실험, 추가 분석 결과를 넣는다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서도 Main Figures(1–6)에 서브타입 정의, 예후 분석, 세포 특성, WGD, 면역 환경, 신항원을 배치했고 Supplementary Figures에는 TMB 분포, 추가 kinase 분석, 검증 코호트 결과를 정리했다.
 
 ---
 

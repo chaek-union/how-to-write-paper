@@ -6,7 +6,7 @@
 
 ## Results 문단의 유기적 연결 구조
 
-Results의 한 섹션은 보통 3~4개 문단으로 구성하며 앞 문단의 발견이 자연스럽게 다음 문단의 질문을 이끌어 내도록 잇는다. Exp Mol Med에 발표한 우리 연구실의 뇌발달 싱글셀 논문([Kim et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11541755/)) 가운데 "Cellular landscape of neurodevelopmental disorder genes in early neuronal lineages" 절을 보면 큰 그림에서 세부 계통으로 좁혀 들어가는 흐름이 뚜렷하다.
+Results의 한 섹션은 보통 3~4개 문단으로 구성하며 앞 문단의 발견이 자연스럽게 다음 문단의 질문을 이끌어 내도록 잇는다. Exp Mol Med에 발표한 우리 연구실의 뇌발달 싱글셀 논문([Kim et al. 2024c](https://doi.org/10.1038/s12276-024-01328-6)) 가운데 "Cellular landscape of neurodevelopmental disorder genes in early neuronal lineages" 절을 보면 큰 그림에서 세부 계통으로 좁혀 들어가는 흐름이 뚜렷하다.
 
 문단 1에서는 어떤 질환 위험 유전자가 어떤 세포 유형에서 enriched되어 있는지 큰 그림을 제시한다.
 
@@ -48,7 +48,7 @@ neurons...
 
 ![뇌발달 싱글셀 논문에서 세포 유형 enrichment, 분화 궤적, 세부 계통 분석으로 좁혀 들어가는 3단계 문단 전개와 문단 첫 문장 연결 구조](../assets/figures/ch05_fig01_paragraph_zoom_progression.png)
 
-**그림 5-1. Results 문단의 3단계 심화 전개와 논리적 연결 구조.** (a) Kim et al. 2024 뇌발달 싱글셀 논문에서 세포 유형별 위험 유전자 enrichment(문단 1), radial glia에서 성숙 뉴런으로 이어지는 pseudotime 분화 궤적(문단 2), excitatory neuron 계통인 Lineage 1과 inhibitory neuron 계통인 Lineages 2, 3의 시기별 발현과 경로 분석(문단 3–5)으로 좁혀 들어가는 구조. (b) 각 문단 첫 문장의 순차적 연결과 주제를 벗어나는 이탈 전개(NP 유형)의 대비.
+**그림 5-1. Results 문단의 3단계 심화 전개와 논리적 연결 구조.** (a) [Kim et al. 2024c](https://doi.org/10.1038/s12276-024-01328-6) 뇌발달 싱글셀 논문에서 세포 유형별 위험 유전자 enrichment(문단 1), radial glia에서 성숙 뉴런으로 이어지는 pseudotime 분화 궤적(문단 2), excitatory neuron 계통인 Lineage 1과 inhibitory neuron 계통인 Lineages 2, 3의 시기별 발현과 경로 분석(문단 3–5)으로 좁혀 들어가는 구조. (b) 각 문단 첫 문장의 순차적 연결과 주제를 벗어나는 이탈 전개(NP 유형)의 대비.
 
 ---
 
@@ -92,9 +92,9 @@ Prompt 예시:
 잘못된 예:
 ```
 FOXP2 was highly expressed at the end of the lineage, particularly in the
-postnatal stage, **suggesting its critical role in late neuronal maturation
+postnatal stage, suggesting its critical role in late neuronal maturation
 and potentially contributing to autism pathogenesis through disruption of
-synaptic function**.
+synaptic function.
 ```
 
 올바른 예:
@@ -129,17 +129,27 @@ associated with NDDs.
 
 연구자가 네 가지 정량 메모를 넘기면 AI 에이전트가 영문 Results 초안을 빠르게 작성한다. 이어 연구자 검수 단계에서 `Notably`와 `Surprisingly` 같은 과장 부사를 지우고 AI가 덧붙인 해석 절과 상투적 총론 문단을 `Discussion` 시트로 옮긴 뒤 `FDR`, `RR`, 표본 수(`n`) 같은 정량 근거를 채워 간결한 Results 최종본을 완성한다.
 
+학생이 자기 원고를 다시 읽을 때 해 봤으면 해서 내준 숙제가 있다. 본인이 동의하지 않는 문장 3개, 과장됐다고 생각하는 문장 3개, 수치를 더 정확하게 써야겠다고 생각하는 문장 3개를 골라 오라는 거였다. 본인이 쓴 논문에서 본인이 동의하지 않는 문장을 골라 오라니 무슨 해괴한 숙제인가 싶을 거다. 여러분이 썼던 문장을 AI가 고치고 공동저자가 고치고 또 내가 고쳤다. 한 달 전에는 맞는 말이었는데 어제 분석을 다시 하고 보니 틀린 얘기일 수도 있다. 나라면 내가 마지막으로 손댄 문장부터 한번 읽어 보겠다.
+
 ---
 
 ## Results 문장 작성에서 자주 하는 실수
 
+학생의 원고에 내가 남긴 코멘트다.
+
+> 몇개 변이이기에 적은건가요? 각 조건에서 몇개 변이를 썼는지를 찾을수 없습니다...
+
+적다고 하면 도대체 몇 개를 상상하는가? 나는 서너 개를 생각했는데 학생은 300개를 생각했을 수도 있다. 똑같이 300개를 가지고도 원래 300만 개가 있었는데 300개만 남았다면 적게 느껴진다. 그런데 다른 조건에서는 3개밖에 없었다면 300개는 굉장히 많다. 학생이 few를 a few로 바꿔서 원고를 다시 보내 줘도 내 궁금증은 여전히 풀리지 않는다. 차라리 두 조건에서 변이가 각각 3개와 300개였다고 적어 주면 내가 알아서 놀라겠다.
+
 ### 핵심 결과의 문장 분산 방지
 
-하나의 핵심 발견은 하나의 명확한 문장으로 전달할 때 훨씬 잘 읽힌다. Genome Medicine에 발표한 자폐 유전체 논문([Kim et al. 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11429951/))을 작성할 때 학생에게 다음과 같은 코멘트를 남겼다.
+하나의 핵심 발견은 하나의 명확한 문장으로 전달할 때 훨씬 잘 읽힌다. Genome Medicine에 발표한 자폐 유전체 논문([Kim et al. 2024a](https://doi.org/10.1186/s13073-024-01385-6))을 작성할 때 학생에게 다음과 같은 코멘트를 남겼다.
 
 > "여기도 매번 반복되는 습관인데, 중요한 결과를 너무 여러 문장에 나눠서 씁니다. 너무 헷갈려요..."
 
 > "바로 직전 문장에서 attention issue와 genetic association 이야기를 하는데 왜 갑자기 여기서 ADHD-like phenotypes이 나오는거죠... 문장이 이해가 안됩니다.."
+
+학생에게 남긴 코멘트를 바탕으로 문장을 만들어 보았다. 비교를 위해 넣은 통계값은 가상의 수치다.
 
 잘못된 예:
 ```
@@ -162,7 +172,7 @@ MBTI가 S인 학생들은 분석하면서 관찰한 모든 디테일을 빠짐�
 
 > "처음 논문을 쓰다보면, 학생처럼 MBTI가 S인 친구들이 자주 하는 실수가, 분석하며 관찰한 모든 것을 다 적는 것인데요. 범죄 스릴러 드라마라고 생각해볼게요. 여기선 범행 → 사건 수사 → 전투씬 → 사건 해결 만 있으면 되겠죠? 사건 수사하면서 방문한 음식점의 역사를 소개한다든지, 메뉴를 소개한다든지 하는 이야기는 안 해도 됩니다. 이건 맛집 탐방 유튜브가 아니니까요. 논문도 마찬가지에요. 이 섹션에서 전하고 싶은 1가지 메시지가 무엇인가요? 그것만 생각하며 쓰면 됩니다."
 
-각 섹션과 문단의 핵심 메시지 하나에 집중하고 그 메시지를 전달하는 데 필요한 최소한의 정보만 남긴다. 앞서 본 Kim et al. 2024(Exp Mol Med)의 "Cellular landscape of neurodevelopmental disorder genes in early neuronal lineages" 절 역시 네 문단(문단 1: 특정 cell type에서의 risk genes enrichment, 문단 2: 발달 단계에 따른 neuronal lineages 분기, 문단 3: excitatory neuron 계통인 Lineage 1의 시기별 패턴, 문단 4: inhibitory neuron 계통인 Lineages 2 & 3의 특징과 비교)으로 핵심만 남기고 불필요한 관찰은 모두 덜어 냈다.
+각 섹션과 문단의 핵심 메시지 하나에 집중하고 그 메시지를 전달하는 데 필요한 최소한의 정보만 남긴다. 앞서 본 [Kim et al. 2024c](https://doi.org/10.1038/s12276-024-01328-6)의 "Cellular landscape of neurodevelopmental disorder genes in early neuronal lineages" 절 역시 네 문단(문단 1: 특정 cell type에서의 risk genes enrichment, 문단 2: 발달 단계에 따른 neuronal lineages 분기, 문단 3: excitatory neuron 계통인 Lineage 1의 시기별 패턴, 문단 4: inhibitory neuron 계통인 Lineages 2 & 3의 특징과 비교)으로 핵심만 남기고 불필요한 관찰은 모두 덜어 냈다.
 
 ### 안드로메다로 벗어나는 문장 전개 (MBTI NP 유형)
 
@@ -295,7 +305,7 @@ Results와 Discussion은 문장의 역할이 다르므로 사용하는 동사도
 
 ### 수동태와 능동태의 선택
 
-Results에서 우리가 직접 수행한 분석과 발견은 "We performed", "We found", "We observed" 같은 능동태로 쓰면 자연스럽다. 우리가 찾고 실험한 사실을 말할 때 억지로 수동태를 고집할 이유가 없다. 반면 다른 연구자가 밝힌 기존 결과를 언급할 때는 "Sanders et al."처럼 저자를 주어로 세운 능동태 문장을 쓰지 않고 현상이나 결과를 주어로 둔 수동태 문장을 쓴다. 물론 문체 선호는 연구자마다 다를 수 있지만 우리 연구실에서는 아래처럼 우리 발견과 선행 연구를 구분해 쓴다.
+Results에서 우리가 직접 수행한 분석과 발견은 "We performed", "We found", "We observed" 같은 능동태로 쓰면 자연스럽다. 우리가 찾고 실험한 사실을 말할 때 억지로 수동태를 고집할 이유가 없다. 반면 다른 연구자가 밝힌 기존 결과를 언급할 때는 저자 이름을 주어로 쓰기보다 현상이나 결과를 주어로 둔 수동태 문장을 쓴다. 물론 문체 선호는 연구자마다 다를 수 있지만 우리 연구실에서는 아래처럼 우리 발견과 선행 연구를 구분해 쓴다.
 
 우리 분석과 발견 (능동태):
 ```
@@ -320,7 +330,7 @@ De novo variants in autism have been shown to disrupt neuronal genes... [5]
 
 ### 인용(Citation)의 적절한 사용
 
-다른 연구의 결과를 언급할 때는 예외 없이 인용을 붙인다. Kim et al. 2024 초고를 검토할 때도 "Previous studies 나 finding이 들어가면 citation이 있어야 해요.", "Reference??" 같은 코멘트를 여러 번 남겼다.
+다른 연구의 결과를 언급할 때는 예외 없이 인용을 붙인다. 학생의 초고를 검토할 때도 "Previous studies 나 finding이 들어가면 citation이 있어야 해요.", "Reference??" 같은 코멘트를 여러 번 남겼다.
 
 인용이 빠진 잘못된 예:
 ```
@@ -346,7 +356,7 @@ the prefrontal cortex during the mid-fetal period [5], indicating that risk
 perturbation at the molecular level precedes its clinical onset [6].
 ```
 
-아울러 문장을 읽는 독자가 본인의 새로운 발견인지, 기존 연구의 재확인인지 바로 구분할 수 있게 표현을 나눈다. 새로운 발견은 "We identified three distinct lineages diverged from radial glia and differentiated into excitatory and inhibitory neurons."처럼 단정적으로 적고 기존 연구의 재확인은 "Consistent with previous reports [23], we observed enrichment in synaptic genes."처럼 선행 보고와 연결한다. 인용 형식 역시 투고 저널의 Author guideline을 확인해 한 논문 안에서 일관되게 통일한다. 저널에 따라 위첨자(`text²,³,⁴`), 괄호 번호(`text [2, 3, 4]`), 저자-연도(`text (Smith et al., 2020)`) 형식이 다르며 Kim et al. 2024는 논문 전체에서 괄호 번호 `[숫자]` 형식을 일관되게 유지했다.
+아울러 문장을 읽는 독자가 본인의 새로운 발견인지, 기존 연구의 재확인인지 바로 구분할 수 있게 표현을 나눈다. 새로운 발견은 "We identified three distinct lineages that diverged from radial glia and gave rise to excitatory and inhibitory neurons."처럼 단정적으로 적고 기존 연구의 재확인은 "Consistent with previous reports [23], we observed enrichment in synaptic genes."처럼 선행 보고와 연결한다. 인용 형식 역시 투고 저널의 Author guideline을 확인해 한 논문 안에서 일관되게 통일한다. 저널에 따라 위첨자(`text²,³,⁴`), 괄호 번호(`text [2, 3, 4]`), 저자-연도(`text (Smith et al., 2020)`) 형식이 다르며 [Kim et al. 2024a](https://doi.org/10.1186/s13073-024-01385-6)는 논문 전체에서 괄호 번호 `[숫자]` 형식을 일관되게 유지했다.
 
 ---
 
@@ -356,7 +366,7 @@ perturbation at the molecular level precedes its clinical onset [6].
 
 ![완성된 Results 문장의 다섯 개 정량 보고 요소 해부도와 도구 주어, 순환 구조, 과장 부사 교정 전후 비교](../assets/figures/ch05_fig02_results_sentence_anatomy.png)
 
-**그림 5-2. 완성된 Results 문장의 정량 보고 요소와 문장 교정 구조.** (a) Kim et al. 2024 자폐 유전체 논문의 실제 Results 문장을 비교 대상과 방향, 효과 크기(RR), 통계 유의성(P), 표본 수와 검정 방법, Figure 인용의 다섯 요소로 해부한 구조. (b) 분석 도구를 주어로 세운 문장, 목적과 수행과 결과를 되풀이하는 순환 구조 문장, 과장 부사만 앞세운 문장을 직접적 발견과 정량 수치로 교정하는 전후 대비.
+**그림 5-2. 완성된 Results 문장의 정량 보고 요소와 문장 교정 구조.** (a) [Kim et al. 2024a](https://doi.org/10.1186/s13073-024-01385-6) 자폐 유전체 논문의 실제 Results 문장을 비교 대상과 방향, 효과 크기(RR), 통계 유의성(P), 표본 수와 검정 방법, Figure 인용의 다섯 요소로 해부한 구조. (b) 분석 도구를 주어로 세운 문장, 목적과 수행과 결과를 되풀이하는 순환 구조 문장, 과장 부사만 앞세운 문장을 직접적 발견과 정량 수치로 교정하는 전후 대비.
 
 ### 구체적 통계값 제시
 
@@ -373,7 +383,7 @@ Gene expression was significantly higher in cases than controls (fold change = 2
 p = 0.001, t-test, two-sided, n = 500).
 ```
 
-Kim et al. 2024(Genome Medicine)에서도 "twofold higher", "seven out of nine", "five out of seven"처럼 구체적인 배수와 비율을 문장 안에 직접 적었다.
+[Kim et al. 2024a](https://doi.org/10.1186/s13073-024-01385-6)에서도 "twofold higher", "seven out of nine", "five out of seven"처럼 구체적인 배수와 비율을 문장 안에 직접 적었다.
 
 ```
 In line with previous findings [58], we observed an average twofold higher
@@ -410,7 +420,7 @@ We analyzed samples from the top 5 brain regions by sample size (cortex: n=342,
 hippocampus: n=198, cerebellum: n=156, striatum: n=89, midbrain: n=67).
 ```
 
-Kim et al. 2024(Genome Medicine) 역시 가족 수, 전체 개인 수, 자폐 아동과 형제자매의 성별 분포까지 모든 집단의 샘플 수를 빠짐없이 적었다.
+[Kim et al. 2024a](https://doi.org/10.1186/s13073-024-01385-6) 역시 가족 수, 전체 개인 수, 자폐 아동과 형제자매의 성별 분포까지 모든 집단의 샘플 수를 빠짐없이 적었다.
 
 ```
 The Korean autism WGS data consists of 673 families of total 2,255 individuals,
@@ -486,7 +496,7 @@ male; P = 0.11).
 
 ### "Significant"의 통계적 의미 구분
 
-과학 논문에서 "significant"는 통계적 유의성을 뜻하는 용어다. Kim et al. 2024 초고를 검토하며 학생에게 다음과 같이 짚어 주었다.
+과학 논문에서 "significant"는 통계적 유의성을 뜻하는 용어다. 학생의 초고를 검토하며 학생에게 다음과 같이 짚어 주었다.
 
 > "한 문장에 너무 많은 내용이 있지 않나요? 두 개는 다른 표현형이고, 각기 따로 설명을 할애할 수 있을 것 같아요."
 

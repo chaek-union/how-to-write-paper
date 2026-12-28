@@ -1,6 +1,6 @@
 # 8장. Introduction의 구성과 질문 설계
 
-서론은 논문의 첫인상이다. 독자는 서론을 읽으며 "이 연구가 내 시간을 들일 가치가 있는가"를 판단한다. 리뷰어는 서론에서 연구의 방향과 깊이를 가늠하고 에디터는 서론의 명료함으로 논문의 완성도를 예측한다. 서론은 연구의 필요성을 독자에게 설득하는 공간이다. 좋은 서론은 넓은 맥락에서 시작해 점차 구체적인 질문으로 좁혀 가며 마지막에 "바로 이것이 우리가 답하고자 하는 질문"이라고 선언한다. 이 과정이 자연스럽게 이어질 때 독자는 Methods로 넘어가기 전에 이미 연구의 의미를 이해한다. 특히 오믹스 연구처럼 데이터가 복잡하고 방법론이 전문적인 분야에서 서론은 독자가 연구의 큰 그림을 잃지 않도록 방향을 잡아 준다. 이번 장에서는 서론의 목적과 구상 방식, 역삼각형 구조, 질문 회수와 용어 정의, 마지막 문단과 Abstract의 차이를 다룬다.
+서론은 논문의 첫인상이다. 독자는 서론을 읽으며 "이 연구가 내 시간을 들일 가치가 있는가"를 판단한다. 리뷰어는 서론에서 연구의 방향과 깊이를 가늠하고 에디터는 서론의 명료함으로 논문의 완성도를 예측한다. 서론은 연구의 필요성을 독자에게 설득하는 공간이다. 좋은 서론은 넓은 맥락에서 시작해 점차 구체적인 질문으로 좁혀 가며 마지막에 "바로 이것이 우리가 답하고자 하는 질문"이라고 선언한다. 이 과정이 자연스럽게 이어질 때 독자는 Methods로 넘어가기 전에 이미 연구의 의미를 이해한다. 특히 오믹스 연구처럼 데이터가 복잡하고 방법론이 전문적인 분야에서 서론은 독자가 연구의 큰 그림을 잃지 않도록 방향을 잡아 준다.
 
 ---
 
@@ -12,7 +12,9 @@
 2. **공백 제시(Gap)**: 기존 연구에서 아직 답하지 못한 질문을 명확히 밝힌다.
 3. **목적 선언(Objective)**: 이 연구가 그 공백을 어떻게 채우는지 제시한다.
 
-실제 논문에서 이 구조가 어떻게 작동하는지 2018년 *Science*에 발표된 자폐 스펙트럼 장애(ASD) 비부호화 변이 연구([An et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6432922/))의 서론으로 살펴본다. 먼저 맥락 제공 단계에서 서론은 ASD가 높은 유전율을 보이는 신경발달장애이며 수백 개의 유전자가 관여한다는 사실로 시작한다. 기존 연구들이 단백질 코딩 변이 분석으로 상당한 진전을 이뤘음을 인정하며 분야의 중요성을 세운다. 이어지는 공백 제시 단계에서는 단백질 코딩 변이만으로는 ASD의 유전적 위험을 완전히 설명할 수 없다는 한계를 짚는다. 인간 유전체의 98%를 차지하는 비부호화 영역이 유전자 조절에 관여한다는 사실은 알려져 있지만 ASD에서 비부호화 변이의 기여도는 체계적으로 평가되지 않았다. 특히 기존 genome-wide association study(GWAS) 접근법은 common variant에 집중했고 비부호화 영역의 rare variant 기여도는 불분명했다. 마지막 목적 선언 단계에서는 whole-genome sequencing(WGS) 데이터를 이용해 비부호화 영역의 de novo variant와 inherited variant를 체계적으로 분석한다고 밝힌다. 특히 Category-Wide Association Study(CWAS)라는 새로운 방법론을 개발해 기능적으로 관련된 비부호화 영역들을 카테고리로 묶어 statistical power를 높인다. 이를 통해 프로모터, 인핸서, 뇌 특이적 조절 영역에서 ASD와 연관된 변이를 식별한다. 이 세 요소가 논리적으로 이어질 때 독자는 "그래서 이 연구가 필요하구나"라고 공감하며 연구 질문의 필연성을 받아들이게 된다.
+내가 1저자로 쓴 [An et al. 2018](https://doi.org/10.1126/science.aat6576)의 서론을 보자. 자폐 스펙트럼 장애(autism spectrum disorder, ASD)에 관한 논문인데 첫 문장의 주어가 ASD가 아니다. 신생 변이(de novo mutation)다. 자폐 스펙트럼 장애 말고도 심한 발달지연이나 뇌전증성 뇌병증 등 여러 질환이 첫 문장에 같이 나온다. 그러고는 바로 두 번째 문장에서 자폐 스펙트럼 장애 얘기로 좁혀 들어간다. 유전체의 1.5%에 해당하는 단백질 코딩 영역의 신생 변이를 연구해 자폐 스펙트럼 장애와 관련된 유전자를 여럿 찾았다. 그러면 나머지 98.5%는? 세 번째 문장에서 비코딩 영역의 신생 변이가 얼마나 기여하는지는 아직 잘 모른다고 썼다. 앞 문장에서 1.5%를 빼고 읽어 보라. 그다음 문장의 98.5%가 뜬금없이 느껴지지 않는가?
+
+그러면 전장 유전체 시퀀싱(whole-genome sequencing, WGS)을 해서 비코딩 영역에 있는 신생 변이를 다 찾아보면 되겠구나 싶을 거다. 우리보다 먼저 그 생각을 한 연구자들이 있었다. 그래서 몇 가족이나 분석했는지, 여러 가설을 한꺼번에 검정한 점을 감안하고도 유의한 결과가 있었는지 서론에서 짚었다. 여기까지 읽은 독자라면 우리가 몇 가족을 모았고 그 많은 변이를 어떻게 나눠 분석했는지 궁금해할 것이다.
 
 ---
 
@@ -28,33 +30,39 @@
 
 서론의 기본 구조는 **역삼각형(inverted pyramid)**이다. 넓은 주제에서 시작해 점차 범위를 좁혀 가며 마지막에 구체적인 연구 질문에 도달한다(그림 8-1(a)). 이 구조를 따라가면 독자는 "그래서 이 연구가 왜 필요한가"를 자연스럽게 이해한다.
 
+연구실에서 쓰는 논문에 하도 자폐 스펙트럼 장애가 많이 등장하다 보니 연구 주제가 바뀌어도 첫 문장은 자폐 스펙트럼 장애가 어쩌고저쩌고 하는 식으로 시작하기 쉽다. 그런데 여러분이 개발한 방법으로 유전변이의 영향을 얼마나 정확하게 예측할 수 있는지 평가하는 논문이라면 어떨까? 그 성능을 시험하기 위해 자폐 가족의 데이터를 썼다면 나는 무엇을 예측하기가 그토록 어려웠는지를 먼저 쓰겠다. 예측 방법을 평가하는 논문에는 그게 더 적절한 출발점이다.
+
+그러면 이번에는 자폐 스펙트럼 장애가 있는 아이와 가족의 유전체를 가지고 noncoding variant를 연구한다고 가정해 보자. 영문 예문에 나오는 2,000가족과 유전체 위치 45곳, 조절 네트워크 12개를 비롯한 수치와 분석 결과는 글쓰기를 연습하기 위해 만든 것이다. 실제 논문인 [An et al. 2018](https://doi.org/10.1126/science.aat6576)에서는 1,902가족을 분석했다. 혹시라도 2,000가족으로 인용하지 말기 바란다...
+
 ### 1문단 넓은 배경
 
 첫 문단은 주제의 중요성과 학문적, 사회적 의미를 제시해 독자가 "왜 이 주제가 중요한가"를 이해하도록 돕는다.
 
-> "Autism spectrum disorder (ASD) affects 1-2% of children worldwide and presents significant challenges for affected families and healthcare systems. Understanding the genetic architecture of ASD is crucial for early diagnosis, intervention, and the development of targeted therapeutics."
+> "Studies of families affected by autism spectrum disorder (ASD) have identified rare variants in protein-coding genes associated with ASD. Far less is known about variants in the regions that regulate when and where these genes are expressed."
 
-첫 문단은 연구 주제가 다루는 현상의 규모와 사회적, 임상적 중요성을 구체적으로 밝혀 독자가 문제의 무게를 곧장 이해하게 한다.
+유전자를 여럿 찾았다는 얘기에서 그 유전자가 언제 어디서 발현되는지를 조절하는 영역으로 시선을 돌렸다. 이때 when과 where를 썼으니 독자는 발달 시기와 세포 유형에 관한 이야기를 기대할 것이다.
 
 ### 2문단 연구 공백 제시
 
 두 번째 문단은 지금까지 알려진 사실과 아직 모르는 부분의 간극을 설명하는 서론의 핵심 문단이다.
 
-> "While exome sequencing studies have identified over 100 high-confidence ASD risk genes, these account for only 10-20% of cases. The majority of genetic liability remains unexplained. Recent studies suggest that noncoding regulatory variants may contribute substantially to ASD risk, but systematic analyses integrating cell-type-specific regulatory information are lacking."
+> "Regulatory elements can be active in one cell type but inactive in another. It remains unclear whether rare noncoding variants in children with ASD are enriched in elements active in specific cell types during cortical development."
 
-공백 문단은 기존 연구의 성과를 인정하면서도 아직 풀리지 않은 질문을 구체적으로 드러낸다. 기존 연구를 폄하하는 "Previous studies were flawed" 같은 표현은 피하고 "remain incompletely understood"처럼 절제된 표현을 쓰며 내 연구로 답할 수 있는 구체적인 공백에 초점을 맞춘다. 때로는 공백이 두 개의 서로 다른 도메인에서 동시에 발생하기도 한다. 기존 연구들이 특정 측면만 분석했다는 지식의 공백과 적절한 분석 방법이나 데이터가 없었다는 방법론적 공백이 함께 존재하는 경우다. 이럴 때는 첫 번째 공백 문단에서 "무엇을 모르는가"를, 두 번째 공백 문단에서 "어떤 리소스나 방법이 부족했는가"를 나누어 네 문단으로 서론을 구성한다. 역삼각형의 논리적 전개만 유지되면 문단 수는 세 문단이든 네 문단이든 무방하다. 실제 논문으로 비교해 보면 2018년 *Science* 논문([An et al. 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC6432922/))은 첫 문단에서 자폐의 유전적 복잡성과 비부호화 영역의 중요성을 제시하고 두 번째 문단에서 비부호화 변이의 기여도가 불분명하다는 단일 공백을 짚은 뒤 마지막 문단에서 연구 목적과 주요 발견을 밝히는 전형적인 세 문단 구조를 쓴다(그림 8-1(a)). 반면 2020년 *Cell Reports* 논문([Werling et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7295160/))은 첫 문단에서 뇌 발달의 시공간적 조절을 제시하고 두 번째 문단에서 발달 과정의 유전자 발현 변화가 신경정신질환에 어떻게 기여하는가라는 생물학적 지식 공백을 다룬 뒤 세 번째 문단에서 발달 중인 뇌의 eQTL 데이터가 부족하다는 리소스 공백을 따로 짚고 네 번째 문단에서 BrainVar 리소스를 소개하는 네 문단 구조를 택한다(그림 8-1(a)). 단일 공백을 다루면 세 문단이 간결하고 독립된 두 차원의 공백을 함께 다룰 때는 네 문단이 더 명료하므로 연구 질문의 구조에 맞춰 각 문단이 다음 질문으로 자연스럽게 이어지게 구성한다.
+공백 문단은 기존 연구의 성과를 인정하면서도 아직 풀리지 않은 질문을 구체적으로 드러낸다. 기존 연구를 폄하하는 "Previous studies were flawed" 같은 표현은 피하고 "remain incompletely understood"처럼 절제된 표현을 쓰며 내 연구로 답할 수 있는 구체적인 공백에 초점을 맞춘다. 때로는 공백이 두 개의 서로 다른 도메인에서 동시에 발생하기도 한다. 기존 연구들이 특정 측면만 분석했다는 지식의 공백과 적절한 분석 방법이나 데이터가 없었다는 방법론적 공백이 함께 존재하는 경우다. 이럴 때는 첫 번째 공백 문단에서 "무엇을 모르는가"를, 두 번째 공백 문단에서 "어떤 리소스나 방법이 부족했는가"를 나누어 네 문단으로 서론을 구성한다. 역삼각형의 논리적 전개만 유지되면 문단 수는 세 문단이든 네 문단이든 무방하다.
+
+실제 논문 두 편을 펼쳐 보자(그림 8-1(a)). [An et al. 2018](https://doi.org/10.1126/science.aat6576)은 첫 문단에서 코딩 영역에 비해 비코딩 영역의 신생 변이에 관해 아는 게 적다고 했다. 두 번째 문단에서는 먼저 연구한 사람들이 어디까지 갔는지 짚었다. 세 번째 문단에서 변이를 범주별로 나눠 분석하는 category-wide association study(CWAS)와 여러 범주의 정보를 모아 점수를 계산하는 방법을 소개하고 1,902가족을 분석한 결과를 썼다. [Werling et al. 2020](https://doi.org/10.1016/j.celrep.2020.03.053)은 사람의 뇌가 발달하는 데 수십 년이 걸린다는 얘기로 시작한다. 두 번째 문단에서는 발달 시기에 따라 유전자 발현과 신경정신질환 위험이 어떻게 달라지는지 알아야 하는 이유를 설명한다. 세 번째 문단에서는 그걸 연구하려고 찾아보니 발달기에 유전자 발현에 영향을 미치는 유전변이(eQTL)에 관한 자료가 부족하다고 한다. 그러고 나서 네 번째 문단에서 우리 연구진이 만든 BrainVar를 소개한다. 내가 서론을 세 문단으로 쓰라고 했다고 두 번째와 세 번째 문단 사이에 커서를 놓고 백스페이스를 누르면... 네 문단으로 쓰자.
 
 ### 3문단 연구 목적 제시
 
 마지막 문단은 연구의 목표, 질문, 접근법을 명료하게 밝혀 독자가 이 논문이 무엇을 수행했는지 정확히 파악하게 한다.
 
-> "In this study, we performed whole-genome sequencing of 2,000 ASD families to systematically evaluate the contribution of noncoding variants. We integrated cell-type-specific chromatin accessibility data from developing human brain to prioritize functional regulatory variants. Our analysis reveals that noncoding variants in cortical neuron enhancers are significantly enriched in ASD probands and contribute to phenotypic severity."
+> "We analyzed whole-genome sequences from 2,000 families with a child with ASD and an unaffected sibling. We used single-cell chromatin accessibility data from the developing human cortex to identify regulatory elements active in different cell types. Compared with their siblings, children with ASD carried more rare variants in enhancers active in cortical neurons."
 
 목적 문단에서는 연구 설계와 사용한 데이터, 방법의 독창성을 간결하게 소개하고 저널 관습에 따라 주요 발견을 미리 제시할 수 있다. 세 문단(혹은 네 문단)이 앞 문단의 질문에 다음 문단이 답하도록 맞물리면 독자는 자연스럽게 연구의 논리를 따라온다. 첫 문단을 읽으면 "그래서 우리가 무엇을 알고 있나?"라는 질문이 생기고 공백 문단을 읽으면 "그럼 이 문제를 어떻게 풀 것인가?"로 이어지며 마지막 문단이 그 해답을 제시한다.
 
 ![서론의 3문단과 4문단 역삼각형 구조와 핵심 용어 색인 배치](../assets/figures/ch08_fig01_intro_inverted_pyramid.png)
 
-**그림 8-1. Introduction의 역삼각형 구조와 핵심 용어 색인 배치.** (a) An et al. 2018의 3문단 역삼각형 구조(넓은 배경, 비부호화 변이 단일 공백, WGS와 CWAS 목적 선언)와 Werling et al. 2020의 4문단 분할 공백 구조(넓은 배경, 생물학적 지식 공백, 발달기 뇌 eQTL 리소스 공백, BrainVar 목적 선언). (b) Introduction 초반에 정의한 5~7개 핵심 용어와 절제한 약어가 Results와 Discussion까지 일관된 인지적 색인으로 이어지는 배치와 동의어 혼용, 약어 과밀로 독해가 끊기는 대비.
+**그림 8-1. Introduction의 역삼각형 구조와 핵심 용어 색인 배치.** (a) [An et al. 2018](https://doi.org/10.1126/science.aat6576)의 3문단 역삼각형 구조(넓은 배경, noncoding variant 단일 공백, WGS와 CWAS 목적 선언)와 [Werling et al. 2020](https://doi.org/10.1016/j.celrep.2020.03.053)의 4문단 분할 공백 구조(넓은 배경, 생물학적 지식 공백, 발달기 뇌 eQTL 리소스 공백, BrainVar 목적 선언). (b) Introduction 초반에 정의한 5~7개 핵심 용어와 절제한 약어가 Results와 Discussion까지 일관된 인지적 색인으로 이어지는 배치와 동의어 혼용, 약어 과밀로 독해가 끊기는 대비.
 
 ---
 
@@ -68,15 +76,15 @@
 
 ## Introduction 첫 문단과 첫 문장
 
-서론의 첫 문장은 독자의 첫 3초를 사로잡아 연구의 세계로 이끄는 문장이다. 너무 기술적이지 않으면서도 주제의 중요성을 명확히 전달하고 넓지만 모호하지 않은 구체적 맥락을 제공해 독자가 "그래서 뭐?"라는 의문 없이 다음 문장으로 넘어가게 만든다. 아래 세 문장은 현상과 중요성을 간결하게 담은 좋은 첫 문장의 예시다.
+다음 세 문장 중에 어느 것이 좋은 첫 문장일까?
 
 > "Human genetic variation shapes individual differences in health, behavior, and disease susceptibility."
 
-> "Autism spectrum disorder (ASD) is a highly heritable neurodevelopmental condition affecting 1 in 54 children."
+> "Children with autism spectrum disorder (ASD) vary widely in their adaptive functioning."
 
-> "The noncoding genome, comprising 98% of human DNA, harbors thousands of regulatory elements that control gene expression."
+> "The same gene can be regulated by different enhancers in different cell types."
 
-반면 `"Genetics is important."`처럼 무의미하게 넓은 문장, `"The rs12345 SNP has been associated with..."`처럼 맥락 없이 좁게 들어가는 문장, 특별한 이유 없이 `"In 1953, Watson and Crick discovered..."`로 여는 역사 서술은 피한다. 실전에서는 내 연구가 다루는 현상이나 문제를 한 문장으로 정의하고 그 현상이 왜 중요하거나 흥미로운지 암시한 뒤, 큰 소리로 읽어 보며 연구를 열기에 충분한지 스스로 점검한다. 첫 문장은 습관으로 흘려 쓰지 않고 "왜 이 문장으로 시작해야 하는가"를 스스로 설명할 수 있게 의도적으로 고른다.
+두 번째 문장을 읽고 다음 문장에서 곧바로 인핸서 얘기가 나오면 당황스럽다. 두 아이의 적응행동 점수가 왜 다른지 알아보는 논문이면 두 번째 문장이 좋고 세포 유형별로 활성이 다른 조절 영역을 다루는 논문이면 세 번째 문장이 좋겠다. 첫 번째 문장은 웬만한 인간유전학 논문에 다 쓸 수 있다. 그래서 나는 셋 중 첫 번째 문장이 제일 마음에 안 든다. `"Genetics is important."`처럼 무의미하게 넓은 문장, `"The rs12345 SNP has been associated with..."`처럼 맥락 없이 좁게 들어가는 문장, 특별한 이유 없이 `"In 1953, Watson and Crick discovered..."`로 여는 역사 서술은 피한다. 실전에서는 내 연구가 다루는 현상이나 문제를 한 문장으로 정의하고 그 현상이 왜 중요하거나 흥미로운지 암시한 뒤, 큰 소리로 읽어 보며 연구를 열기에 충분한지 스스로 점검한다. 첫 문장은 습관으로 흘려 쓰지 않고 "왜 이 문장으로 시작해야 하는가"를 스스로 설명할 수 있게 의도적으로 고른다.
 
 ---
 
@@ -94,7 +102,7 @@
 
 ### 스타일 1 연구 전체 요약
 
-*Cell*, *Science*, *Nature* 같은 고영향력 저널은 서론 마지막에 과거형으로 연구의 주요 발견까지 미리 요약하는 방식을 선호한다.
+서론 마지막에 연구 방법과 주요 발견까지 미리 요약하는 방식이다. 2,000가족을 분석했다고 가정한 예를 다시 써 보자.
 
 > "In this study, we integrated single-cell chromatin accessibility data with whole-genome sequencing from 2,000 ASD families. We identified 45 noncoding loci significantly enriched for rare variants in cortical neuron enhancers. These variants are associated with increased ASD severity and converge on gene regulatory networks critical for early brain development."
 
@@ -102,7 +110,7 @@
 
 ### 스타일 2 연구 목적 제시
 
-*Nature Communications*나 많은 의학 저널은 서론에서 연구의 목적과 접근법까지만 현재형이나 미래형으로 밝히는 방식을 허용한다.
+같은 연구를 놓고도 서론에서는 연구 목적과 접근법까지만 밝힐 수 있다.
 
 > "Here, we aim to investigate how noncoding regulatory variants contribute to ASD risk. We integrate cell-type-specific epigenomic data with whole-genome sequencing to identify functional variants in neurodevelopmental regulatory elements."
 
@@ -116,11 +124,11 @@
 
 ## Introduction 마지막 문단과 Abstract의 차이
 
-Introduction의 마지막 문단과 Abstract는 둘 다 연구를 요약하므로 학생들이 자주 헷갈려 하지만 목적과 독자, 서술 방식이 분명히 다르다.
+Introduction의 마지막 문단을 잘 썼다고 흐뭇해하다가 문득 이런 생각이 든다. 이거 그대로 복사해서 Abstract에 붙여 넣으면 안 되나? 여러분이 방금 쓴 문단이 To address these gaps로 시작한다면 일단 복사해서 붙여 넣어 보라. 그리고 워드 파일을 닫았다가 다음 날 아침 Abstract부터 읽어 보자. 도대체 무슨 gaps를 얘기하는 건지...
 
 ### 독립 요약으로서의 Abstract
 
-Abstract는 논문 전체의 독립적인 압축본이다. 데이터베이스 검색 화면에서는 Abstract만 표시되는 경우가 많으므로 독자가 본문 없이 Abstract만 읽고도 연구의 배경, 목적, 방법, 결과, 결론을 모두 이해할 수 있게 보통 200~250단어 안에 다섯 요소를 순서대로 담는다.
+Abstract는 논문 전체의 독립적인 압축본이다. 데이터베이스 검색 화면에서는 Abstract만 표시되는 경우가 많으므로 독자가 본문 없이 Abstract만 읽고도 연구의 배경, 목적, 방법, 결과, 결론을 모두 이해할 수 있게 써야 한다. 저널에서 허용하는 분량이 200~250단어라고 가정하면 나는 대충 이렇게 나눠 본다. 문장 수는 얼마든지 달라질 수 있다.
 
 1. **배경(1~2문장)**: 연구 주제의 중요성
 2. **목적(1문장)**: 조사한 대상과 질문
@@ -128,13 +136,21 @@ Abstract는 논문 전체의 독립적인 압축본이다. 데이터베이스 �
 4. **결과(3~4문장)**: 구체적 숫자를 포함한 주요 발견
 5. **결론(1~2문장)**: 연구의 의미와 함의
 
-> Autism spectrum disorder (ASD) is highly heritable, yet the genetic architecture remains incompletely understood. **[배경]** Here, we performed whole-genome sequencing of 2,000 ASD families to systematically evaluate noncoding regulatory variants. **[목적]** We integrated cell-type-specific chromatin accessibility data from developing human brain and applied a novel Category-Wide Association Study (CWAS) framework. **[방법]** We identified 45 noncoding loci significantly enriched for rare variants in cortical neuron enhancers (FDR < 0.1). These variants were associated with increased symptom severity (β = 0.42, P = 3.2 × 10⁻⁵) and converged on 12 gene regulatory networks critical for early cortical development. **[결과]** Our findings demonstrate that noncoding regulatory variants contribute substantially to ASD risk and highlight the importance of cell-type-specific analyses in psychiatric genomics. **[결론]**
+2,000가족을 분석했다고 가정한 예를 짧게 써 보았다. 대괄호 안에 문장의 역할을 적어 두었으니 나눠 읽어 보라.
+
+> Rare variants in protein-coding genes have been linked to autism spectrum disorder (ASD). Less is known about variants in regulatory elements active during cortical development. [배경] We asked whether children with ASD carried more rare variants in these elements than their unaffected siblings. [목적] We analyzed whole-genome sequences from 2,000 families. Using single-cell chromatin accessibility profiles, we grouped regulatory elements by cell type and tested these groups in a category-wide association study (CWAS). [방법] We identified 45 loci in cortical neuron enhancers enriched for rare variants in children with ASD relative to their siblings (false discovery rate < 0.1). Among children with ASD, a higher variant count was associated with a higher symptom score (β = 0.42 per variant, P = 3.2 × 10⁻⁵). Genes linked to these enhancers mapped to 12 regulatory networks. [결과] These findings implicate enhancers active in developing cortical neurons in the genetic risk of ASD. [결론]
+
+본문을 안 보고도 누구와 누구를 비교했는지 알 수 있는가? 목적을 쓴 문장에서 their unaffected siblings를 지우고 읽어 보라. 비교 대상이 빠지면 결과에 나온 숫자를 그대로 두고도 무슨 질문에 답했는지 애매해진다.
 
 ### 본문 전환점으로서의 Introduction 마지막 문단
 
 반면 Introduction 마지막 문단은 Abstract와 서론 앞 문단을 이미 읽은 독자가 본문으로 넘어가는 전환점이다. 서론에서 제기한 공백을 어떻게 채우는지 구체적으로 선언하고 사용한 데이터와 접근법의 독창성을 강조하며 주요 발견의 의미를 서론의 맥락에 연결한다.
 
-> To address these gaps, we performed whole-genome sequencing of 2,000 simplex ASD families and integrated single-cell chromatin accessibility profiles from human fetal cortex spanning 8-24 post-conception weeks. Unlike previous genome-wide association studies that focused on common variants, we developed a Category-Wide Association Study (CWAS) framework to systematically test functional noncoding categories for enrichment of rare de novo and inherited variants. This approach allowed us to identify cell-type- and developmental-stage-specific regulatory elements contributing to ASD risk. We discovered that rare variants in cortical excitatory neuron enhancers are significantly enriched in ASD probands and that variant burden in these regions correlates with clinical severity. These findings provide the first systematic evidence that noncoding regulatory variants, particularly those active during early cortical neurogenesis, play a substantial role in ASD etiology.
+앞 문단에서 어떤 세포의 조절 영역을 살펴봐야 할지 모른다고 썼다고 가정해 보자.
+
+> To address this question, we combined whole-genome sequences from 2,000 simplex ASD families with single-cell chromatin accessibility profiles from the human cortex at 8 to 24 weeks after conception. We used these profiles to define sets of regulatory elements active in particular cell types during development. We then compared the burden of rare variants in these sets between children with ASD and their unaffected siblings. Children with ASD carried more rare variants than their siblings in enhancers active in cortical neurons. Among these children, variant burden was associated with symptom scores.
+
+발달 중인 뇌에서 어떤 세포를 보느냐는 질문을 던졌으니 어느 시기, 어느 조직에서 얻은 자료로 세포 유형을 구분했는지 적었다. 45개라는 숫자를 안 썼지만 어떤 세포에서 답을 찾았는지는 써 놨다. 여기까지 읽었다면 나는 대체 몇 군데나 찾았는지 피겨를 보러 가겠다.
 
 ### 두 섹션의 구성 비교
 
@@ -146,10 +162,10 @@ Abstract와 Introduction 마지막 문단의 차이를 독자 가정, 맥락 의
 |---|---|---|
 | **독자 가정** | 논문을 처음 보는 사람 | 서론 전체를 읽은 사람 |
 | **맥락 의존성** | 독립적 (논문 없이도 이해 가능) | 의존적 (서론의 공백 제시를 전제) |
-| **길이** | 200-250단어 (제한 있음) | 1-2 문단 (더 자유로움) |
-| **방법 서술** | 간략 ("WGS 수행") | 구체적 ("2,000 simplex families") |
+| **길이** | 저널 규정에 따름(예: 200~250단어) | 이 예에서는 한 문단 |
+| **방법 서술** | 가족 수와 형제자매 비교 | 발달 시기와 세포 유형을 고른 근거 |
 | **결과 서술** | 핵심 숫자 위주 | 결과의 의미 강조 |
-| **시제** | 주로 과거형 | 과거형 + 현재형 혼합 |
+| **시제** | 배경은 주로 현재형, 수행한 일은 과거형 | 연구의 내용과 시점에 맞게 선택 |
 | **톤** | 객관적, 중립적 | 설득적, 연결적 |
 
 <iframe src="../assets/animations/ch08-abstract-vs-intro-closing.html" title="같은 연구가 Abstract와 Introduction 마지막 문단으로 분화하는 과정" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
@@ -158,11 +174,13 @@ Abstract와 Introduction 마지막 문단의 차이를 독자 가정, 맥락 의
 
 </iframe>
 
-같은 2,000가족 자폐 유전체 연구라도 Abstract는 논문 밖 독자를 위해 배경과 방법, 구체적 정량 수치, 결론을 200~250단어 안에 독립적으로 완결한다. 반면 Introduction 마지막 문단은 앞선 공백 문단을 직접 이어받아 데이터의 독창성과 기존 GWAS와의 차별점을 짚으며 발견의 생물학적 의미를 Results로 연결하므로 두 섹션 사이의 문장 복사 붙여넣기는 피한다.
+2,000가족을 분석한 가상의 연구에서 초록만 읽은 사람은 연구 배경부터 결과까지 한꺼번에 접한다. 서론을 다 읽은 사람은 어떤 질문을 던졌는지 이미 알고 있다. 두 사람에게 같은 얘기를 들려주되 어디부터 얘기를 시작하느냐가 다르다.
 
 ### 실전 작성 전략
 
-같은 연구를 두 곳에 나눠 쓸 때는 각 섹션에 어울리는 정보를 분리한다(표 8-1). Abstract에는 정량적 결과의 구체적 수치(`FDR < 0.1`, `β = 0.42`, `P = 3.2 × 10⁻⁵`), 표본 크기(`2,000 families`), 발견 요소의 개수(`45 noncoding loci`, `12 gene regulatory networks`), 간결한 결론을 압축해 담는다. 반대로 Introduction 마지막 문단에는 `"To address these gaps"`처럼 앞서 제시한 공백과의 명시적 연결, 데이터의 독특한 특성(발달 8~24주 태아 대뇌피질 단일세포 데이터), 기존 GWAS와의 방법론적 차별점(`Unlike previous GWAS`), 결과가 공백을 어떻게 채우는지 설명하는 의미 부여를 배치한다. 두 곳 모두에 들어가는 데이터, 방법론, 주요 발견 역시 표현 방식을 달리한다. Abstract에서는 `"whole-genome sequencing of 2,000 ASD families"`, `"Category-Wide Association Study (CWAS) framework"`, `"45 loci"`와 통계량으로 압축하고 Introduction 마지막 문단에서는 `2,000 simplex ASD families`와 `8-24 post-conception weeks` 같은 구체적 설계 맥락, 기능적 카테고리 검정이라는 방법론적 이유, 대뇌피질 excitatory neuron 인핸서의 rare variant enrichment와 임상 중증도 상관성이라는 생물학적 의미를 중심으로 풀어 쓴다.
+초록을 쓸 학생 한 명과 Introduction 마지막 문단을 쓸 학생 한 명에게 똑같은 Figure를 줘 보자. 두 학생 모두 2,000가족을 분석했다는 얘기를 썼다. 그럼 한 사람에게는 그 숫자를 지우라고 해야 할까? 분석한 가족 수는 두 군데에 다 나와도 된다. 표 8-1에서 눈여겨볼 부분은 두 학생이 어떤 독자를 염두에 두고 글을 썼느냐다. 초록에는 45개를 찾았다는 얘기와 함께 무엇과 비교해서 얼마나 차이가 났는지 쓰고 싶다. 서론이라면 왜 하필 그 발달 시기의 대뇌피질 데이터를 가져와 분석했는지 설명하는 데 그 지면을 쓰겠다.
+
+그리고 나 같으면 초록에서 CWAS라는 약어는 지우겠다. 한 번밖에 안 쓰는데 뭘 또 줄이나...
 
 ---
 
@@ -176,9 +194,9 @@ Abstract와 Introduction 마지막 문단을 쓸 때 자주 나타나는 첫 번
 
 좋은 예:
 
-> "To systematically evaluate noncoding contributions to ASD, we performed WGS of 2,000 simplex families, the largest collection of family-based WGS data with deep phenotyping. This dataset, combined with developmental single-cell atlases, enabled us to discover that rare regulatory variants in early cortical neurons..."
+> "To determine which cell types accounted for this enrichment, we used single-cell data from the developing cortex to assign enhancers to cell types. We then compared rare variants in these enhancers between affected children and their unaffected siblings in 2,000 families."
 
-나쁜 예는 Abstract의 압축 문체를 그대로 옮겨 서론의 맥락과 끊어졌지만 좋은 예는 비부호화 변이의 기여도라는 공백을 다시 받고 대규모 심층 표현형 데이터셋의 강점과 발견의 의미를 자연스럽게 연결한다. 두 번째 실수는 반대로 Abstract에 서론식 배경 설명을 끌고 들어오는 것이다.
+첫 번째 예문은 사실 초록에 넣어도 곤란하다. 45개가 왜 중요한지 도무지 알 수가 없다. 두 번째 예문은 앞에서 어느 세포 유형과 관련이 있는지 궁금하다고 한 얘기를 이어받아 왜 단일세포 데이터를 썼는지 설명한다. 두 번째 실수는 반대로 Abstract에 서론식 배경 설명을 끌고 들어오는 것이다.
 
 나쁜 예:
 
@@ -186,6 +204,6 @@ Abstract와 Introduction 마지막 문단을 쓸 때 자주 나타나는 첫 번
 
 좋은 예:
 
-> "Here, we performed WGS of 2,000 ASD families to evaluate noncoding regulatory variants."
+> "We used whole-genome sequencing to study noncoding regulatory variants in 2,000 families with a child with autism."
 
-Abstract는 문헌 검토나 `"To address the gap"`, `"longstanding challenge"` 같은 서론 전환어 없이 곧장 연구 내용으로 들어가야 한다. 세 번째 실수는 Introduction 마지막 문단의 문장을 그대로 복사해 Abstract에 붙여 넣는 일이다. 이 습관을 피하려면 Abstract를 먼저 쓴 뒤 Introduction 마지막 문단을 나중에 쓰거나 Introduction 전체를 완성한 뒤 Abstract를 독립적으로 새로 쓰면서 의도적으로 다른 단어와 문장 구조로 표현한다. 두 섹션을 완성한 뒤에는 나란히 놓고 겹치는 문장이 남아 있는지, Introduction 마지막 문단이 `"To address..."`나 `"Unlike previous..."` 같은 연결 표현으로 앞선 공백을 정확히 받고 있는지, Abstract에는 구체적 수치가 담기고 Introduction 마지막 문단에는 연구의 의미가 살아 있는지 확인한다. Abstract를 읽는 독자가 "이 논문이 읽을 가치가 있는가?"에 그렇다고 답하고 Introduction 마지막 문단을 읽은 독자가 "이제 Results로 넘어갈 준비가 되었는가?"에 그렇다고 답할 수 있다면 두 섹션은 각자의 임무를 다한 것이다.
+그동안 여러 연구자가 이 문제를 풀려고 얼마나 고생했는지 서론에 충분히 썼다. 그 얘기를 빼고 나면 우리가 한 일을 첫 줄에 적을 수 있다. 다만 초록만 읽는 사람은 서론에서 WGS를 풀어 썼는지 알 도리가 없으니 여기서는 whole-genome sequencing이라고 썼다. 한번 더 나온다면 그때 쓸 약어를 괄호 안에 넣는다.
