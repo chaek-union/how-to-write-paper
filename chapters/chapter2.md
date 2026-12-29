@@ -1,496 +1,84 @@
-# 2장. 논문 작성의 시작과 폴더 관리
+# 2장. 논문을 처음 읽는 학생을 위한 가이드
 
-학생이 논문을 다 써서 내게 가져왔다고 해 보자. 교수 입장에서 얼마나 기특하겠는가? 그런데 일을 시작한 지 반년 만에 내가 그 학생이 무슨 논문을 쓰고 있는지 처음 알았다면 얘기가 좀 다르다. "아, 그거 하려고 그 분석을 했어요? 그럼 이걸 해 봤어야 하는데..."라는 얘기를 지금 해서 어쩌겠는가. 학생이 그동안 얼마나 고생했을지 눈에 선하다. 언젠가 학생들에게 이런 얘기를 했다.
-
-> 논문은 레포트가 아니거든요.
-
-나는 학생이 논문을 쓰는 도중에 원고를 열어 보는 게 좋다. 학생 입장에서는 지도교수가 시시때때로 자기 워드 파일을 열어 보는 게 그다지 좋을 리가 없다. 나도 안다. 그래서 어디까지 쓰면 같이 볼지부터 정해 둔다.
+저는 2학년 1학기 수업에서 유전학을, 2학기에는 프로그래밍을 가르칩니다. 1학기 수업은 강의 자료와 슬라이드 중심으로 진행하고 2학기 수업에서는 학생들이 프로그래밍을 배우면서 직접 포트폴리오를 작성합니다. 출간된 논문을 한 편 골라 그 데이터를 직접 분석하고 시각화하는 과제입니다. 생물학과 학생들은 이 수업에서 난생처음 프로그래밍을 배우고 대부분 과학 논문도 처음 접합니다. 학부생들이 자주 하는 질문은 "교수님 학부생이 왜 논문을 읽어야 하나요?"입니다. 과학은 매일 발전하므로 발전의 관점과 맥락을 이해해야 학생들이 과학의 주체로 성장할 수 있습니다. 과학 논문은 전문 지식을 다루는 학술지에 실리지만 본래 과학적 사실을 다른 연구자에게 읽히기 위해 작성됩니다. 20세기보다 21세기로 오면서 과학 연구 논문은 점점 두꺼워지고 어려워졌고 생물학이 발전하는 만큼 한 편을 이해하는 데 요구되는 배경 지식도 많아졌습니다. 그럼에도 논문은 본래 몇 가지 지식을 전하기 위해 쓰이므로 주요 뼈대를 잡으면 충분히 읽을 수 있고 요즘에는 AI 도구를 활용해 두꺼운 논문도 학부생 수준에서 풀어 읽을 수 있습니다. "교수님, 논문은 대학원에 가서나 읽는 것 아닌가요?"라고 묻는 학생에게 저는 "학부 때 논문을 못 읽으면 대학원에 가도 논문을 읽을 수 없다"라고 답하곤 합니다. 학부 때부터 논문을 읽을 수 있도록 2학년 수업에서 가르치는 논문 읽기 방법을 정리합니다.
 
 ---
 
-## 논문 작성 순서
+## 연구 논문의 구조와 유형
 
-논문을 처음 쓰는 학생들이 가장 먼저 묻는 질문은 "어디서부터 시작해야 하나요?"다. 많은 학생이 서론(Introduction)부터 쓰려 하지만 실제 논문 작성은 폴더 세팅과 Main Figure, Results 작성으로 시작해 Introduction과 Discussion을 마지막에 함께 쓰는 네 단계로 진행한다(그림 2-1).
+학술 논문은 크게 연구 논문(research article)과 리뷰 논문(review article)으로 나뉘며 각 유형의 성격에 따라 읽는 방식도 달라집니다. 연구 논문은 가설을 세우고 실험이나 분석을 수행한 뒤 그 결과를 해석해 발표하는 글로, 길이와 범위에 따라 일반적인 Full-length article과 간단한 결과를 빠르게 보고하는 Short communication이나 Brief report로 구분되며 학술지마다 명칭이 조금씩 다릅니다. 대부분의 연구 논문은 Abstract, Introduction, Materials & Methods, Results, Discussion, References의 여섯 부분으로 구성됩니다(그림 2-1(a)). Abstract(초록)는 넷플릭스나 영화 소개문처럼 짧은 글에 연구의 줄거리를 담습니다. 다만 논문 초록에는 저자가 무엇을 발견했고 어떤 결론을 내렸는지까지 쓰여 있습니다. Introduction(서론)은 연구 주제와 배경 지식을 정리하고 문제의식과 연구의 필요성, 경우에 따라 연구진의 사전 연구를 소개한 뒤 "우리는 이러한 연구를 수행하였다"라는 식으로 끝맺습니다. Materials & Methods(방법)는 실험과 분석 절차를 상세히 기록하며 학술지에 따라 본문 중간이나 참고문헌 뒤에 배치되고 분량이 길면 Supplementary Material(보충자료)로 분리됩니다. Results(결과)는 관찰한 결과를 간략한 해석과 함께 제시하는 곳으로 "데이터가 연구자에게 말하고자 하는 것"에 해당합니다. Discussion(토의와 결론)은 "연구자가 데이터를 해석하는 방식"을 보여 주며 연구자의 견해와 기존 연구와의 비교, 심층 해석을 담습니다. References(참고문헌)에는 논문 작성 과정에서 인용한 선행 연구 목록이 정리됩니다.
 
-1. **논문 폴더 세팅** - 드롭박스에 논문 작성을 위한 폴더를 만들고 지도교수와 공동저자에게 공유한다.
-2. **Main Figure 준비와 Results 작성** - Main Figure 2개 이상이 준비되면 Results 섹션을 작성하기 시작하고 Table S1(샘플 메타 정보)을 함께 만든다.
-3. **전체 Figure 완성** - 모든 Main Figure를 완성한다. Figure 1개당 Results 서브섹션 1개를 작성하는 형태로 진행하며 Methods를 병렬적으로 작성한다.
-4. **Introduction과 Discussion 작성** - Introduction에서 제기한 문제를 Discussion에서 해석하는 수미상관 관계를 맞추기 위해 두 섹션을 동시에 작성한다.
+![여섯 부분의 이름을 단 논문 세 쪽과 처음 읽을 때와 익숙해진 뒤에 형광펜을 칠한 곳을 비교한 그림](../assets/figures/ch02_fig01_page_and_highlighter.png)
 
-분석 결과를 Figure로 만드는 작업은 상대적으로 간단하다. Figure는 지도교수와 미팅하던 자료(주로 슬라이드)에서 가져와 만들 수 있다. Figure를 바탕으로 각 Results 섹션을 쓰다 보면 몇 개의 섹션을 거치면서 자신이 발견한 내용을 명확히 정리할 수 있다. 그 다음에 Introduction과 Discussion을 동시에 작성하면서 "왜 이 질문이 중요한가"를 설명하기가 훨씬 수월해진다. Figure가 먼저 완성되어야 Results를 쓸 수 있고 Results가 명확해야 Discussion을 논리적으로 전개할 수 있다. 이 순서와 병렬 작업의 관계는 그림 2-1에 정리했다.
-
-![논문 폴더에서 시작해 방마다 그래프가 걸린 집이 한 층씩 올라가고 마지막에 Introduction과 Discussion 지붕이 얹히는 그림](../assets/figures/ch02_fig01_building_the_paper.png)
-
-**그림 2-1. 네 단계로 짓는 논문.** 황색 폴더에서 시작해 집을 한 채 짓는다. 방 하나는 Figure 하나와 그 Figure를 설명하는 Results 한 절이다. Main Figure 2개가 모이면 글을 쓰기 시작하고 집 옆의 작은 표 Table S1도 이때 만든다. 청록색 사다리는 나머지 Figure와 함께 쓰는 Methods다. 남색 지붕의 양쪽은 마지막에 함께 쓰는 Introduction과 Discussion이다. 방의 수는 예다.
+**그림 2-1. 펼친 논문과 형광펜으로 칠한 곳.** (a) 연구 논문의 여섯 부분과 역할입니다. 굵은 검은 줄은 제목과 소제목, 회색 줄은 본문입니다. 부분의 순서와 분량은 학술지마다 다릅니다. (b) 황색은 자세히 읽는 곳입니다. 처음에는 제목, 초록, Results의 소제목, Figure와 Table을 읽습니다. 익숙해지면 Introduction, Methods와 Discussion까지 자세히 읽습니다. 그래프는 가상입니다.
 
 ---
 
-## 작업 폴더와 논문 폴더의 분리
+## 효율적인 연구 논문 읽기 전략
 
-지금까지 실험을 하거나 데이터를 분석하면서 수많은 파일을 만들어왔을 것이다. 그래프도 그려보고 표도 만들어보고 코드도 돌려보았다. 그런데 막상 논문을 쓰려고 하면 어떤 파일이 최신 버전인지, 어떤 그림을 논문에 넣어야 할지 헷갈리기 시작한다. "어? 이 그래프 어디 있더라?" "이게 최종 버전이었나? 아니면 저게 최종이었나?" "공동저자들에게 보낸 파일이 어느 거였지?" 이런 혼란을 막으려면 논문 작성을 본격적으로 시작하기 전에 **논문 전용 폴더**를 따로 만들어야 한다. 지금까지 작업했던 폴더를 떠올려보면 대개 아래와 같은 구조로 되어 있다.
+여러분에게 논문 한 편을 주고 내일까지 읽어 오라고 했다고 합시다. 몇 페이지 안 되네 하고 읽기 시작했는데 한 시간이 지나도록 아직 첫 페이지입니다. 모르는 단어가 나올 때마다 검색하고 참고문헌에 있는 논문도 몇 편 내려받았습니다. 그렇게 논문 한 편 읽으려다가 읽어야 하는 논문이 열 편으로 늘어납니다. 내일은 다가오고... 일단 처음에 읽기로 한 논문으로 돌아옵시다.
 
-```
-(작업 폴더의 예시)
+### 전체 윤곽 파악
 
-내_연구/
-  ├── 실험1_20240101/
-  ├── 실험1_재실험_20240215/
-  ├── 분석_코드_최종/
-  ├── 분석_코드_최종_진짜최종/
-  ├── 그래프_모음/
-  └── 참고자료/
-```
+논문을 처음 펼쳤을 때는 제목, 초록(Abstract), Results 섹션의 소제목 순서로 훑습니다. 먼저 제목으로 연구의 주제를 잡고 초록으로 전체 줄거리를 파악한 뒤 보통 5~7개에 이르는 Results 소제목을 차례로 읽습니다. 각 소제목은 넷플릭스 시리즈의 에피소드 제목처럼 연구가 전개되는 순서를 보여 줍니다. 여기까지 읽고 나면 영화나 드라마를 보기 전에 소개문을 읽고 기대하듯 이 논문이 어떤 결과를 보여 줄지 스스로 상상해 봅니다. 물론 모든 연구자가 이런 방식에 동의하는 것은 아니지만 이 글을 쓰는 저는 극 N 성향이라 늘 이렇게 먼저 상상하며 기대를 품습니다. 논문을 빠르게 파악하는 또 다른 관점이 궁금하다면 [페이퍼를 빨리/효율적으로 읽는 방법을 알려주마](https://madscientist.wordpress.com/2016/04/26/%ED%8E%98%EC%9D%B4%ED%8D%BC%EB%A5%BC-%EB%B9%A8%EB%A6%AC-%ED%9A%A8%EC%9C%A8%EC%A0%81%EC%9C%BC%EB%A1%9C-%EC%9D%BD%EB%8A%94-%EB%B0%A9%EB%B2%95%EC%9D%84-%EC%95%8C%EB%A0%A4%EC%A3%BC%EB%A7%88/) 글도 함께 참고할 만합니다.
 
-이런 구조는 **작업 폴더(working folder)**로는 괜찮지만 논문을 쓰기에는 적합하지 않다. 너무 많은 파일이 섞여 있고 최신 버전을 찾기 어려우며 협업이 어렵다. 지도교수나 공동연구자가 "지금 현재 논문에 들어갈 Figure 1을 보여주세요"라고 하면 바로 보여줄 수 있는가? 논문 제출 시에는 Figure, Table, Supplementary 파일을 정확하게 올려야 하는데 파일이 섞여 있으면 어떤 파일을 제출할지 헷갈린다. 파일 크기 문제도 있다. 작업 폴더에는 bam, vcf 같은 파일이나 fastq 같은 raw data가 들어 있어 시퀀싱 데이터가 수백 GB에 달할 수 있다. 이런 거대한 파일을 논문 폴더에 넣으면 드롭박스 용량도 부족하고 동기화도 느려진다. 논문 작성과 제출에는 raw data가 직접 필요하지 않고 분석 결과를 정리한 **summary data(요약 데이터)**만 있으면 된다.
+### 시각 자료 중심 읽기
 
-그래서 그림 2-2(a)처럼 **작업 폴더(Working Folder)**와 **논문 폴더(Paper Folder)**를 명확히 분리한다. 작업 폴더는 실험과 분석을 하는 공간으로 시행착오의 흔적이 모두 남아 있고 수많은 버전의 파일이 존재하며 본인만 이해할 수 있는 구조로 되어 있다. 크기가 큰 raw data(시퀀싱 리드 파일, 이미지 원본 파일 등)도 여기에 보관하며 로컬 서버나 클라우드에 저장한다. 반면 논문 폴더는 논문에 들어갈 최종 결과물만 정리하는 공간으로 현재 시점의 "최신 버전"만 보관하고 누구나 한눈에 이해할 수 있는 명확한 구조로 구성한다. 협업자들과 공유하는 공간이며 통계 결과 테이블, 그래프용 데이터 같은 작고 정리된 summary data만 드롭박스에 저장해 실시간 동기화한다. 논문을 저널에 제출할 때는 500GB의 raw data를 직접 제출하지 않고 Figure와 Table에 들어간 summary data(보통 수 MB)만 제출하며 raw data는 GEO나 SRA 같은 공개 데이터베이스에 업로드한 뒤 논문에는 **accession number**만 적는다. 주방에서 요리를 하는 공간(작업 폴더)과 손님에게 내놓는 식탁(논문 폴더)은 다르다. 주방은 어질러져 있어도 괜찮지만 식탁은 깔끔하게 정리되어 있어야 한다. 마찬가지로 작업 폴더에는 수백 GB의 재료(raw data)가 있지만 논문 폴더에는 완성된 요리(summary data와 Figure, Table)만 담는다.
+전체 윤곽을 잡았다면 **Figure(그림)와 Table(표)**를 중심으로 읽습니다. 각 그림과 표에는 연구의 핵심 데이터가 압축되어 있습니다. Figure와 Table을 하나씩 보면서 그 데이터가 무엇을 보여 주는지 이해한 뒤 논문의 문장을 그대로 베끼지 않고 반드시 본인의 언어로 2~3문장씩 정리해 다른 사람에게 설명할 수 있는 수준으로 만듭니다. 이 단계에서는 AI 도구의 도움을 받을 수 있습니다. 논문을 처음 읽는 학생들은 보통 논문 PDF를 챗지피티에 올려 요약해 달라고만 요청하지만 요약 뒤에 각 Figure 이미지를 하나씩 올리며 부분별로 설명해 달라고 물으면 훨씬 유익합니다. AI의 설명이 여전히 어렵다면 "대학교 1학년 학생의 수준에서 Figure 1A를 설명해줘"처럼 눈높이를 구체적으로 지정해 요청하면 이해할 수 있는 수준으로 풀어 줍니다.
 
----
+### Methods와 Introduction의 읽기 순서
 
-## 논문 폴더의 기본 구조
+초보 단계에서는 Methods와 Introduction을 뒤로 미루고 선택적으로 읽습니다(그림 2-1(b)). 많은 학부생이 논문을 처음부터 끝까지 통째로 읽으려다가 길을 잃거나 흥미를 잃습니다. 특히 유전체 연구처럼 최신 첨단 기술을 다루는 분야는 교과서에 아직 실리지 않았거나 충분히 통용되지 않은 기술 용어가 그대로 등장해 초보자에게 진입 장벽이 높습니다. 처음에는 Methods에서 이해되지 않는 기술 용어만 메모해 두고 가볍게 넘어갑니다. 같은 분야의 논문을 여러 편 읽다 보면 엑솜 시퀀싱 논문에서 "어떤 캡처 기술을 사용했는가?", "시퀀싱 깊이(depth)는 얼마인가?" 같은 공통 패턴과 주요 기술이 자연스럽게 눈에 들어옵니다. Introduction 역시 처음에는 우선순위를 낮추고 Abstract를 읽은 뒤 곧장 Figure와 Table로 이동해 자신이 상상한 내용과 실제 데이터가 맞는지 대조합니다. 초반에는 상상이 잘 맞지 않을 수 있는데 학생의 경험이 부족해서일 수도 있고 논문의 설명이 불충분해서일 수도 있지만 이 과정을 반복하다 보면 논문의 전개 패턴이 보입니다. 논문 읽기에 익숙해진 뒤에는 반대로 Introduction이 보물창고가 됩니다. 잘 쓴 Introduction은 그 주제에 대한 미니 리뷰와 같으므로 좋은 문단을 복사해 모아 두고 글의 구성과 문단 구조를 분석하며 필사하듯 반복해 읽으면 그 문장들이 자연스럽게 자기 것이 됩니다.
 
-예를 들어 내가 여러분에게 "Figure 2의 b 패널을 그리는 데 쓴 데이터 좀 줘 보세요"라고 했다고 하자. 그런데 여러분이 오늘부터 휴가다. 휴가지에서 노트북을 켜고 서버에 들어가 이것저것 뒤져서 파일을 찾아 나한테 보내 줘야 한다면 나는 미안하고 여러분은 짜증이 날 거다. 기왕 공유하는 폴더라면 내가 알아서 찾아볼 수 있게 만들어 두자.
+### 교신저자 논문 추적
 
-### 폴더 명명 규칙
+관심 가는 논문을 찾았다면 **교신저자(corresponding author, 보통 마지막 저자)**의 이름을 기억해 두고 그 연구자의 다른 논문을 추적합니다. 해당 분야의 전문가라면 비슷한 주제의 논문을 여러 편 발표했을 가능성이 큽니다. 영화 배트맨 트릴로지를 순서대로 보듯 한 연구자의 논문을 시간순으로 이어 읽으면 그 분야의 질문과 논의가 어떻게 발전해 왔는지 한눈에 파악할 수 있습니다.
 
-논문 폴더의 이름은 `paper_프로젝트명` 형식으로 짓는다. 예를 들면 `paper_ASD_WGS_2024`, `paper_SingleCell_Organoid`, `paper_RareVariant_Analysis` 같은 식이다. `paper_`로 시작하면 여러 폴더 중에서 논문 폴더를 바로 찾을 수 있고 프로젝트명을 넣으면 나중에 여러 논문을 쓸 때 구분이 쉽다. 간결하면서도 내용을 알아볼 수 있어야 하며 리뷰 논문의 경우엔 `review_`로 폴더를 만든다.
+<iframe src="../assets/animations/ch02-first-paper-reading-passes.html" title="애니메이션 2-1. 선형 읽기 정체를 벗어나 4단계 선택 읽기로 논문을 읽는 과정" loading="lazy" style="display:block;width:100%;height:548px;margin:1.5em 0 1em;border:0">
 
-### Dropbox 폴더 생성과 공유
-
-논문 폴더는 반드시 **드롭박스(Dropbox)**에 만든다. 개인적인 취향이지만 구글 드라이브는 동기화가 느리다. 드롭박스의 유연성을 따라가기 어렵다. 자동 백업으로 컴퓨터가 고장나도 파일이 안전하고 버전 관리로 실수로 파일을 지워도 복구할 수 있다. 지도교수나 공동연구자와 실시간으로 파일을 공유할 수 있으며 학교, 집, 외부에서도 같은 파일에 접근할 수 있다. 드롭박스를 쓰면 여러 사람이 동시에 같은 폴더를 보면서 실시간으로 협업할 수 있다. Figure 1을 업데이트하면 지도교수의 컴퓨터에도 즉시 반영되고 교수가 원고에 코멘트를 달면 바로 확인할 수 있으며 공동연구자가 Table을 수정하면 모든 팀원이 최신 버전을 보게 된다. 이메일로 파일을 주고받으면 "어? 제가 받은 게 최신 버전인가요?" 같은 혼란이 생기지만 드롭박스를 사용하면 **항상 모든 사람이 같은 최신 버전**을 보게 된다. 드롭박스 폴더를 만들었다면 지도교수, 공동 1저자, 특정 부분에 기여하는 공동연구자를 초대한다. 드롭박스에서 해당 폴더를 우클릭해 "공유(Share)"를 선택한 뒤 초대할 사람의 이메일 주소를 입력하고 "편집 가능(Can edit)" 권한으로 초대하면 파일을 업데이트할 때마다 자동 동기화되어 모든 팀원이 협업할 수 있다.
-
-### 하위 폴더 구성
-
-논문 폴더 안에는 그림 2-2(b)와 같이 다섯 개의 하위 폴더를 둔다.
-
-```
-paper_프로젝트명/
-  ├── Figures/
-  ├── Supplementary_Figures/
-  ├── Supplementary_Tables/
-  ├── Scripts/
-  └── (나중에 만들 폴더: Data/)
-```
-
-![냄비가 쌓인 주방 옆의 시험 그래프 열 개 가운데 하나만 식탁의 접시에 오르고 아래 찬장에는 원고와 그림, 표, 코드가 칸마다 들어 있는 그림](../assets/figures/ch02_fig02_kitchen_and_table.png)
-
-**그림 2-2. 주방과 식탁으로 나눈 두 폴더.** (a) 주방인 작업 폴더에는 raw data와 시험 삼아 그린 그래프가 다 있다. 황색 그래프 하나를 골라 작은 요약 데이터와 함께 식탁인 논문 폴더로 옮긴다. 큰 raw data는 GEO나 SRA에 올리고 논문에는 accession number를 적는다. 그래프 10개는 예다. (b) 논문 폴더를 찬장으로 그렸다. 위 칸에는 원고 파일 3종과 황색으로 칠한 EndNote 압축본(`.enlx`)이 있다. 남색 화살표는 `Scripts/`의 코드로 다시 그리는 그림과 표다. 맨 아래 `Data/`는 나중에 만들 폴더라 비어 있다.
-
-### Figures 폴더
-
-Figures 폴더에는 분석 중 만든 여러 시험 그래프 가운데 논문에 넣기로 확정한 최신 버전의 Figure만 보관한다. 예를 들어 10가지 다른 방법으로 데이터를 시각화해봤다면 그 10개의 그래프는 작업 폴더에 두고 그중에서 "이게 논문에 들어갈 거야!"라고 결정한 하나만 Figures 폴더에 넣는다. 파일 이름은 `Figure1_v1.pdf`, `Figure2_v1.pdf`, `Figure3_v1.pdf` 형식으로 버전 번호(`v1`, `v2`, `v3`...)를 붙여 관리한다. 수정할 때마다 버전을 올리면 나중에 "아, 이전 버전이 더 나았는데..."라고 생각될 때 돌아갈 수 있다.
-
-```
-Figures/
-  ├── Figure1_v3.pdf (← 현재 최신)
-  ├── Figure2_v2.pdf (← 현재 최신)
-  ├── Figure3_v1.pdf (← 현재 최신)
-  └── old/
-      ├── Figure1_v1.pdf
-      ├── Figure1_v2.pdf
-      └── Figure2_v1.pdf
-```
-
-현재 최신 버전은 Figures 폴더 바로 아래에 두고 이전 버전들은 `old` 서브폴더에 보관한다. 이렇게 하면 폴더를 열었을 때 현재 사용 중인 Figure만 바로 보여 명확하다. 누군가 "지금 시점에서 최신 버전의 Figure들을 달라"고 하면 Figures 폴더의 최상위에 있는 파일을 주면 된다. Figures 폴더에 들어가는 모든 Figure는 **Scripts 폴더에 저장된 코드를 실행하면 누구든지 똑같이 그릴 수 있어야 한다**. 이것이 재현 가능한 연구(reproducible research)의 핵심이다. 예를 들어 `Figures/Figure1_v3.pdf`는 `Scripts/Figure1.R`을 실행하면 만들어져야 하고 `Figures/Figure2_v2.pdf`는 `Scripts/Figure2.R`을 실행하면 만들어져야 한다. 이렇게 하면 리뷰어가 "Figure 1이 어떻게 만들어졌나요?"라고 물으면 코드를 보여줄 수 있고 나중에 Figure를 수정할 때 코드를 조금만 고치면 된다. 공동연구자가 Figure를 재생성할 수 있으며 논문 출판 후 다른 연구자들이 방법론을 정확히 이해할 수 있다. *Cell*이나 *Nature* 계열 저널에서는 Code Reproducibility를 확인하기 위해 이와 같은 script 작성이 필수적이다.
-
-### Supplementary_Figures 폴더
-
-Supplementary_Figures 폴더에는 본문에 들어가지 않지만 Supplementary Information에 들어갈 추가 분석 결과를 보관한다. Supplementary Figure도 Main Figure와 **동일한 수준의 퀄리티**로 작성한다. "Supplementary"라고 해서 대충 만들면 안 되며 리뷰어들은 Supplementary도 꼼꼼히 본다. Main Figure에는 논문의 핵심 메시지를 전달하는 Figure, 독자가 반드시 봐야 하는 결과, 논문의 스토리 전개에 필수적인 Figure가 들어간다. 반면 Supplementary Figure에는 Main Figure를 뒷받침하는 추가 증거, 통계적 검증 결과(예: QC plots, validation plots), 대체 분석 방법의 결과, 세부적인 기술적 디테일이 들어간다. 예를 들어 Main Figure 2가 "우리가 발견한 새로운 유전자 변이"라면 Supplementary Figure S2는 "해당 변이의 검증 실험 결과"가 될 수 있다. Supplementary Figure도 `Scripts/FigureS1.R` 같은 코드로 재현 가능하게 관리한다.
-
-```
-Supplementary_Figures/
-  ├── FigureS1_v1.pdf (← 현재 최신)
-  ├── FigureS2_v2.pdf (← 현재 최신)
-  ├── FigureS3_v1.pdf (← 현재 최신)
-  └── old/
-      └── FigureS2_v1.pdf
-```
-
-### Supplementary_Tables 폴더
-
-Supplementary_Tables 폴더에는 본문 밖에 배치하는 Supplementary Information용 Table을 보관한다. 우리가 작성하는 분야의 논문에서는 Table이 공간을 많이 차지하고 Main manuscript는 Figure 중심으로 스토리를 전개할 때 효과적이므로 **거의 모든 Table을 Supplementary에 정리**한다. Supplementary Table의 전형적인 구성을 살펴보면 **Table S1**은 샘플 메타데이터로 거의 모든 논문에 필수다. 보통 여러 개의 Sheet로 구성하는데 Sheet 1에는 각 Sheet에 대한 설명을, Sheet 2(Table S1A)에는 샘플 기본 정보(나이, 성별, 진단 등)를, Sheet 3(Table S1B)에는 샘플 QC 정보(시퀀싱 depth, mapping rate 등)를, Sheet 4(Table S1C)에는 필요시 추가 메타데이터를 넣는다. **Table S2**에는 주요 분석 결과(예: 통계적으로 유의한 유전자 목록)를, **Table S3**에는 추가 분석 결과(예: pathway enrichment 결과)를 넣는다. Supplementary Table도 `Scripts/TableS1.R` 같은 코드로 자동 생성한다.
-
-```
-Supplementary_Tables/
-  ├── TableS1_v1.xlsx (← 현재 최신)
-  ├── TableS2_v2.xlsx (← 현재 최신)
-  ├── TableS3_v1.xlsx (← 현재 최신)
-  └── old/
-      └── TableS2_v1.xlsx
-```
-
----
-
-## Scripts 폴더
-
-Scripts 폴더는 Figure와 Table을 만드는 코드를 저장해 **논문의 재현성(reproducibility)을 뒷받침하는 핵심 폴더**다. 많은 저널이 재현성을 강조하며 분석 코드 제출을 요구하고 논문 심사에서도 코드 관리 상태를 비중 있게 본다. 원시 데이터를 분석한 코드는 작업 폴더에 그대로 두고 Scripts 폴더에는 Figure를 조합하고 레이아웃을 만드는 코드, Table을 최종 포맷으로 정리해 엑셀로 저장하는 코드, 여러 분석 결과를 모아 하나의 Figure나 Table로 만드는 코드만 모은다.
-
-```
-Scripts/
-  ├── Figure1.R          # Main Figure 1 생성
-  ├── Figure2.R          # Main Figure 2 생성
-  ├── Figure3.R          # Main Figure 3 생성
-  ├── FigureS1.R         # Supplementary Figure S1 생성
-  ├── FigureS2.R         # Supplementary Figure S2 생성
-  ├── TableS1.R          # Supplementary Table S1 생성
-  ├── TableS2.R          # Supplementary Table S2 생성
-  └── utils.R            # 공통으로 사용하는 함수들
-```
-
-### Scripts 폴더 작성 시점
-
-Scripts 폴더의 코드는 **논문 작성 초기부터 작성하고 계속 업데이트**한다. 많은 학생이 "논문이 거의 다 끝나면 코드를 정리해야지"라고 미루다가 큰 어려움을 겪는다. 처음부터 스크립트를 관리하면 Figure를 수정할 때마다 코드만 조금 고치면 되고 리뷰어가 수정을 요구하면 코드를 다시 실행하기만 하면 되며 나중에 "이 Figure를 어떻게 만들었더라?" 하고 헤매지 않는다. 논문을 제출할 때는 Scripts 폴더의 코드를 GitHub에 업로드하거나 Zenodo에 올려 DOI를 받고 논문의 "Data and Code Availability" 섹션에 아래처럼 적는다.
-
-> All code used to generate the figures and tables is available on GitHub (저장소 주소) and archived on Zenodo (보관한 버전의 DOI).
-
-괄호 안에는 실제 주소와 DOI를 넣는다. 내가 링크를 눌러 들어갔을 때 최종 Figure를 그린 버전의 코드를 찾을 수 있어야 한다.
-
-### Multi-panel Figure 생성 스크립트 예시
-
-논문의 Figure는 보통 여러 개의 panel을 조합한 multi-panel plot이다. R의 `cowplot` 패키지를 사용하면 이를 쉽게 만들 수 있다. 다음은 `Scripts/Figure1.R`로 Figure 1을 생성하는 예시다.
-
-```r
-# Figure1.R
-# Figure 1: Overview of study design and sample characteristics
-# Author: [Your Name]
-# Date: 2024-01-15
-
-# Load libraries
-library(ggplot2)
-library(cowplot)
-library(readr)
-
-# Load data
-sample_data <- read_csv("../Data/sample_metadata.csv")
-seq_stats <- read_csv("../Data/sequencing_statistics.csv")
-
-# Panel A: Study design schematic
-# (이 부분은 보통 일러스트레이터로 만들어서 이미지 파일로 불러옴)
-panel_a <- ggdraw() +
-  draw_image("../Data/study_design.png")
-
-# Panel B: Sample distribution by diagnosis
-panel_b <- ggplot(sample_data, aes(x = diagnosis, fill = diagnosis)) +
-  geom_bar() +
-  theme_cowplot() +
-  labs(x = "Diagnosis", y = "Number of samples")
-
-# Panel C: Sequencing depth distribution
-panel_c <- ggplot(seq_stats, aes(x = mean_depth)) +
-  geom_histogram(bins = 30, fill = "steelblue") +
-  theme_cowplot() +
-  labs(x = "Mean sequencing depth", y = "Count")
-
-# Combine panels
-figure1 <- plot_grid(
-  panel_a, panel_b, panel_c,
-  labels = c("A", "B", "C"),
-  ncol = 3,
-  rel_widths = c(1, 1, 1)
-)
-
-# Save
-ggsave("../Figures/Figure1_v1.pdf",
-       figure1,
-       width = 12,
-       height = 4,
-       dpi = 300)
-```
-
-이 코드를 실행하면 `Figures/Figure1_v1.pdf`가 생성되며 나중에 Figure를 수정하고 싶으면 코드를 고치고 다시 실행하면 된다.
-
-### Table S1 생성 스크립트 예시
-
-Table S1(샘플 메타데이터)은 거의 모든 논문에 필수이며 코드로 자동 생성한다. 다음은 `Scripts/TableS1.R`로 다중 시트 엑셀 파일을 만드는 예시다.
-
-```r
-# TableS1.R
-# Supplementary Table S1: Sample metadata
-# Author: [Your Name]
-# Date: 2024-01-15
-
-# Load libraries
-library(openxlsx)
-library(readr)
-library(dplyr)
-
-# Create a new workbook
-wb <- createWorkbook()
-
-# Sheet 1: Description
-addWorksheet(wb, "Description")
-description <- data.frame(
-  Sheet = c("Table S1A", "Table S1B", "Table S1C"),
-  Description = c(
-    "Basic sample information (age, sex, diagnosis)",
-    "Quality control metrics (sequencing depth, mapping rate)",
-    "Additional metadata (ethnicity, medication)"
-  )
-)
-writeData(wb, "Description", description)
-
-# Sheet 2: Table S1A - Basic information
-addWorksheet(wb, "Table S1A")
-basic_info <- read_csv("../Data/sample_basic_info.csv") %>%
-  select(sample_id, age, sex, diagnosis, batch)
-writeData(wb, "Table S1A", basic_info)
-
-# Sheet 3: Table S1B - QC metrics
-addWorksheet(wb, "Table S1B")
-qc_metrics <- read_csv("../Data/sample_qc_metrics.csv") %>%
-  select(sample_id, mean_depth, mapping_rate, duplication_rate)
-writeData(wb, "Table S1B", qc_metrics)
-
-# Sheet 4: Table S1C - Additional metadata
-addWorksheet(wb, "Table S1C")
-additional_meta <- read_csv("../Data/sample_additional_metadata.csv") %>%
-  select(sample_id, ethnicity, medication, family_history)
-writeData(wb, "Table S1C", additional_meta)
-
-# Save
-saveWorkbook(wb, "../Supplementary_Tables/TableS1_v1.xlsx", overwrite = TRUE)
-```
-
-이 코드를 실행하면 `Supplementary_Tables/TableS1_v1.xlsx`가 생성된다.
-
----
-
-## 원고 MS 워드 파일 구성
-
-우리 연구실에서는 논문 한 편을 쓰는 데 워드 파일이 세 개나 필요하다. 정작 내가 원고를 읽고 싶은데 Methods만 열었다 닫았다 하지 않도록 파일 이름에 각각의 용도를 적어 둔다.
-
-### Main Manuscript 파일 분리
-
-1. `Manuscript_[프로젝트명]_Main_v1.0.docx` - Title, Abstract, Introduction, Results, Discussion, References를 포함한다.
-2. `Manuscript_[프로젝트명]_Methods_v1.0.docx` - Methods 섹션만 별도로 작성한다. Methods는 보통 매우 길고 기술적이어서 Main manuscript와 분리하면 관리가 편리하다.
-3. `Supplementary_Information_v1.0.docx` - Supplementary Figure legends, Supplementary Table legends, 추가적인 Methods 항목을 포함한다.
-
-Main manuscript가 너무 길면 편집이 어렵고 Methods는 기술적 디테일이 많아 분리하면 깔끔하며 저널 제출 시에도 Main manuscript와 Supplementary를 별도 파일로 올리는 경우가 많다. 예를 들어 `paper_ASD_WGS_2024` 폴더에는 아래 세 파일이 최상위에 놓인다.
-
-```
-paper_ASD_WGS_2024/
-  ├── Manuscript_ASD_WGS_Main_v1.0.docx
-  ├── Manuscript_ASD_WGS_Methods_v1.0.docx
-  ├── Supplementary_Information_v1.0.docx
-  └── ...
-```
-
-### 버전 관리 규칙
-
-원고 파일도 파일명에 버전 번호를 붙여 관리한다. 기본 버전 형식은 `v1.0`, `v1.1`, `v1.2`처럼 구성한다. 첫 번째 숫자(1)는 큰 변경이 있을 때 올리는 major version이고 두 번째 숫자(0, 1, 2)는 작은 수정이 있을 때 올리는 minor version이며 세 번째 숫자(선택)는 공동저자가 회람 중 수정본을 돌려줄 때 쓰는 patch version이다(예: `v1.0.1_JYA`).
-
-> **참고**: Figure와 Table 파일은 원고처럼 다자간 회람 사이클이 많지 않으므로 `v1`, `v2`, `v3`처럼 정수 하나만 사용한다(예: `Figure1_v1.pdf`, `TableS1_v1.xlsx`). 원고(semver 스타일)와 Figure, Table(정수)의 버전 체계를 구분해 사용한다.
-
-```
-Manuscript_Main_v1.0.docx (초안)
-Manuscript_Main_v1.1.docx (교수님 코멘트 반영)
-Manuscript_Main_v1.2.docx (공동저자 코멘트 반영)
-Manuscript_Main_v2.0.docx (구조를 크게 바꿈)
-Manuscript_Main_v2.1.docx (리뷰어 코멘트 반영)
-```
-
-새 버전을 만들 때마다 이전 버전은 `old/` 폴더로 옮겨 논문 폴더의 최상위에는 현재 작업 중인 최신 버전만 보이게 유지한다.
-
----
-
-## EndNote 라이브러리 관리
-
-논문을 쓸 때 reference 관리는 필수적이다. 우리 연구실은 EndNote를 사용한다. 35만 원가량 되는 프로그램을 고려대에서는 무료로 제공한다...
-
-### EndNote 라이브러리 파일 위치
-
-EndNote 라이브러리는 `.enl` 파일(라이브러리 파일)과 `.Data` 폴더(PDF 파일들이 저장된 폴더) 두 가지로 구성되며 이 둘은 같은 폴더에 함께 둔다. 그런데 드롭박스 논문 폴더에 파일이고 뭐고 죄다 넣으라고 해 놓고 이 두 개는 예외다. 동기화 중에 라이브러리가 손상될 수 있어 [UCL 도서관의 EndNote 안내](https://library-guides.ucl.ac.uk/endnote/creating-and-saving-an-endnote-library)에서는 동기화 폴더 밖에서 라이브러리를 열어 쓰라고 한다. 작업할 때는 내 컴퓨터에 이렇게 둔다.
-
-```
-local_references/paper_ASD_WGS_2024/
-  ├── References_ASD_WGS.enl
-  ├── References_ASD_WGS.Data/
-  │   ├── PDF/
-  │   │   ├── paper1.pdf
-  │   │   ├── paper2.pdf
-  │   │   └── ...
-  └── ...
-```
-
-공동저자에게 보낼 때는 EndNote에서 라이브러리를 압축해 `References_ASD_WGS.enlx`를 만들고 그 파일을 드롭박스 논문 폴더에 넣는다. 받는 사람도 파일을 동기화 폴더 밖으로 복사해 연다. 파일 확장자 맨 뒤에 x가 하나 더 있다.
-
-### EndNote 활용 방법
-
-워드에서 글을 쓸 때는 EndNote의 **Cite While You Write**("Insert Citation") 기능을 사용한다. 이렇게 하면 reference가 자동으로 formatting되고 나중에 저널을 바꿔도 reference style을 쉽게 변경할 수 있다. 논문을 쓰면서 계속 새로운 reference가 늘어나므로 라이브러리를 깔끔하게 유지하려면 각 reference에 Keywords를 추가하고(예: "autism", "WGS", "de novo"), Rating을 매기며(핵심 논문은 5점), Notes에 간단한 메모를 남긴다(예: "이 논문은 우리 Discussion에서 인용").
-
----
-
-## 공동저자 원고 공유와 버전 관리
-
-여러분이 쓴 논문에 내가 수정을 잔뜩 해서 돌려주었다고 하자. 워드 파일을 열면 온통 빨갛다. 한꺼번에 까맣게 만드는 아주 간단한 방법이 있다. Accept All Changes를 누르면 된다. 그러면 내가 공들여서 틀리게 고쳐 놓은 문장들까지 고스란히 여러분의 논문에 들어간다.
-
-가령 여러분은 100가족을 분석했다고 썼는데 내가 100명으로 고쳐 놓았다면 어떻게 하겠는가? "교수님, 부모까지 300명입니다"라고 코멘트를 남기고 내가 고친 부분을 Reject하면 된다. 학생이 직접 분석했으니 나보다 정확히 알 수밖에 없다. 그런데 원래 썼던 100가족이라는 표현을 왜 내가 100명으로 이해했을까? 바로 앞 문장에 아이들을 몇 명 모집했다는 얘기를 써 놓고 그다음 문장에 뜬금없이 가족 수가 나왔을 수도 있다. 이럴 때는 내가 고쳐 놓은 100명을 거절하고 아예 100가족 300명이라고 다시 쓰면 되겠다.
-
-### 원고 공유 시점
-
-초안도 없이 빈 폴더만 공유하면 공동저자들이 무엇을 해야 할지 모르고 논문을 거의 다 쓰고 제출 직전에 공유하면 공동저자의 피드백을 반영할 시간이 부족하다. 적절한 공유 시점은 Main Figure 2개 이상이 완성되고 Results 초안이 어느 정도 작성되었을 때다. 이 시점이면 논문의 방향이 명확해 공동저자들이 구체적인 피드백을 줄 수 있다.
-
-### 워드 파일의 Track Changes 기능
-
-공동저자들과 원고를 주고받을 때는 워드의 **Track Changes** 기능을 반드시 사용한다. Track Changes는 문서의 추가, 삭제, 변경 내역을 자동으로 기록해 누가 언제 무엇을 바꿨는지 모두 보여주는 기능이다. 워드 상단 메뉴에서 `Review → Track Changes`를 클릭해 켜 두면 이후 수정하는 모든 내용이 자동으로 추적된다. 이 기능을 켜 두어야 수정 전 원본을 보존한 채 누가 무엇을 고쳤는지 정확히 확인하고 각 수정사항을 Accept 또는 Reject하며 여러 사람의 피드백을 효율적으로 통합할 수 있다.
-
-### 1저자의 원고 업데이트 규칙
-
-1저자로서 공동저자의 피드백을 받아 새 버전을 만들 때는 네 가지 규칙을 따른다. 첫째, 수정할 때마다 두 번째 숫자인 minor version을 하나씩 올린다(작은 수정은 `v2.6.1`, `v2.6.2`처럼 세 번째 숫자를 쓸 수도 있다). 둘째, 공동저자가 Track Changes로 수정한 파일을 받으면 수정한 부분을 하나씩 읽고 동의하면 Accept(수락), 동의하지 않으면 Reject(거절)하거나 직접 다시 쓴다. 새 버전을 만들 때는 검토를 마친 부분의 수정 표시를 정리한 뒤 다음 회람을 시작한다. 이전 버전의 수정 표시가 그대로 남아 있으면 어떤 것이 새로운 수정인지 구분하기 어렵고 검토자가 혼란스러워한다. 셋째, 원고를 버전 업해 회람할 때 **해결된 코멘트는 반드시 삭제**한다. 예를 들어 다른 저자가 `v2.0`에 "이 문장 불명확함. 다시 써주세요"라는 코멘트를 달았고 그 문장을 수정했다면 `v2.1`을 만들 때 해당 코멘트를 지운다. 아직 해결하지 못한 문제, 논의가 더 필요한 부분, 다음 버전에서 다룰 예정인 사항만 남겨 두어야 검토자가 미처리 항목에만 집중할 수 있다.
-
-```
-Manuscript_Main_v2.6.docx (공동저자에게 보낸 버전)
-
-         ↓ (피드백 받고 수정)
-
-Manuscript_Main_v2.7.docx (새 버전)
-```
-
-넷째, 이전 버전 파일명에 수정한 저자의 이니셜이 붙어 있었다면 새 버전을 만들 때 이니셜을 삭제해 "이니셜 없는 파일 = 공식 최신 버전"이라는 규칙을 명확히 유지한다.
-
-```
-Manuscript_Main_v2.6_JYA.docx (다른 저자가 수정한 버전)
-
-         ↓ (수정사항 반영 후)
-
-Manuscript_Main_v2.7.docx (1저자가 정리한 새 버전)
-```
-
-### 공동저자의 원고 검토와 수정 규칙
-
-반대로 공동연구자나 공동저자로서 다른 사람의 원고를 검토하고 수정할 때는 세 가지 규칙을 지킨다. 절대 규칙은 원고를 고치기 전에 반드시 워드의 **Review → Track Changes**를 켜는 일이다. Track Changes 없이 직접 수정하면 원저자가 무엇이 바뀌었는지 파악할 수 없고 동의하지 않은 수정이 그대로 들어가 논의의 여지가 사라진다. 수정 후 저장할 때는 버전을 한 단계 올리고(예: `v2.6` → `v2.6.1`) 파일명 맨 뒤에 **본인 이니셜을 추가**한다. 이렇게 하면 누가 수정했는지 분명하고 원본 파일이 보존되며 1저자가 여러 사람의 피드백을 쉽게 통합할 수 있다. 직접 수정 외에 의견을 남길 때는 코멘트를 적극 활용한다. "이 부분 데이터가 정확한가요?", "이 문장을 이렇게 바꾸는 건 어떨까요?", "Figure 2를 여기로 옮기면 어떨까요?"처럼 코멘트는 제안으로, Track Changes는 직접 수정으로 구분해 함께 사용한다.
-
-```
-받은 파일: Manuscript_Main_v2.6.docx
-수정 후: Manuscript_Main_v2.6.1_HJL.docx
-```
-
-### 버전 관리 워크플로우 예시
-
-1저자와 공동저자 여러 명이 원고를 주고받으며 버전을 정리하는 전형적인 순환 절차는 아래 6단계로 진행된다.
-
-1. 학생(1저자)이 초안을 작성한다: `Manuscript_Main_v1.0.docx` → 공동저자에게 공유
-2. 다른 저자가 수정한다: `Manuscript_Main_v1.0.docx` (받음) → Track Changes로 수정 → `Manuscript_Main_v1.0.1_JYA.docx` (저장 후 학생에게 공유)
-3. 학생이 수정사항을 반영한다: `Manuscript_Main_v1.0.1_JYA.docx` (받음) → 수정사항 검토, Accept/Reject, 추가 수정 → `Manuscript_Main_v1.1.docx` (정리 완료, 다시 공동저자에게 공유)
-4. 공동연구자에게도 검토를 요청한다: `Manuscript_Main_v1.1.docx` → 공동연구자 A, B에게 공유
-5. 두 공동연구자가 각각 수정한다: 공동연구자 A는 `Manuscript_Main_v1.1.1_KSM.docx`, 공동연구자 B는 `Manuscript_Main_v1.1.2_LHJ.docx`로 저장한다.
-6. 학생이 모든 피드백을 통합한다: 두 파일을 모두 검토해 수정사항을 반영하고 새 공식 버전 `Manuscript_Main_v1.2.docx`를 생성한다.
-
-이런 순환을 반복하면서 원고가 발전한다.
-
-<iframe src="../assets/animations/ch02-manuscript-version-cycle.html" title="애니메이션 2-1. Dropbox 폴더의 원고 버전 관리와 협업 순환" loading="lazy" style="display:block;width:100%;height:546px;margin:1.5em 0 1em;border:0">
-
-![애니메이션 2-1. Dropbox 폴더의 원고 버전 관리와 협업 순환](../assets/animations/ch02-manuscript-version-cycle.png)
+![애니메이션 2-1. 처음부터 순서대로 읽다가 Methods에서 막히는 선형 읽기를 벗어나 제목과 초록과 Results 소제목 파악, Figure와 AI 설명 정리, Methods 용어 메모 후 통과, 교신저자 3편 연작 연결로 진행하는 4단계 선택 읽기](../assets/animations/ch02-first-paper-reading-passes.png)
 
 </iframe>
 
-공유 Dropbox 폴더 최상위에는 이니셜 없는 공식 최신 원고 하나만 유지한다. 지도교수(JYA)가 Track Changes와 코멘트를 달아 돌려준 `v1.0.1_JYA`를 1저자가 수락하고 정리해 `v1.1`로 올린 뒤 이전 파일은 `old/` 폴더로 옮기며 공동저자 KSM과 LHJ의 병렬 검토본 역시 하나로 통합해 깨끗한 `v1.2`를 만들고 구버전을 모두 `old/`에 보관한다.
+논문을 처음부터 순서대로 읽다가 Methods의 낯선 기술 용어에서 멈추기 쉬운 초보 단계에서는 1단계에서 제목과 초록, Results 소제목만 건너뛰며 전체 줄거리를 잡습니다. 이어 2단계에서 Figure와 Table을 AI의 쉬운 설명과 함께 자기 언어 두세 문장으로 정리하고 3단계에서 Methods는 용어만 메모한 채 통과한 뒤 4단계에서 교신저자의 논문 3편을 시간순으로 이어 읽습니다.
 
 ---
 
-## 완성된 논문 폴더 구조
+## 리뷰 논문 읽기
 
-지금까지 다룬 원고 파일, EndNote 라이브러리 압축본, 그림과 표, 스크립트, 구버전 폴더를 모두 모으면 완성된 논문 폴더는 다음과 같은 형태가 된다.
+학부생이 논문을 처음 읽는다고 하면 흔히들 리뷰 논문부터 읽으라고 권합니다. 저도 그렇게 얘기합니다. 그런데 한 편 읽기도 어려운 학생에게 논문 100편을 요약해 놓은 글을 읽으라고 해 놓고 전부 다 이해하기를 기대하면 좀 양심이 없는 것 같습니다. 여러분이 교수한테 읽어 보라고 받은 리뷰 논문이 있다면 목차부터 펴 놓고 어느 부분이 지금 하고 있는 연구와 가장 밀접한지 물어보시기 바랍니다. 그 부분부터 읽으면 됩니다.
 
-```
-paper_ASD_WGS_2024/
-  │
-  ├── Manuscript_ASD_WGS_Main_v2.1.docx (← 현재 작업 중)
-  ├── Manuscript_ASD_WGS_Methods_v1.2.docx (← 현재 작업 중)
-  ├── Supplementary_Information_v1.0.docx (← 현재 작업 중)
-  ├── References_ASD_WGS.enlx
-  │
-  ├── old/
-  │   ├── Manuscript_ASD_WGS_Main_v1.0.docx
-  │   ├── Manuscript_ASD_WGS_Main_v1.1.docx
-  │   ├── Manuscript_ASD_WGS_Main_v2.0.docx
-  │   └── Manuscript_ASD_WGS_Methods_v1.0.docx
-  │
-  ├── Figures/
-  │   ├── Figure1_v3.pdf (← 현재 최신)
-  │   ├── Figure2_v2.pdf (← 현재 최신)
-  │   ├── Figure3_v1.pdf (← 현재 최신)
-  │   ├── Figure4_v1.pdf (← 현재 최신)
-  │   └── old/
-  │       ├── Figure1_v1.pdf
-  │       ├── Figure1_v2.pdf
-  │       └── Figure2_v1.pdf
-  │
-  ├── Supplementary_Figures/
-  │   ├── FigureS1_v1.pdf (← 현재 최신)
-  │   ├── FigureS2_v2.pdf (← 현재 최신)
-  │   ├── FigureS3_v1.pdf (← 현재 최신)
-  │   └── old/
-  │       └── FigureS2_v1.pdf
-  │
-  ├── Supplementary_Tables/
-  │   ├── TableS1_v1.xlsx (← 현재 최신)
-  │   ├── TableS2_v2.xlsx (← 현재 최신)
-  │   ├── TableS3_v1.xlsx (← 현재 최신)
-  │   └── old/
-  │       └── TableS2_v1.xlsx
-  │
-  └── Scripts/
-      ├── Figure1.R
-      ├── Figure2.R
-      ├── Figure3.R
-      ├── FigureS1.R
-      ├── FigureS2.R
-      ├── TableS1.R
-      ├── TableS2.R
-      └── utils.R
-```
+### 리뷰 논문의 특징
 
-이 구조를 갖추면 어떤 파일이 최신인지 한눈에 알 수 있고 Figure와 Table 개수가 명확하며 공동저자에게 공유하거나 저널에 투고할 때도 번거롭지 않다.
+리뷰 논문(review article, 또는 종설 논문)은 특정 연구 주제나 최신 동향을 종합해 정리한 글로, 한 명 또는 여러 명의 전문가가 수십 편에서 수백 편의 연구 논문을 읽고 분석한 결과물입니다. 리뷰 논문의 **참고문헌(References)**만 살펴봐도 해당 분야의 중요 논문 목록을 얻을 수 있습니다. 특히 Nature Reviews나 Trends in ... 시리즈 같은 리뷰 저널은 각 참고문헌마다 핵심 내용을 한두 줄로 요약해 주어 유용합니다. 우리나라 학회에서 발행하는 Experimental & Molecular Medicine이나 Molecules and Cells 같은 저널에도 좋은 리뷰 논문이 많이 실리므로 함께 찾아보면 도움이 됩니다.
+
+### 섹션 분해와 복수 리뷰 비교
+
+리뷰 논문은 보통 100편에 가까운 연구를 소개하므로 한 번에 통째로 읽으면 부담이 큽니다. 그래서 3~4개 문단으로 이루어진 섹션 하나를 골라 그 안에서 언급된 연구 논문을 하루에 한두 편씩 뽑아 Abstract와 Figures, Tables 중심으로 읽고 본인의 문장으로 정리합니다(그림 2-2(a)). 정리 문장이 완벽하지 않아도 괜찮으며 한글과 영어를 섞어 써도 무방합니다. 매일 조금씩 몇 개월간 꾸준히 쌓아 가면 특정 주제의 연구들이 서로 어떻게 연결되고 어떤 공통점과 차이점을 갖는지 드러납니다. 리뷰 논문에는 저자의 관점과 의도가 반영되므로 같은 주제의 리뷰 논문 2~3편을 골라 비슷한 섹션을 나란히 비교하며 읽습니다(그림 2-2(b)). 각 저자가 어떤 연구를 강조하고 어떤 시각을 취하는지 대조해 보면 같은 저자가 쓴 여러 리뷰에서 구성과 전개가 비슷하게 반복되는 패턴이 보이며 해당 분야의 주요 쟁점이 바로 그 지점에 모여 있습니다. 이런 공통 패턴을 익히다 보면 특정 주제에 대한 나만의 관점이 생기고 여러 리뷰의 장점을 종합하는 눈이 길러집니다. 저 역시 첫 리뷰 논문을 쓸 때 우수한 리뷰 논문 몇 편을 선정해 구조와 주제 배치를 참고하며 초고를 작성했습니다.
+
+![리뷰 논문을 나타낸 책장에서 황색 칸의 책을 꺼내 책상에 펴는 그림과 같은 산줄기를 화판 세 개에 다르게 칠한 그림](../assets/figures/ch02_fig02_one_shelf_three_views.png)
+
+**그림 2-2. 책장 한 칸과 화판 세 개.** (a) 책장은 리뷰 논문 한 편이고 책 한 권은 그 리뷰가 소개한 연구 논문입니다. 황색 칸은 고른 섹션입니다. 여기서 하루에 한두 편을 꺼내 Abstract와 Figure를 읽습니다. 책과 칸의 수는 예입니다. (b) 산줄기는 같은 주제의 연구들이고 화판은 서로 다른 리뷰입니다. 남색 봉우리는 세 리뷰가 함께 다룬 쟁점이고 황색 봉우리는 리뷰마다 다르게 강조한 연구입니다. 산줄기의 모양은 네 곳에서 같습니다.
 
 ---
 
-## 파일 관리와 협업에서 잦은 실수
+## 논문 읽기 습관 형성
 
-내가 읽고 있는 버전은 `v2.1`인데 학생은 지금 `v2.3`을 고치고 있다. 내가 반나절을 들여 고친 문단을 그 학생이 어제 통째로 지웠다고 하면... 가급적 이런 소식은 일찍 알려 주기 바란다.
-
-### 파일 관리 실수
-
-논문 폴더에 테스트 코드, 실패한 분석 결과, 중간 산물을 섞어 넣으면 폴더가 금방 지저분해진다. 작업 과정의 모든 파일은 작업 폴더에 두고 최종 결과물만 논문 폴더로 복사해 두 공간을 엄격히 분리한다. 파일 이름을 `Figure1_final.pdf`, `Figure1_final2.pdf`, `Figure1_final_final.pdf`로 짓는 습관도 피한다. 앞서 설명한 버전 체계(Figure와 Table은 `_v1`, `_v2`, 원고는 `_v1.0`, `_v1.1`)로 관리하며 파일명에 "final"이라는 단어는 절대 쓰지 않는다. 논문에서 "final"은 없다. 항상 수정이 필요하니까.
-
-### 초기 준비 실수
-
-논문을 거의 다 쓰고 나서 Table S1(샘플 메타데이터)을 만들려고 하면 샘플 정보를 다시 정리하거나 분석을 되풀이하게 된다. 논문 작성을 시작하는 첫날 `TableS1_v1.xlsx`를 만들고 처음에는 불완전하더라도 논문을 쓰면서 계속 업데이트한다. 로컬 컴퓨터에만 파일을 저장하면 공동저자에게 파일을 매번 이메일로 보내야 해 버전 관리가 엉망이 되므로 논문 폴더를 만들자마자 드롭박스에 올려 지도교수와 공유한다. 또한 Title부터 References, Methods, Supplementary까지 모든 내용을 한 파일에 쓰면 문서가 지나치게 길어져 편집이 불편하므로 Main manuscript, Methods, Supplementary를 세 개의 분리된 파일로 관리한다.
-
-### 협업 실수
-
-다른 저자가 Track Changes 없이 원고를 직접 고쳐 보내면 1저자가 변경 내역을 알 수 없으므로 협업 초기에 모든 팀원에게 "반드시 Track Changes를 켜고 수정해주세요"라고 미리 안내한다. 여러 저자가 동시에 같은 파일을 받아 수정하면 버전 충돌이 생기므로 한 사람씩 순차적으로 검토하거나 서로 다른 섹션(예: 한 사람은 Introduction, 다른 사람은 Discussion)을 나누어 맡거나 명확히 다른 버전 번호(`v1.0.1_A`, `v1.0.2_B`)를 부여한다. 새 버전을 만들 때는 이미 반영한 코멘트를 과감히 삭제한다(필요하면 "v1.1에서 수정 완료" 같은 메모를 남기고 지운다). 마지막으로 여러 사람이 각자 "최종 버전"이라고 생각하는 파일을 만들지 않도록 "1저자가 공식 버전을 관리하고 이니셜 없는 파일만 공식 버전으로 인정한다"는 규칙을 처음부터 공유한다.
+논문 읽기를 습관으로 굳히려면 먼저 전문 용어 단어장을 만들어 생소한 용어를 만날 때마다 정의와 맥락을 함께 기록합니다. Nature Reviews 같은 저널이 Box 형태로 제공하는 용어 설명도 단어장을 채우는 데 유용합니다. 하루 30분씩 6개월 동안 꾸준히 읽으면 실력이 눈에 띄게 향상됩니다. 초반에는 막막하고 고단하지만 반년 가까이 계속하면 흩어져 있던 개념들이 서로 연결되기 시작하며 읽는 재미가 붙습니다. 한 번에 이해되지 않는 어려운 논문은 덮어 두었다가 다음 날부터 며칠에 걸쳐 반복해 들여다봅니다. 같은 문장과 그림을 여러 날에 걸쳐 다시 보면 어느 순간 막혀 있던 맥락이 풀립니다. 초보자가 흔히 빠지는 함정은 첫 읽기에서 모든 내용을 100% 이해하려는 태도입니다. 처음에는 대략적인 구성을 파악하는 수준으로 충분하며 비슷한 논문을 더 읽고 경험이 쌓일수록 이해의 깊이도 자연스럽게 따라옵니다.
 
 ---
 
-## 학생들이 자주 묻는 질문
+## 실전 연습과 중급 단계 확장
 
-논문은커녕 분석도 채 시작하지 않은 학생에게 논문 폴더부터 만들라고 하니 이런 질문이 나올 법도 하다. "교수님, 저도 지금 만들어야 하나요?"
+초보자라면 표 2-1의 4주 실천 계획에 따라 단계적으로 논문 읽기를 연습합니다. 매주 분량을 무리하지 않게 조절하면서 리뷰 논문에서 출발해 원저 논문 요약, 교신저자 추적, 두 논문 비교로 범위를 넓힙니다.
 
-### 논문 폴더 생성 시점
+**표 2-1. 초보자를 위한 4주 논문 읽기 실천 계획.**
 
-지금 당장! **논문 폴더는 분석을 시작할 때 함께 만든다.** 많은 학생이 분석이 다 끝나면 논문 폴더를 만들려고 미루지만 분석하면서 동시에 정리하면 훨씬 효율적이다. 좋은 결과가 나올 때마다 바로 논문 폴더에 정리하면 나중에 "어떤 결과가 어디 있더라?" 하고 헤매지 않는다. Supplementary Table S1(샘플 메타데이터)을 초반부터 채워 갈 수 있고 실험이나 분석을 하자마자 Methods를 적어 두면 6개월 뒤에 "이 분석을 어떻게 했더라?" 하고 기억을 더듬지 않아도 된다. 논문 폴더가 미리 준비되어 있고 Table S1과 Methods가 어느 정도 쌓여 있으면 본격적으로 논문을 쓸 때 심리적 부담이 크게 줄어든다.
+| 주차 | 목표 | 구체적 실천 방법 |
+|---|---|---|
+| 1주차 | 리뷰 논문 한 편 선택 | 관심 있는 주제의 최신 리뷰 논문을 골라 하루 30분씩 한 섹션씩 읽으며 전체 구성을 파악합니다. |
+| 2주차 | 연구 논문 3편 읽기 | 리뷰 논문에서 언급된 연구 논문 3편을 골라 Abstract와 Figure 중심으로 읽고 각 Figure를 2~3문장으로 요약합니다. |
+| 3주차 | 같은 저자의 논문 추적 | 흥미로운 연구 논문의 교신저자를 찾아 다른 논문 2~3편을 추가로 읽고 연구가 발전한 과정을 시간순으로 정리합니다. |
+| 4주차 | 연구 논문 2편 비교 | 같은 주제의 연구 논문 2편을 골라 접근법, 결과, 결론의 공통점과 차이점을 정리합니다. |
 
-### 타겟 저널 결정 시점
-
-타겟 저널은 연구를 시작할 때 지도교수와 먼저 논의하고 Figure가 2개 정도 준비되어 지도교수가 "이제 논문을 쓸 때가 되었다"라고 할 시점에 대략 정한다. 타겟 저널이 정해지면 그 저널의 Author Guidelines를 확인해 Figure 개수 제한, 단어 수 제한, 포맷 요구사항 등을 미리 파악할 수 있다.
-
-### 논문 전체 분량 기준
-
-분량은 투고할 저널의 가이드라인을 확인해 맞춘다. 다만 처음부터 "3,000단어 안에 써야 해"라고 생각하면 글쓰기가 위축되므로 우선 하고 싶은 말을 다 쓰고 이후에 문장을 교정하고 재배치하면서 분량을 조절한다.
-
-### Figure와 본문 작성 순서
-
-일반적으로는 Figure를 먼저 작성하고 본문을 쓴다. Figure가 있으면 Results를 쓸 때 "이 Figure는 이런 것을 보여준다"라고 구체적으로 설명할 수 있다. 반대로 본문을 먼저 스토리처럼 작성하고 그 전개에 맞춰 결과를 배치하면서 Figure를 그린 뒤 본문의 내용을 정확하게 다듬는 방법도 가능하다. 본인에게 맞는 방식을 연습해보자.
-
-### Illustrator 활용과 Figure 편집 도구
-
-우리 연구실은 일러스트레이터로 Figure를 작업하며 일러스트레이터 작업 능력은 필수다. R이나 Python으로 그래프를 그린 뒤 일러스트레이터에서 레이아웃을 조정하고 레이블을 추가하는 방식으로 작업한다. 처음에는 어렵게 느껴지지만 몇 번 연습하면 금방 익숙해진다.
-
-### Main Figure와 Supplementary Figure 구분 기준
-
-처음에는 Main Figure를 염두에 두고 Figure를 준비한다. 그렇게 그리다 보면 스토리 전개상 우선순위가 높은 Figure들이 선별된다. 그렇게 주전과 후보 선수를 선별해 가며 논문의 핵심 메시지를 전달하는 데 꼭 필요한 Figure는 Main Figure로, 추가 검증이나 세부 사항을 보여주는 Figure는 Supplementary Figure로 분류한다(그림 2-3).
-
-![축구장에 Main Figure 다섯 개가 서 있고 경기장 밖 벤치에 Supplementary Figure 여섯 개가 앉아 있는 그림](../assets/figures/ch02_fig03_starters_and_bench.png)
-
-**그림 2-3. 주전과 후보로 나눈 Figure.** 경기장의 그래프 다섯 개는 핵심 메시지를 전하는 Main Figure이고 벤치의 여섯 개는 추가 검증이나 세부 사항을 보여주는 Supplementary Figure다. 그래프의 수와 모양은 예다.
+4주 연습을 거쳐 논문 읽기가 어느 정도 익숙해지면 읽기 범위를 본문 전체로 넓힙니다(그림 2-1(b)). Introduction을 자세히 읽으며 논리 전개와 문단 구성을 분석하고 Methods의 세부 조건을 여러 논문과 비교하며 Discussion에서 저자의 해석과 한계점을 비판적으로 평가해 본인만의 견해를 세웁니다. 처음에는 외국어를 배우는 것처럼 낯설지만 매일 30분씩 6개월 동안 꾸준히 읽고 남의 문장을 베끼지 않은 채 본인의 언어로 정리하면 비판적 분석력과 연구 질문을 세우는 힘이 길러집니다. 논문 읽기 전략을 다룬 추가 영상 자료는 [영상 자료 1](https://youtu.be/joY4CdU1TMA), [영상 자료 2](https://youtu.be/KlIo6B14cNE), [영상 자료 3](https://youtu.be/cllP0GIqxaE)에서 확인할 수 있습니다.

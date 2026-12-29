@@ -6,11 +6,11 @@
 <title>QC와 정렬 필터를 거치며 완성되는 재현 가능한 Methods 기록</title>
 </head>
 <body>
-<noscript><img src="ch06-methods-qc-filter-log.png" alt="WGS와 RNA-seq 시료 카드가 QC와 정렬 필터 관문을 지나며 제외 기록과 정확한 임계값, 소프트웨어 버전이 Methods 문서에 기록되어 재현 가능한 원고가 완성된 모습" style="width:100%"></noscript>
+<noscript><img src="ch08-methods-qc-filter-log.png" alt="WGS와 RNA-seq 시료 카드가 QC와 정렬 필터 관문을 지나며 제외 기록과 정확한 임계값, 소프트웨어 버전이 Methods 문서에 기록되어 재현 가능한 원고가 완성된 모습" style="width:100%"></noscript>
 <script src="player.js"></script>
 <script>
 /*
- * 6장. WGS/RNA-seq 시료 카드 QC·정렬 필터 통과 -> 제외 기록 & 정확한 파라미터 실시간 Methods 기록.
+ * 8장. WGS/RNA-seq 시료 카드 QC·정렬 필터 통과 -> 제외 기록 & 정확한 파라미터 실시간 Methods 기록.
  *
  * 원시 WGS와 RNA-seq 시료 카드(커버리지/RIN 막대 포함)가 1차 QC 관문(coverage >=20x, FREEMIX <=0.05,
  * RIN >=6.0, mapping >=80%)을 통과하며 기준 미달 카드는 제외 트레이로 떨어진다. 통과한 시료
@@ -40,7 +40,7 @@
   const T_CMP = 23.2   // 모호한 기록(재현 불가) vs 완성 Methods(재현 가능) 대비
   const END = 31.5
 
-  // 6장의 구체적 시료 카드 (WGS 3장 중 1장 제외, RNA 3장 중 1장 제외)
+  // 구체적 시료 카드 6장 (WGS 3장 중 1장 제외, RNA 3장 중 1장 제외)
   const SAMPLES = [
     { id: 'WGS-1', kind: 'WGS', metric: '32×', val: 0.85, pass: true, at: T_QC + 0.0 },
     { id: 'WGS-2', kind: 'WGS', metric: '14×', val: 0.34, pass: false, at: T_QC + 1.0, reason: '<20×' },

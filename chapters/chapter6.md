@@ -1,145 +1,290 @@
-# 6장. Methods 작성의 기본 구조
+# 6장. Results의 구조 설계
 
-Methods 섹션은 논문에서 가장 '기계적'으로 쓸 수 있는 부분이다. 여러분이 실제로 수행한 실험과 분석 절차를 정확하고 빠짐없이 기록하는 공간이므로 처음 논문을 쓰는 학생들에게는 Methods부터 쓰라고 권한다. 다른 논문에서 비슷한 분석 방법을 찾아 문장 구조를 참고하고 여러분의 연구에 맞게 숫자와 파라미터만 바꾸면 되니, 일종의 튜토리얼 단계라고 생각하면 된다. 다만 Methods가 부실하면 독자가 결과를 재현할 수 없고 reviewer가 분석의 타당성을 검증할 수 없어 논문 전체의 신뢰도가 무너진다. 연구 설계와 시료 생산, QC, 정렬과 variant calling, 통계 모델링, 기능 분석, 코드와 데이터 가용성까지 일곱 단계의 필수 항목을 빠짐없이 기록해 두어야 재현 가능한 Methods가 완성된다.
-
----
-
-## 연구 설계와 환자 모집
-
-Methods의 첫 절은 연구 목적, 코호트 구성, 윤리 승인으로 시작한다. IRB 승인 번호와 날짜, 동의서 취득 방식은 연구의 윤리적 정당성을 뒷받침하는 필수 요소이므로 빠뜨리지 않는다. 이어서 **포함, 제외 기준**을 구체적으로 적는다. "자폐 스펙트럼 장애 환자를 모집했다"고만 적으면 재현이 어렵고 사용한 진단 기준, 연령 범위, 다른 공존 질환의 포함과 제외 여부를 구체적으로 밝혀야 한다. 분석에 직접 쓰는 **임상 변수 정의**(나이, 성별, 진단, 병기, 인지 평가 점수 등)는 임상팀으로부터 미리 표준화된 형태로 정리해 두면 나중에 "이 환자 병기가 뭐였지?" 하고 찾아 헤매는 일을 막을 수 있다.
-
-```
-This study included 512 individuals diagnosed with autism spectrum disorder and
-325 unaffected controls recruited under IRB approval (protocol #2020-0567).
-Written informed consent was obtained from all participants or legal guardians.
-Clinical characteristics such as age, sex, diagnostic category, and cognitive
-assessment scores were obtained from medical records (Table S1).
-```
-
-이 예시에는 샘플 수(512 cases, 325 controls), IRB 번호(#2020-0567), 동의서 취득 방식(written informed consent), 수집한 임상 변수(age, sex, diagnostic category, cognitive scores), 출처(medical records), 상세 부록(Table S1)이 빠짐없이 들어가 있다.
+많은 학생이 Results 섹션을 쓸 때 첫 번째 분석 결과부터 순서대로 적기 시작합니다. 그러나 좋은 Results는 전체 뼈대를 먼저 설계한 뒤 문장을 채워 넣는 방식으로 씁니다. 각 subsection의 순서를 논문 전체의 주제에 맞추어 배열하고 문단과 용어, 그림 번호가 한 흐름으로 맞물리게 잡아야 독자가 분석의 맥락을 놓치지 않습니다.
 
 ---
 
-## 시료 수집과 데이터 생산
+## Results의 역할과 데이터 중심 원칙
 
-대부분의 오믹스 연구에서는 혈액, 조직, 세포 같은 생물학적 시료로부터 DNA, RNA, 단백질을 추출한다. 이 절에서는 **데이터 종류, 생산 기관, 품질 지표**를 중심으로 간결하게 쓴다. 시료 채취 방법은 어떤 튜브(EDTA, heparin)에 담아 어떤 온도(−80°C, −20°C)에서 보관했는지 정도로 요약한다. 데이터 생산 절차에는 시퀀싱 플랫폼(Illumina NovaSeq, PacBio 등), read 길이(2×150 bp, 2×100 bp), 평균 커버리지(30×, 50×), 사용한 키트의 회사명과 제품명을 적는다. 여기에 Q30(quality score 30 이상인 read의 비율), read depth, mapping rate 같은 기본 품질 지표를 함께 보고한다.
+랩미팅에서 "그래서 몇 개 나왔어요?"라고 물어봤다고 합시다. 학생이 슬라이드를 서너 장 거슬러 올라가 어떤 데이터로 무슨 분석을 했는지 다시 설명합니다. 저는 그 분석을 왜 했는지도 알고 어떻게 했는지도 압니다. 지난주에 제가 해 보라고 했기 때문입니다. 몇 개 나왔는지 궁금할 뿐입니다. 논문을 읽는 사람은 지난주 우리 랩미팅에 오지 않았으니 저보다는 설명을 좀 더 해 주어야 합니다. 그래도 몇 개 나왔는지는 써 줘야 하지 않겠습니까?
 
-```
-Peripheral blood samples were collected in EDTA tubes and stored at −80°C.
-Genomic DNA was extracted using QIAamp DNA Mini Kit (QIAGEN) and sequenced on
-Illumina NovaSeq 6000 (2×150 bp). Mean coverage was 30× with Q30 ≥ 85%.
-```
+### Results, Methods, Discussion의 역할 구분
 
-실험 노트처럼 "DNA를 추출하고 농도를 측정하고 희석하고..."를 모두 적지 않고 핵심 장비와 품질 지표를 압축해 몇 문장으로 정리한다.
+Results를 쓰기 전에 Results, Methods, Discussion의 경계를 분명히 나눕니다. 표 6-1처럼 세 섹션은 각기 다른 질문에 답하며 Results는 오직 무엇을 발견했는지에 집중합니다.
 
----
+**표 6-1. Methods, Results, Discussion의 역할과 서술 예시.**
 
-## 데이터 품질관리(QC)
-
-QC가 부실하면 그 뒤의 모든 분석이 무의미해지므로 오믹스 논문에서는 데이터 생성 직후 수행한 QC를 별도의 절로 다룬다. 데이터 유형별로 점검하는 주요 QC 항목을 표 6-1에 정리했다.
-
-**표 6-1. 오믹스 데이터 유형별 주요 품질관리(QC) 점검 항목.**
-
-| 구분 | 주요 QC 항목 | 확인 내용 |
+| 섹션 | 핵심 질문 | 서술 예시 |
 |---|---|---|
-| WGS/WES QC | Contamination (FREEMIX), Call rate, Depth, Duplicates, Sex concordance | 시료 오염도, genotype 결정 비율, 평균 커버리지, 중복 read 비율, 유전적 성별과 보고 성별 일치 여부 |
-| RNA-seq QC | RIN, Mapping rate, %rRNA, Gene detection 수 | RNA Integrity Number, 참조 유전체 정렬 비율, ribosomal RNA 오염도, 발현 검출 유전자 수 |
-| 샘플 수준 QC | Ancestry, Kinship, Phenotype consistency | PCA 기반 유전적 ancestry 확인, 예상치 못한 혈연 관계 제거, 임상 데이터와 유전 데이터 일치 여부 |
+| Methods | 어떻게 했습니까? | We performed NMF clustering using proteomic, phosphoproteomic, and acetylproteomic data |
+| Results | 무엇을 발견했습니까? | We identified five multiomics subtypes characterized by distinct molecular pathways |
+| Discussion | 무엇을 의미합니까? | These subtypes have important implications for personalized treatment strategies |
 
-본문에는 "품질이 낮은 샘플을 제거했다"고만 쓰지 않고 **QC 기준과 제외된 샘플 수**를 숫자로 적는다.
+한국인 NSCLC 환자의 proteogenomics 연구 논문([Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4))을 가지고 Results에 들어갈 문장을 만들어 봅시다. 분석 방법을 설명하는 데 그치면 이렇게 됩니다.
 
 ```
-Samples with mean coverage <20× or contamination (FREEMIX) >0.05 were excluded.
-RNA libraries with RIN <6.0 or mapping rate <80% were also removed. After QC,
-174 WGS and 169 RNA-seq samples remained for downstream analysis.
+To establish comprehensive multiomics subtypes, we integrated proteomic,
+phosphoproteomic, and acetylproteomic data and conducted non-negative matrix
+factorization (NMF) clustering to identify multiomics subtypes.
 ```
 
-이 문단은 WGS 기준(coverage <20×, FREEMIX >0.05), RNA-seq 기준(RIN <6.0, mapping rate <80%), QC 통과 후 남은 샘플 수(174 WGS, 169 RNA-seq)를 구체적으로 보여 준다.
+이 문장은 대부분 Methods에 들어가야 할 내용입니다. "To establish", "we integrated", "we conducted" 같은 표현은 모두 분석 과정을 설명합니다. 반면 올바른 Results 문장은 발견 자체에 집중하고 분석 절차는 Methods에 맡깁니다.
 
-<iframe src="../assets/animations/ch06-methods-qc-filter-log.html" title="애니메이션 6-1. QC와 정렬 필터 통과 과정의 실시간 Methods 기록" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+```
+We identified five multiomics subtypes: metabolic (Subtype 1), alveolar-like
+(Subtype 2), proliferative (Subtype 3), hypoxic (Subtype 4), and immunogenic
+(Subtype 5), characterized based on genetic mutations, clinical phenotypes,
+and molecular pathways.
+```
 
-![애니메이션 6-1. QC와 정렬 필터 통과 과정의 실시간 Methods 기록](../assets/animations/ch06-methods-qc-filter-log.png)
+실제 학생들의 초고에도 이 경계가 무너진 경우가 많아 다음과 같은 코멘트를 자주 남깁니다.
+
+> "이런 내용은 쓰지 않아도 되고요. 서브타입을 정의한 기준은 Methods에 넣으면 됩니다."
+
+> "바로 이전 문장들도 많이 Methods 같아요 ~ 수정을 해주세요. NMF clustering을 어떻게 수행했는지가 아니라, 무엇을 발견했는지를 써야 합니다."
+
+> "사용했던 multiomics 데이터를 Table S1으로 정리하기. 현재 산발적으로 언급했는데, 이걸 통합해서 넣으면 좋겠습니다. 그리고 Method에도 데이터 생성 과정을 기술해주세요."
+
+### 발견 동사와 과정 동사의 선택
+
+분석 도구의 사용법, parameter 설정, input과 output 형식은 모두 Methods 섹션에 적습니다. Results에서는 발견을 직접 드러내는 동사를 쓰고 수행 과정을 뜻하는 동사는 Methods로 분리합니다.
+
+Results에서 발견을 서술할 때 쓰는 동사:
+- 결과 제시: showed, demonstrated, revealed
+- 관찰과 규명: observed, identified, found
+- 구성과 포함: consisted of, comprised, included
+- 차이와 변화: differed, increased, decreased
+
+Methods에서 과정을 서술할 때 쓰는 동사:
+- 분석 수행: performed, conducted, analyzed
+- 구축과 개발: established, constructed, developed
+- 최적화와 검증: optimized, benchmarked, validated
+- 수집과 전처리: collected, generated, processed
+
+---
+
+## Results 섹션 구성과 연결
+
+We next asked whether로 시작하는 문장을 저는 좋아합니다. 앞의 결과를 보고 궁금해진 게 있어서 후속 분석을 했다는 얘기입니다. 그런데 한참을 읽고 나서도 그 질문에 대한 답이 없고 또 We next asked whether가 나옵니다. 앞에서 물어본 건 어떻게 됐습니까? 학생에게 Results를 질문으로 끝내지 말고 예측한 결과가 어땠는지 수치와 함께 적어 달라고 코멘트를 남긴 적이 있습니다. 여러분이 쓴 Results에서 asked를 한번 검색해 봅시다. 어느 문장까지 읽어야 답이 나옵니까?
+
+### 발견을 담은 섹션 제목
+
+각 subsection 제목이 분석 이름만 나열하면 독자의 관심을 끌기 어렵습니다. "Subtype identification", "Immune cell analysis", "Survival analysis" 같은 평범한 제목을 넘겨 읽다 보면 무엇을 찾은 연구인지 제목만으로는 알 수 없습니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서는 각 절의 제목 자체에 핵심 발견을 담았습니다.
+
+- "A NSCLC subtype associated with poor prognosis and frequent metastasis"
+- "Proteogenomic features underlying whole-genome doubling in NSCLC subtypes"
+- "Multiomics profiling of neoantigens and immune clusters"
+
+좋은 섹션 제목에는 세 가지 특징이 있습니다. 첫째, "A NSCLC subtype associated with poor prognosis"처럼 대상과 특징을 구체적으로 밝힙니다. 둘째, 분석에서 밝혀낸 실제 발견을 제목에 담습니다. 셋째, "A affects B"나 "A underlying B" 형태로 생물학적 연관성을 보여 주어 제목만 읽어도 무엇을 발견했는지 파악할 수 있게 만듭니다.
+
+### 논문 제목과 각 섹션의 일관성
+
+각 섹션은 논문의 중심 주제 아래 자연스럽게 이어져야 독자가 "왜 갑자기 이 이야기?"라는 의문을 품지 않습니다. 초고에서 흐름이 끊긴 학생에게 다음과 같은 코멘트를 남긴 적이 있습니다.
+
+> "여기도 마찬가지인데, 논문의 제목도 'NSCLC subtypes'이고, 첫 섹션도 'Identification of subtypes'로 시작했는데요. 갑자기 2번째, 3번째 섹션에서 뜬금없이 일반적인 immune cell 분석을 이야기합니다. 심지어 이 내용은 이미 다른 연구들에서 다 나온 이야기들이고요. 우리가 논문을 투고하면, 에디터가 2번째 혹은 3번째 페이지까지 보고 '이 연구 이미 다 한거네. 왜 또 해?'라고 할거고, 바로 리젝될겁니다. 다른게 없어요. 저라면, 2,3번을 합치고 바로 'Subtype-specific immune landscape'라는 주제로 두번째 섹션을 시작합니다. 그래야 1번째에서 웅장하게 시작한 Subtypes 이야기가 이어지죠."
+
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4) 논문의 제목은 "Proteogenomic analysis reveals non-small cell lung cancer **subtypes** predicting chromosome instability, and tumor microenvironment"입니다. 이에 맞추어 Results의 여섯 개 절도 모두 "subtypes"라는 중심 주제를 일관되게 유지합니다. 첫 절에서 다섯 개 서브타입을 소개하고 이후 절들이 각 서브타입의 특성을 예후, 세포 구성, WGD, 면역 환경의 관점에서 차례로 풀어냅니다.
+
+1. Identification of **subtypes** in NSCLC patients by multiomics
+2. A NSCLC **subtype** associated with poor prognosis and frequent metastasis
+3. Cellular landscape of the five **subtypes** of NSCLC
+4. Proteogenomic features underlying whole-genome doubling in NSCLC **subtypes**
+5. Heterogeneous immune landscapes in NSCLC
+6. Multiomics profiling of neoantigens and immune clusters
+
+### 섹션의 첫 문장과 독자 시선의 흐름 점검
+
+각 섹션의 첫 문장은 지금 이 분석이 왜 필요한지를 밝히며 앞 절과 뒤 절을 이어 줍니다. 섹션 간 연결이 끊어진 원고에는 다음과 같은 피드백을 남겼습니다.
+
+> "각 섹션명을 적었는데, 이 섹션들을 이어서 읽으면 전혀 내용이 이어지지 않습니다. 첫번째 섹션은 'NSCLC multiomics subtypes'라고 했는데요. 그러고 바로 뒷 섹션은 'Kinase activity in cancer'라고 되었어요. Kinase가 암에서 중요하다는걸 모르는 사람이 있나요? 전혀 연결이 안 돼요. 우리가 발견한 subtypes와 kinase의 관계를 설명해야죠. 저만 이해를 못하는건지요?"
+
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 섹션 2와 섹션 3 첫 문장은 앞선 발견을 어떻게 다음 분석으로 잇는지 잘 보여 줍니다.
+
+섹션 2의 첫 문장:
+```
+To replicate our subtype classification, we utilized multiomics or proteomics
+data from 462 patients with NSCLC obtained from previous studies.
+```
+
+섹션 3의 첫 문장:
+```
+Exploring the tumor microenvironment is crucial for understanding the mechanisms
+underlying cancer progression and for developing effective therapeutic strategies
+to target not only cancer cells but also the surrounding microenvironment.
+```
+
+두 번째 절은 첫 번째 절에서 규명한 다섯 개 서브타입을 외부 462명 코호트에서 재현하겠다고 명확히 밝히며 시작합니다. 세 번째 절은 종양 미세환경을 보아야 하는 생물학적 이유를 제시하며 세포 구성 분석으로 넘어갑니다. 논문을 다 쓴 뒤에는 각 섹션의 제목만 순서대로 뽑아 독자의 시선으로 읽어 봅니다. "1. Multiomics subtype identification → 2. Kinase activity analysis → 3. Cell type analysis → 4. Survival analysis"처럼 나열하면 독자는 1절에서 서브타입을 이야기하다가 왜 갑자기 kinase로 넘어갔는지 이해하지 못합니다. 반면 그림 6-1처럼 [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 여섯 개 절을 나란히 놓고 보면 1절의 다섯 개 서브타입 소개에서 2절의 불량 예후 서브타입 집중 분석, 3절의 세포 특성, 4절의 증식성 서브타입 WGD 특징, 5~6절의 면역 환경과 신항원 분석까지 한 줄기로 이어지면서 각 절이 Fig. 1부터 Fig. 6까지 순서대로 대응합니다.
+
+![종양 한 무리에서 나온 다섯 가닥이 Results 여섯 절을 끝까지 지나는 구성과 첫 절 뒤에서 가닥이 끊기는 구성을 비교한 그림](../assets/figures/ch06_fig01_five_strands.png)
+
+**그림 6-1. 여섯 절을 지나는 다섯 유형.** (a) [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 Results입니다. 왼쪽의 점은 환자의 종양이고 색은 1절에서 나눈 Subtype 1~5입니다. 다섯 가닥이 6절까지 이어지며 절마다 Figure 하나가 대응합니다. 산호색 Subtype 4는 2절에서 굵어집니다. 이 절은 예후가 나쁜 유형을 집중해서 다룹니다. 위쪽 그림은 분석의 종류를 나타낸 약도입니다. (b) 1절의 다섯 유형이 다음 분석에 나오지 않는 예입니다. 회색 그래프는 유형과 관계없는 일반적인 분석입니다.
+
+---
+
+## 문단 구성의 원칙
+
+한 문장에는 한 가지 얘기만 쓰라고 하고 한 문단에도 한 가지 얘기만 쓰라고 합니다. 그러면 한 문장 쓰고 엔터 치고 또 한 문장 쓰고 엔터 치면 되겠구나 싶습니다. 실은 그 한 가지 얘기를 하기 위해 문장이 몇 개 더 필요합니다. 특정 그룹에서만 관찰한 현상을 기술했다고 합시다. 다른 그룹과 차이가 얼마나 났는지, 다른 데이터에서도 같은 결과가 나왔는지 묻게 됩니다. 이 질문들에 답하다 보면 제법 긴 문단이 하나 나옵니다.
+
+### 한 문단 한 아이디어 원칙
+
+너무 짧은 문단은 대부분 앞뒤 문단과 합칠 수 있습니다. 실제 학생 초고에서도 문단이 잘게 쪼개져 있어 다음과 같이 되물은 적이 있습니다.
+
+> "한가지 궁금한게 (manuscript 전반적으로), 문단이 짧은데요. 여기도 문장 2개가 한 문단이라... 특별한 이유가 있을지?"
+
+논문의 Results에서 1~2문장으로 끝나는 문단은 논지가 끊어지기 쉽고 보통 하나의 발견이나 개념을 완결되게 설명하려면 3~6문장이 필요합니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 두 인접 문단을 보면 각 문단이 하나의 완결된 발견을 담고 있습니다. 첫 번째 문단은 Subtype 4의 전반적인 인산화 특징과 kinase 활성을, 두 번째 문단은 특정 마커인 SLK(S347)에 대한 상세 분석과 외부 CPTAC 검증을 다룹니다.
+
+```
+[문단 1: Subtype 4의 인산화 특징 - 6문장]
+To examine the molecular characteristics of Subtype 4, we extracted distinct
+features (proteins, phosphorylation, or acetylation) of the subtypes in our
+NMF clustering analysis. We found that the majority of NMF features present
+in Subtype 4 were phosphorylated sites (96%, 178/186), indicating that
+phospho-kinase interactions are a major signature. Therefore, we investigated
+the kinase activity of this subtype using phosphoproteomic data. We found
+significant enrichment of two kinases, CSNK2A1 (FDR = 2.3 × 10−7) and GSK3B
+(FDR = 1.9 × 10−2), which are known to phosphorylate various proteins in
+the PI3K-AKT signaling pathway, in Subtype 4 compared to other subtypes.
+Upon evaluating the relationship between the activity and expression levels
+of significant kinases (P < 0.05), we observed a moderate correlation.
+Survival analysis based on feature expression showed that most of the
+unfavorable prognostic factors were phosphorylated sites differentially
+expressed in Subtype 4 (91%, 104/114).
+
+[문단 2: SLK 인산화와 예후 - 5문장]
+Notably, STE20-like serine/threonine-protein kinase at serine 347 (SLK (S347)),
+a protein phosphorylated by CSNK2A1, was significantly upregulated in Subtype 4
+(adjusted P = 8.0 × 10−3) and associated with unfavorable prognostic features
+(P = 3.0 × 10−6). In the combined CPTAC dataset, we also found increased
+phosphorylation of SLK (S347) in Subtype 4 and poor survival outcomes. SLK
+mediates apoptosis downstream of the ErbB2 and PI3K pathways and is activated
+in a CSNK2A1-dependent manner. Recent studies have reported that high SLK
+expression is associated with reduced overall survival in HER2-positive patients
+and in glioma. Collectively, these results suggest that SLK participates in
+tumor progression and could be a key marker specific to Subtype 4.
+```
+
+### Topic Sentence로 여는 문단 구조
+
+각 문단의 첫 문장(topic sentence)에 그 문단의 핵심을 담아 두면 독자는 첫 문장만 훑고도 절 전체의 전개 순서를 파악할 수 있습니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 "A NSCLC subtype associated with poor prognosis" 절에서 각 문단의 첫 문장만 뽑아 보면 Subtype 4의 분자적 특징 → SLK 마커 → LRRFIP1 마커 → HIF-1 및 PI3K-AKT 신호전달 경로 → 생존율 평가로 분석이 단계적으로 진행되었음이 한눈에 드러납니다.
+
+```
+Paragraph 1: To examine the molecular characteristics of Subtype 4, we extracted distinct features...
+Paragraph 2: Notably, STE20-like serine/threonine-protein kinase at serine 347 (SLK (S347))...
+Paragraph 3: Furthermore, Subtype 4 showed a significant upregulation of leucine-rich repeat...
+Paragraph 4: Subtype 4 included numerous prognostic features in the HIF-1 and PI3K-AKT signaling pathways...
+Paragraph 5: We evaluated the clinical significance of Subtype 4 according to the survival rates...
+```
+
+<iframe src="../assets/animations/ch06-results-separation-sync.html" title="애니메이션 6-1. Results 과정 문장 분리, 문단 재배치와 Figure 번호 동기화" loading="lazy" style="display:block;width:100%;height:569px;margin:1.5em 0 1em;border:0">
+
+![애니메이션 6-1. Results 과정 문장 분리, 문단 재배치와 Figure 번호 동기화](../assets/animations/ch06-results-separation-sync.png)
 
 </iframe>
 
-WGS와 RNA-seq 시료 카드가 1차 QC 관문과 2차 정렬 및 variant calling 필터를 지날 때 기준 미달 시료는 제외 트레이로 떨어지고 정확한 임계값과 통과 시료 수(`174 WGS`, `169 RNA-seq`), `GRCh38`, 소프트웨어 버전, `Nextflow`와 `Zenodo`, `dbGaP` 정보가 `Methods` 문서에 실시간으로 기록된다. 모호한 한 줄 기록은 재현할 수 없지만 기준과 버전을 남긴 `Methods`는 누구나 동일하게 재현할 수 있다.
+분석 순서대로 섞여 적은 초안에서는 먼저 `performed`와 `processed` 같은 과정 서술을 `Methods` 시트로 분리해 `Results`에 발견만 남깁니다. 이어 각 문단의 첫 문장(Topic Sentence)을 차례로 훑어 논리 도약을 잡아내고 서브타입 중심 순서로 문단 카드를 재배치하면 연결된 Figure 카드와 본문 인용 번호도 `Fig. 1`부터 `Fig. 4`까지 1:1로 함께 정렬됩니다.
 
 ---
 
-## 데이터 처리와 정렬
+## 용어 사용의 정확성과 일관성
 
-이 절은 정렬, variant calling, 정제의 전 과정을 기록하는 부분으로, 오믹스 분석을 해 본 사람이라면 익숙한 파이프라인이다. 버전에 따라 좌표와 유전자 주석이 달라지므로 먼저 **reference genome과 annotation 버전**(GRCh37인지 GRCh38인지, GENCODE v38인지 v105인지)을 밝힌다. 이어서 **사용한 알고리즘과 소프트웨어 버전**(BWA-MEM v0.7.17, GATK v4.2.0 등)을 빠짐없이 적고 MAF(minor allele frequency), call rate, Hardy-Weinberg equilibrium p-value 같은 **변이, 유전자 단위의 필터 기준**을 포함한다. GATK Best Practices나 nf-core 파이프라인 문서의 공통 문장을 참고해 본인 분석에 맞게 수정하는 관행은 표준 절차를 표준 방식으로 적는 일이므로 표절에 해당하지 않는다.
+영어로 글을 쓸 때 같은 단어를 반복하지 말라고 배운 학생들이 있습니다. 같은 문장에서 같은 단어가 두 번 나오면 신경이 쓰이니 두 번째 단어를 비슷한 뜻의 단어로 바꿔 놓습니다. 그래서 첫 문장에 sample이라고 썼다가 두 번째 문장에 patient라고 썼다고 합시다. 환자 한 명에게서 암 조직과 정상 조직을 하나씩 얻었으면 sample은 두 개고 patient는 한 명입니다(그림 6-2). 동의어 사전을 아무리 뒤져 봐야 이 둘이 같아지지는 않습니다.
+
+![환자 한 명의 폐에서 암 조직과 정상 조직을 하나씩 얻어 튜브 두 개에 나눠 담는 그림](../assets/figures/ch06_fig02_sample_or_patient.png)
+
+**그림 6-2. 환자 한 명에게서 얻은 시료 두 개.** 폐의 산호색 부위에서 암 조직을, 흰 원 부위에서 정상 조직을 하나씩 얻었습니다. 이때 patient는 1명이고 sample은 2개입니다. 폐는 예로 골랐습니다.
+
+### 유사 개념의 명확한 구분
+
+비슷해 보이는 용어라도 과학적 의미가 다르면 엄격하게 구분해서 씁니다. 학생 원고에서 오믹스 계층과 분석 범위가 뒤섞여 있을 때 다음과 같은 코멘트를 남겼습니다.
+
+> "이건 불필요한 설명이에요. 단순하게 proteomics를 보겠다는게 아니라 마치 phosphoproteomics만 보겠다는 의도 같구요. 그러면 이 섹션의 첫 부분에는 왜 phosphoproteomics가 중요한지 설명이 나와야하는거죠."
+
+> "그리고 나서 global proteome을 보고, 마지막으로 acetylome을 보겠다고 하고, PTM 분석을 들어가면 됩니다. 각각의 역할이 다르니까요."
+
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서도 헷갈리기 쉬운 종양 면역 개념을 분명히 구별합니다. Somatic mutation에서 유래한 종양 특이적 항원은 **Neoantigen**으로, 비코딩 혹은 비주석 전사체에서 유래한 MHC class I 결합 펩타이드는 **Cryptic MAP**으로 나누어 정의하고 분석 결과를 보고합니다.
 
 ```
-Reads were aligned to GRCh38 using BWA-MEM v0.7.17. Duplicates were marked and
-base quality was recalibrated using GATK v4.2.0. Joint genotyping was performed
-following GATK Best Practices. Variants with call rate <90%, MAF <0.01, or
-Hardy–Weinberg p < 1×10⁻⁶ were excluded. Variant annotation was conducted using
-Ensembl VEP v105 with GENCODE v38.
+We inferred 85,430 neoantigen candidates and 775 cryptic MAPs and annotated
+the origin of the cryptic MAPs based on the matched transcripts. Interestingly,
+only confirmed cryptic MAPs showed a strong positive correlation with improved
+survival, although the number of cryptic MAPs was notably low across patients.
 ```
 
-다른 논문에서 비슷한 문장 구조를 참고하되, 여러분의 파이프라인에서 실제로 쓴 버전과 필터 파라미터만 정확히 바꾸어 적는다.
+면역 클러스터 역시 면역세포가 풍부한 뜨거운 종양은 **HTE(hot-tumor-enriched)**, 면역세포가 적은 차가운 종양은 **CTE(cold-tumor-enriched)**로 구분해 논문 전체에서 혼동이 생기지 않게 유지합니다.
+
+### 용어 일관성과 독자의 인지적 색인
+
+논문은 독자의 머릿속에 핵심 개념을 체계적으로 심어 주는 글입니다. 논문을 읽는 독자는 마치 제품 브로셔를 보듯 핵심 용어를 따라가며 전체 내용을 이해하고 같은 용어가 나올 때마다 앞에서 읽은 정의와 맥락을 즉시 떠올립니다. 이러한 기억 연결 고리를 **인지적 색인(cognitive index)**이라고 부를 수 있습니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)는 Abstract에서 "...reveals five molecular subtypes", Introduction에서 "...to define the molecular subtypes of NSCLC", Results 1~3절에서 각각 "Identification of subtypes", "A NSCLC subtype associated with poor prognosis", "Cellular landscape of the five subtypes", Discussion에서 "...the five NSCLC subtypes enriched for WGD, oncogenes..."로 일관된 명칭을 유지해 독자가 "subtypes"라는 단어만 보아도 다섯 개 그룹을 바로 떠올리게 만듭니다. 독자의 머릿속 색인을 형성하려면 핵심 용어를 Results 첫 절에서 명확히 정의해야 합니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 첫 Results 절에 나온 아래 문장은 논문 전체의 기준점을 잡아 주며 독자는 이후 "Subtype 3"을 만날 때마다 "proliferative한 그 그룹"을 자연스럽게 연상합니다.
+
+```
+We identified five multiomics subtypes: metabolic (Subtype 1), alveolar-like
+(Subtype 2), proliferative (Subtype 3), hypoxic (Subtype 4), and immunogenic
+(Subtype 5), characterized based on genetic mutations, clinical phenotypes,
+and molecular pathways.
+```
+
+반대로 첫 절에서는 "multiomics subtypes", 중간 절에서는 "molecular clusters", 마지막 절에서는 "patient groups"처럼 같은 대상을 다르게 부르면 독자는 "이게 같은 그룹인가, 다른 그룹인가?"를 확인하려고 계속 앞 페이지로 되돌아가야 합니다. 그림 6-3처럼 용어가 일관되면 논문 전체가 하나의 색인으로 묶이지만 명칭이 흔들리는 순간 독자의 인지적 부담이 커집니다. 원고를 마친 뒤에는 핵심 개념의 명칭이 본문 전체에서 동일한지, 한 번 정의한 약어를 끝까지 유지했는지, Figure legend와 Supplementary Material에도 똑같은 용어를 썼는지를 함께 점검합니다.
+
+![초록부터 보충자료까지 같은 높이에 황색 찾아보기 탭이 붙은 원고와 절마다 탭의 색과 높이가 다른 원고를 비교한 그림](../assets/figures/ch06_fig03_index_tabs.png)
+
+**그림 6-3. 같은 용어로 붙인 찾아보기 탭.** (a) 초록부터 Supplementary Material까지 subtypes라는 이름의 황색 탭이 같은 높이에 있습니다. 독자는 탭만 보고 다섯 그룹을 떠올립니다. (b) 같은 대상을 절마다 다르게 부르면 탭의 색과 높이가 달라집니다. 산호색 점선 화살표는 같은 그룹인지 확인하려고 앞 절로 돌아가는 독자의 시선입니다.
+
+### 논문 전체의 용어 통일
+
+사소해 보이는 표기 차이도 한 논문 안에서 섞이면 독자가 혼란을 겪습니다. Fig와 Figure를 혼용하거나 측정한 데이터에 맞지 않는 subtype 명칭을 섞어 쓰는 실수가 초고에서 자주 나옵니다.
+
+> "Fig도 쓰는 것도 있고 Figure로 쓰는것도 있는데, 통일을 시켜주면 좋겠습니다."
+
+> "바로 아래 문단에는 'molecular subtype'이라는 표현을 썼고, 여기는 그냥 'subtype'인데, 통일을 하면 좋겠습니다."
+
+> "저는 molecular subtype은 아닌것 같아요. 왜냐면, RNA, protein expression을 측정한건 아니니까요. 그래서 genomic subtype이라는 표현을 쓰는게 좋을것 같아요."
+
+[Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서는 한 번 정의한 용어와 약어를 논문 끝까지 그대로 유지합니다. 다섯 개 군집은 multiomics subtypes(Subtype 1–5), 유전체 배가는 WGD(whole genome doubling), 종양 변이 burden은 TMB(tumor mutational burden), 면역 클러스터는 HTE와 CTE(hot/cold-tumor-enriched)로 고정해 전 구간의 표기를 통일했습니다.
 
 ---
 
-## 통계 분석과 모델링
+## Figure와 Table의 효과적 배치
 
-통계 분석 절에는 **분석 단위, 사용된 모델, 공변량, 다중비교 보정 방식, 소프트웨어 버전**을 차례로 적는다. 분석 단위가 variant-level인지, gene-level인지, sample-level인지에 따라 모형이 달라지므로 먼저 단위를 정한다. 이어서 선형 회귀(linear regression), 로지스틱 회귀(logistic regression), 혼합 모델(mixed-effects model) 등 적용한 모델을 밝히고 나이, 성별, ancestry principal components, batch effects 같은 **공변량(covariates)**을 빠짐없이 나열한다. 공변량이 빠지면 reviewer가 교란 요인 통제 여부를 판단할 수 없다. 다중비교 보정은 FDR(False Discovery Rate), Bonferroni correction, permutation 기반 보정 가운데 무엇을 택했는지와 임계값(FDR < 0.05, p < 2.5 × 10⁻⁶)을 적고 R v4.3.0, PLINK v2.0, Python v3.9 같은 소프트웨어 버전을 함께 기재한다. Cross-validation, permutation testing, genomic control λ 같은 모델 검증 절차를 거쳤다면 이 절에 함께 적는다.
+학생이 Results를 읽어 주고 저는 피겨를 보면서 듣는다고 해 봅시다. "이 그룹에서 유의하게 높았습니다." 여기까지는 좋습니다. "어디요?"라고 물으니 학생이 제 모니터에 손가락을 대고 짚어 줍니다. 아, 여기... 논문 읽는 사람마다 여러분이 일일이 찾아가서 손가락으로 짚어 줄 수는 없지 않습니까? 피겨가 여럿이고 한 피겨에 패널이 대여섯 개씩 붙어 있으면 어디를 보라는 것인지 본문에 적어 주어야 합니다.
+
+### 본문 내 구체적 인용 방식
+
+Figure나 Table을 본문에서 언급할 때는 "Results are shown in Figure 2."처럼 번호만 던지지 않고 핵심 발견과 구체적인 통계 수치를 함께 제시합니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 아래 문장은 구체적인 숫자와 통계값을 본문에 직접 적고 Figure를 시각적 근거로 연결합니다.
 
 ```
-Association tests were performed using a linear mixed model adjusting for sex,
-age, and the first five ancestry principal components. Multiple testing was
-controlled using the Benjamini–Hochberg procedure (FDR < 0.05). Statistical
-analyses were conducted in R v4.3.0 and PLINK v2.0.
+We found significant enrichment of two kinases, CSNK2A1 (FDR = 2.3 × 10−7)
+and GSK3B (FDR = 1.9 × 10−2), which are known to phosphorylate various
+proteins in the PI3K-AKT signaling pathway, in Subtype 4 compared to other
+subtypes (Fig. 2d, Supplementary Fig. 2d and Supplementary Data 2c).
 ```
 
-이 세 문장 안에 모델 종류(linear mixed model), 공변량(sex, age, 5 PCs), 다중비교 보정(Benjamini–Hochberg, FDR < 0.05), 소프트웨어 버전(R v4.3.0, PLINK v2.0)이 모두 담긴다.
+### 등장 순서에 맞춘 번호 배치
+
+당연하게도 Figure와 Table은 본문에 등장하는 순서대로 번호를 매깁니다. Figure 1A, 1B, 1C 순서로 언급하다가 갑자기 Figure 3을 먼저 부르면 독자가 그림을 찾아 헤맵니다. 논문을 쓰다 보면 분석 순서가 자주 바뀌는데 그에 맞추어 그림 번호도 부지런히 고쳐 두어야 합니다. 동숲에서 꽃밭에 물을 주듯.. 매일 매일 모닝커피와 함께 부지런히 확인합니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)의 Figure 배치를 보면 Results 1절부터 6절까지 메인 그림이 한 번도 역전되지 않고 순서대로 배치되어 있습니다.
+
+```
+Results 섹션 1: Fig. 1a, 1b, 1c, 1d, 1e (Subtype identification)
+Results 섹션 2: Fig. 2a, 2b, 2c, 2d, 2e, 2f, 2g, 2h, 2i, 2j (Subtype 4 특성)
+Results 섹션 3: Fig. 3a, 3b-m (Cellular landscape)
+Results 섹션 4: Fig. 4a-i (WGD features)
+Results 섹션 5: Fig. 5a-g (Immune landscape)
+Results 섹션 6: Fig. 6a-g (Neoantigens)
+```
+
+### Figure와 본문 서술의 일치
+
+본문에서 설명한 내용은 해당 Figure에서 시각적으로 바로 확인할 수 있어야 합니다. 본문 서술과 히트맵의 표시 항목이 어긋난 학생 원고에 다음과 같이 코멘트했습니다.
+
+> "히트맵하고 이 부분의 서술이 매칭이 안됩니다. 여기서는 GO 결과 같은게 들어간 것 같은데 (제가 이해한게 맞다면), 그런 부분이 히트맵에 표시가 되어야 할 것 같아요."
+
+Main Figure와 Supplementary Figure의 구분과 표기 역시 투고 저널의 규정을 먼저 확인해 맞춥니다.
+
+> "투고하려는 논문 사이트에서 author guideline 확인해주세요. Supplementary Figure 라고 쓰는지 Figure S 라고 쓰는지 확인을 해주세요."
+
+일반적으로 Main Figure에는 논문의 핵심 발견을 배치하고 Supplementary Figure에는 보조 데이터, 검증 실험, 추가 분석 결과를 넣습니다. [Song et al. 2024](https://doi.org/10.1038/s41467-024-54434-4)에서도 Main Figures(1–6)에 서브타입 정의, 예후 분석, 세포 특성, WGD, 면역 환경, 신항원을 배치했고 Supplementary Figures에는 TMB 분포, 추가 kinase 분석, 검증 코호트 결과를 정리했습니다.
 
 ---
 
-## Gene Set Enrichment 분석의 작성 요령
+## 저널별 요구사항 확인
 
-유전자 목록을 만들어 functional enrichment를 수행했다면 gene list 구축 기준부터 보정 방식까지 세부를 빠짐없이 적는다. "유의미한 유전자를 선택했다"고만 쓰지 않고 FDR ≤ 0.05인지, |log2FC| ≥ 1인지 통계 임계값과 필터링 단계를 구체적으로 밝힌다. Ensembl gene ID를 HGNC symbol로 변환한 규칙, 매핑되지 않은(unmapped) 유전자 수, 사용한 annotation 버전도 함께 기록한다. Enrichment 분석 본문에는 다음 다섯 가지 설정을 포함한다.
-
-- 사용한 데이터베이스 (GO, KEGG, Reactome)
-- 배경 유전자 집합 (전체 유전체 또는 발현된 유전자만)
-- Gene set 크기 제한 (10–2000 genes)
-- 다중검정 보정 방식 (FDR, Bonferroni)
-- 사용한 패키지와 버전 (gProfiler, enrichR, clusterProfiler)
-
-```
-Differentially expressed genes (FDR ≤ 0.05, |log2FC| ≥ 1) were mapped to
-Ensembl release 105 using biomaRt. Functional enrichment was tested using
-gProfiler (GO Biological Process, 10–2000 genes) with 10,000 permutations
-and Benjamini–Hochberg FDR correction.
-```
-
-DEG 기준(FDR ≤ 0.05, |log2FC| ≥ 1), ID 매핑(Ensembl 105, biomaRt), 도구와 DB(gProfiler, GO Biological Process), gene set 크기(10–2000), permutation 횟수(10,000), 보정 방식(Benjamini–Hochberg FDR)을 이렇게 한 문단에 묶으면 다른 연구자가 같은 설정으로 재현할 수 있다.
-
----
-
-## 재현성과 데이터, 코드 가용성
-
-현대 과학 논문에서는 재현성 확보를 위해 데이터와 코드 가용성을 별도 절로 요구하는 저널이 많다. 먼저 Nextflow나 Snakemake 같은 워크플로우 관리 도구의 버전과 Docker, Singularity, conda 같은 **분석 환경**을 기록한다. 원시 데이터를 dbGaP, EGA, GEO 같은 공개 저장소에 기탁했다면 accession number를 적고 개인정보 보호 때문에 공개가 어려운 경우에는 "available upon reasonable request"로 조건을 밝힌다. 분석 코드는 GitHub이나 Zenodo DOI, Figshare 같은 저장소에 올린 뒤 URL이나 DOI를 연결하며 샘플 메타정보와 QC 지표를 담은 Table S1이나 유전자별 통계 결과를 담은 Table S2 같은 **부록 자료(Supplementary Tables)**도 본문에서 정확히 가리킨다.
-
-```
-All analyses were executed using Nextflow v22.10 with Singularity container
-(sha256:…). Source code and configuration files are archived at Zenodo
-(DOI:10.5281/zenodo.xxxxx). Raw and processed data are available through
-dbGaP accession phs003245.v1.p1. Sample metadata and QC metrics are
-summarized in Table S1.
-```
-
-Methods의 일곱 단계를 조작대 하나에 놓으면 그림 6-1과 같다. 표준 파이프라인의 문장 틀은 그대로 두고 각 단계의 값만 내 분석에 맞게 바꿔 적는다.
-
-![일곱 단계의 손잡이와 기록 칸이 놓인 조작대, 값을 모두 적었을 때와 두 값을 빠뜨렸을 때의 결과를 비교한 그림](../assets/figures/ch06_fig01_methods_console.png)
-
-**그림 6-1. 값을 적어 둔 조작대.** 위의 조작대에는 Methods의 일곱 단계가 있다. 황색 손잡이는 분석하면서 고른 기준값이고 흰 종이와 폴더는 승인 번호나 저장소처럼 그대로 옮겨 적는 기록이다. 512명은 환자, 325명은 대조군이며 값은 모두 이 장의 예문에서 가져왔다. 아래의 작은 조작대는 다른 연구자가 받은 Methods다. 물음표처럼 두 값이 빠지면 같은 분석을 다시 할 수 없다.
-
-영어 논문의 시제 하나 때문에 난감해지는 경우도 있다. The code is publicly available on GitHub이라고 썼다. 리뷰어가 링크를 눌렀는데 페이지가 없단다. "아, 그건 논문이 출판되면 공개할 건데요." 그랬으면 The code will be made publicly available on GitHub upon publication이라고 적었어야지... 물론 심사 단계부터 코드를 공개하라는 저널이라면 그때 공개해야 한다. 나는 학생들에게 링크를 보낼 때 본인 계정에서 로그아웃한 뒤에 한번 열어 보라고 권한다. 본인이 만든 비공개 저장소이니 본인한테는 당연히 보인다.
-
----
-
-## Methods를 쓸 때의 마음가짐
-
-Methods는 여러분이 한 일을 정직하게 기록해 **다른 연구자가 똑같이 따라 할 수 있도록** 돕는 공간이다. GATK Best Practices나 DESeq2 workflow 같은 표준 파이프라인 문서와 선행 논문의 문장 구조를 참고하되 실제 파라미터와 버전 정보만 정확히 기록한다. Methods를 쓰다가 "이 부분을 어떻게 했더라?"라는 생각이 든다면 기억에 의존하지 말고 실험 노트와 분석 로그를 열어 실제로 실행한 명령어, 파라미터, 버전을 확인한다. Methods가 탄탄하게 잡혀 있으면 Results에서는 정리된 절차의 결과만 보고하고 Discussion에서는 그 의미를 해석하면 되므로 나머지 섹션을 쓰는 일도 훨씬 수월해진다. 같은 연구실에서는 비슷한 분석을 반복하는 경우가 많으므로 첫 논문의 Methods를 한 번 제대로 정리해 두면 다음 논문을 쓸 때도 훌륭한 템플릿으로 계속 재사용할 수 있다.
+저널마다 고유한 Author guideline이 있으므로 투고 전에 반드시 규정을 직접 확인합니다. Results 섹션의 길이 제한, Main Figure와 Table 개수 상한, Supplementary Material의 파일 형식과 명칭 규칙, 인용 스타일, 약어 사용 규칙을 사전에 맞추어 두면 투고 직전에 원고를 대대적으로 고치는 수고를 덜 수 있습니다.
