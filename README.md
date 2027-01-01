@@ -1,8 +1,8 @@
 # 나의 첫 논문 쓰기
 
-저자: [안준용 (Joon-Yong An), 고려대학교](https://joonanlab.github.io/team/)
+저자: [안준용 (Joon-Yong An), 고려대학교](https://joonanlab.github.io/team/joonan)
 
-*마지막 수정: 2026년 12월 29일*
+*마지막 수정: 2027년 1월 1일*
 
 ![나의 첫 논문 쓰기 표지](assets/front-cover.png)
 
